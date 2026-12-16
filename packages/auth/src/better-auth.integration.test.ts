@@ -9,13 +9,15 @@ import { createAuth, type Auth } from "./server";
 const BASE = "http://localhost:3000";
 let testDb: TestDatabase;
 let auth: Auth;
+let closeAuth: () => Promise<void>;
 const mail = memoryTransport();
 
 beforeAll(async () => {
   testDb = await startTestDatabase();
-  auth = createAuth({ db: testDb.db, baseURL: BASE, secret: "x".repeat(40), email: mail });
+  ({ auth, close: closeAuth } = createAuth({ databaseUrl: testDb.appUrl, baseURL: BASE, secret: "x".repeat(40), email: mail }));
 });
 afterAll(async () => {
+  await closeAuth?.();
   await testDb?.stop();
 });
 

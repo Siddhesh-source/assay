@@ -3,9 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Drizzle schema, migrations, test database helper. RLS arrives in T3.",
+  "description": "Drizzle schema, migrations, RLS and withTenant.",
   "exports": {
     ".": "./src/index.ts",
+    "./client": "./src/client.ts",
     "./schema": "./src/schema/index.ts",
     "./testing": "./src/testing.ts",
     "./migrate": "./src/migrate.ts"

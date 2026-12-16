@@ -1,4 +1,4 @@
-import { memberships, users, type Db, type Tx } from "@assay/db";
+import { memberships, users, withTenant, type Tx } from "@assay/db";
 import { and, asc, eq } from "drizzle-orm";
 import { writeAudit } from "./audit";
 import { AppError } from "./errors";
@@ -17,21 +17,23 @@ export type Member = {
   joinedAt: Date;
 };
 
-export async function listMembers(db: Db, orgId: string): Promise<Member[]> {
-  const rows = await db
-    .select({
-      userId: users.id,
-      name: users.name,
-      email: users.email,
-      avatarUrl: users.avatarUrl,
-      role: memberships.role,
-      accessExpiresAt: memberships.accessExpiresAt,
-      joinedAt: memberships.createdAt,
-    })
-    .from(memberships)
-    .innerJoin(users, eq(users.id, memberships.userId))
-    .where(eq(memberships.orgId, orgId))
-    .orderBy(asc(users.name));
+export async function listMembers(orgId: string): Promise<Member[]> {
+  const rows = await withTenant(orgId, (tx) =>
+    tx
+      .select({
+        userId: users.id,
+        name: users.name,
+        email: users.email,
+        avatarUrl: users.avatarUrl,
+        role: memberships.role,
+        accessExpiresAt: memberships.accessExpiresAt,
+        joinedAt: memberships.createdAt,
+      })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .where(eq(memberships.orgId, orgId))
+      .orderBy(asc(users.name)),
+  );
   const rank = (r: Role) => ROLES.indexOf(r);
   return rows.sort((a, b) => rank(a.role) - rank(b.role));
 }
@@ -59,14 +61,13 @@ async function lockTarget(tx: Tx, orgId: string, userId: string) {
 const LAST_OWNER = "Every organisation needs an owner. Make someone else an owner first.";
 
 export async function changeRole(
-  db: Db,
   input: { actor: Actor; orgId: string; userId: string; role: Role; accessExpiresAt?: Date | null; now?: Date },
 ): Promise<void> {
   const now = input.now ?? new Date();
   if (!can(input.actor.role, "member:change-role")) throw new AppError("forbidden", "You can't change roles here.");
   const accessExpiresAt = resolveAccessExpiry(input.role, input.accessExpiresAt, now);
 
-  await db.transaction(async (tx) => {
+  await withTenant(input.orgId, async (tx) => {
     const owners = await lockOwners(tx, input.orgId);
     const target = await lockTarget(tx, input.orgId, input.userId);
     if (!canManageMember(input.actor.role, target.role) || !canAssignRole(input.actor.role, input.role)) {
@@ -90,10 +91,10 @@ export async function changeRole(
   });
 }
 
-export async function removeMember(db: Db, input: { actor: Actor; orgId: string; userId: string }): Promise<void> {
+export async function removeMember(input: { actor: Actor; orgId: string; userId: string }): Promise<void> {
   if (!can(input.actor.role, "member:remove")) throw new AppError("forbidden", "You can't remove members here.");
 
-  await db.transaction(async (tx) => {
+  await withTenant(input.orgId, async (tx) => {
     const owners = await lockOwners(tx, input.orgId);
     const target = await lockTarget(tx, input.orgId, input.userId);
     if (!canManageMember(input.actor.role, target.role)) {

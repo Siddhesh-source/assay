@@ -1,7 +1,7 @@
-import { auditLog, newId, type AuditAction, type DbOrTx } from "@assay/db";
+import { auditLog, newId, type AuditAction, type Tx } from "@assay/db";
 
 export async function writeAudit(
-  db: DbOrTx,
+  tx: Tx,
   entry: {
     orgId: string;
     actorUserId: string | null;
@@ -11,5 +11,5 @@ export async function writeAudit(
     details?: Record<string, unknown>;
   },
 ): Promise<void> {
-  await db.insert(auditLog).values({ id: newId(), ...entry, details: entry.details ?? {} });
+  await tx.insert(auditLog).values({ id: newId(), ...entry, details: entry.details ?? {} });
 }

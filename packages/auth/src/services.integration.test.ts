@@ -1,6 +1,6 @@
-import { auditLog, invites, memberships, newId, users, type Db } from "@assay/db";
+import { auditLog, closeTenantPool, invites, memberships, newId, users, withTenant, type Db } from "@assay/db";
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppError, type ErrorCode } from "./errors";
 import { acceptInvite, createInvite, previewInvite } from "./invites";
@@ -15,10 +15,15 @@ let counter = 0;
 beforeAll(async () => {
   testDb = await startTestDatabase();
   db = testDb.db;
+  process.env.DATABASE_URL = testDb.appUrl; // withTenant's pool: app_user, so RLS is in force
 });
 afterAll(async () => {
+  await closeTenantPool();
   await testDb?.stop();
 });
+
+const auditActions = async (orgId: string) =>
+  (await withTenant(orgId, (tx) => tx.select().from(auditLog))).map((l) => l.action);
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -31,13 +36,13 @@ async function makeUser(label = "user") {
 
 async function makeOrg() {
   const owner = await makeUser("owner");
-  const org = await createOrg(db, { userId: owner.id, name: "Acme", slug: `acme-${counter}` });
+  const org = await createOrg({ userId: owner.id, name: "Acme", slug: `acme-${counter}` });
   return { owner, org, actor: { userId: owner.id, role: "owner" as Role } };
 }
 
 async function addMember(orgId: string, role: Role, accessExpiresAt: Date | null = null) {
   const user = await makeUser(role);
-  await db.insert(memberships).values({ orgId, userId: user.id, role, accessExpiresAt });
+  await withTenant(orgId, (tx) => tx.insert(memberships).values({ orgId, userId: user.id, role, accessExpiresAt }));
   return user;
 }
 
@@ -55,14 +60,13 @@ describe("orgs", () => {
     const { owner, org } = await makeOrg();
     const access = await getOrgAccess(db, { userId: owner.id, slug: org.slug });
     expect(access?.role).toBe("owner");
-    const log = await db.select().from(auditLog).where(eq(auditLog.orgId, org.id));
-    expect(log.map((l) => l.action)).toEqual(["org.created"]);
+    expect(await auditActions(org.id)).toEqual(["org.created"]);
   });
 
   it("rejects a slug that is already taken", async () => {
     const { org } = await makeOrg();
     const other = await makeUser();
-    await expectCode(createOrg(db, { userId: other.id, name: "Copy", slug: org.slug }), "slug_taken");
+    await expectCode(createOrg({ userId: other.id, name: "Copy", slug: org.slug }), "slug_taken");
   });
 
   it("gives non-members no access", async () => {
@@ -85,21 +89,21 @@ describe("invites", () => {
   it("invite → accept gives the invited role", async () => {
     const { org, actor } = await makeOrg();
     const invitee = await makeUser("invitee");
-    const { token } = await createInvite(db, { actor, orgId: org.id, email: invitee.email.toUpperCase(), role: "engineer" });
+    const { token } = await createInvite({ actor, orgId: org.id, email: invitee.email.toUpperCase(), role: "engineer" });
 
     expect((await previewInvite(db, token)).status).toBe("valid");
     const result = await acceptInvite(db, { token, user: invitee });
     expect(result).toEqual({ orgSlug: org.slug, role: "engineer" });
     expect((await getOrgAccess(db, { userId: invitee.id, slug: org.slug }))?.role).toBe("engineer");
 
-    const actions = (await db.select().from(auditLog).where(eq(auditLog.orgId, org.id))).map((l) => l.action);
+    const actions = await auditActions(org.id);
     expect(actions).toEqual(expect.arrayContaining(["member.invited", "invite.accepted"]));
   });
 
   it("stores only the token hash", async () => {
     const { org, actor } = await makeOrg();
-    const { token, invite } = await createInvite(db, { actor, orgId: org.id, email: "hash@example.com", role: "admin" });
-    const [row] = await db.select().from(invites).where(eq(invites.id, invite.id));
+    const { token, invite } = await createInvite({ actor, orgId: org.id, email: "hash@example.com", role: "admin" });
+    const [row] = await withTenant(org.id, (tx) => tx.select().from(invites).where(eq(invites.id, invite.id)));
     expect(row?.tokenHash).toHaveLength(32);
     expect(JSON.stringify(row)).not.toContain(token);
   });
@@ -107,7 +111,7 @@ describe("invites", () => {
   it("rejects an expired invite", async () => {
     const { org, actor } = await makeOrg();
     const invitee = await makeUser();
-    const { token } = await createInvite(db, { actor, orgId: org.id, email: invitee.email, role: "engineer" });
+    const { token } = await createInvite({ actor, orgId: org.id, email: invitee.email, role: "engineer" });
     const eightDaysLater = new Date(Date.now() + 8 * DAY);
     expect((await previewInvite(db, token, eightDaysLater)).status).toBe("expired");
     await expectCode(acceptInvite(db, { token, user: invitee, now: eightDaysLater }), "invite_expired");
@@ -116,7 +120,7 @@ describe("invites", () => {
   it("rejects a reused invite", async () => {
     const { org, actor } = await makeOrg();
     const invitee = await makeUser();
-    const { token } = await createInvite(db, { actor, orgId: org.id, email: invitee.email, role: "engineer" });
+    const { token } = await createInvite({ actor, orgId: org.id, email: invitee.email, role: "engineer" });
     await acceptInvite(db, { token, user: invitee });
     await expectCode(acceptInvite(db, { token, user: invitee }), "invite_used");
     expect((await previewInvite(db, token)).status).toBe("used");
@@ -124,7 +128,7 @@ describe("invites", () => {
 
   it("rejects an invite opened by a different account", async () => {
     const { org, actor } = await makeOrg();
-    const { token } = await createInvite(db, { actor, orgId: org.id, email: "someone@example.com", role: "engineer" });
+    const { token } = await createInvite({ actor, orgId: org.id, email: "someone@example.com", role: "engineer" });
     const intruder = await makeUser("intruder");
     await expectCode(acceptInvite(db, { token, user: intruder }), "invite_email_mismatch");
   });
@@ -139,9 +143,9 @@ describe("invites", () => {
   it("requires an expiry of at most 180 days for auditors", async () => {
     const { org, actor } = await makeOrg();
     const base = { actor, orgId: org.id, email: "auditor@example.com", role: "auditor" as const };
-    await expectCode(createInvite(db, base), "expiry_required");
-    await expectCode(createInvite(db, { ...base, accessExpiresAt: new Date(Date.now() + 181 * DAY) }), "expiry_invalid");
-    const ok = await createInvite(db, { ...base, accessExpiresAt: new Date(Date.now() + 90 * DAY) });
+    await expectCode(createInvite(base), "expiry_required");
+    await expectCode(createInvite({ ...base, accessExpiresAt: new Date(Date.now() + 181 * DAY) }), "expiry_invalid");
+    const ok = await createInvite({ ...base, accessExpiresAt: new Date(Date.now() + 90 * DAY) });
     expect(ok.invite.accessExpiresAt).not.toBeNull();
   });
 
@@ -150,15 +154,15 @@ describe("invites", () => {
     const engineer = await addMember(org.id, "engineer");
     const auditor = await addMember(org.id, "auditor", new Date(Date.now() + DAY));
     const input = { orgId: org.id, email: "x@example.com", role: "engineer" as const };
-    await expectCode(createInvite(db, { ...input, actor: { userId: engineer.id, role: "engineer" } }), "forbidden");
-    await expectCode(createInvite(db, { ...input, actor: { userId: auditor.id, role: "auditor" } }), "forbidden");
+    await expectCode(createInvite({ ...input, actor: { userId: engineer.id, role: "engineer" } }), "forbidden");
+    await expectCode(createInvite({ ...input, actor: { userId: auditor.id, role: "auditor" } }), "forbidden");
   });
 
   it("does not let admins invite owners", async () => {
     const { org } = await makeOrg();
     const admin = await addMember(org.id, "admin");
     await expectCode(
-      createInvite(db, { actor: { userId: admin.id, role: "admin" }, orgId: org.id, email: "o@example.com", role: "owner" }),
+      createInvite({ actor: { userId: admin.id, role: "admin" }, orgId: org.id, email: "o@example.com", role: "owner" }),
       "forbidden",
     );
   });
@@ -167,18 +171,18 @@ describe("invites", () => {
 describe("members", () => {
   it("rejects removing the last owner", async () => {
     const { owner, org, actor } = await makeOrg();
-    await expectCode(removeMember(db, { actor, orgId: org.id, userId: owner.id }), "last_owner");
+    await expectCode(removeMember({ actor, orgId: org.id, userId: owner.id }), "last_owner");
   });
 
   it("rejects demoting the last owner", async () => {
     const { owner, org, actor } = await makeOrg();
-    await expectCode(changeRole(db, { actor, orgId: org.id, userId: owner.id, role: "admin" }), "last_owner");
+    await expectCode(changeRole({ actor, orgId: org.id, userId: owner.id, role: "admin" }), "last_owner");
   });
 
   it("allows removing an owner when another remains", async () => {
     const { org, actor } = await makeOrg();
     const second = await addMember(org.id, "owner");
-    await removeMember(db, { actor, orgId: org.id, userId: second.id });
+    await removeMember({ actor, orgId: org.id, userId: second.id });
     expect(await getOrgAccess(db, { userId: second.id, slug: org.slug })).toBeNull();
   });
 
@@ -186,26 +190,24 @@ describe("members", () => {
     const { owner, org } = await makeOrg();
     const second = await addMember(org.id, "owner");
     const results = await Promise.allSettled([
-      changeRole(db, { actor: { userId: owner.id, role: "owner" }, orgId: org.id, userId: second.id, role: "engineer" }),
-      changeRole(db, { actor: { userId: second.id, role: "owner" }, orgId: org.id, userId: owner.id, role: "engineer" }),
+      changeRole({ actor: { userId: owner.id, role: "owner" }, orgId: org.id, userId: second.id, role: "engineer" }),
+      changeRole({ actor: { userId: second.id, role: "owner" }, orgId: org.id, userId: owner.id, role: "engineer" }),
     ]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    const owners = await db
-      .select()
-      .from(memberships)
-      .where(and(eq(memberships.orgId, org.id), eq(memberships.role, "owner")));
+    const owners = await withTenant(org.id, (tx) =>
+      tx.select().from(memberships).where(eq(memberships.role, "owner")),
+    );
     expect(owners).toHaveLength(1);
   });
 
   it("changes a role and records it", async () => {
     const { org, actor } = await makeOrg();
     const engineer = await addMember(org.id, "engineer");
-    await changeRole(db, { actor, orgId: org.id, userId: engineer.id, role: "admin" });
+    await changeRole({ actor, orgId: org.id, userId: engineer.id, role: "admin" });
     expect((await getOrgAccess(db, { userId: engineer.id, slug: org.slug }))?.role).toBe("admin");
-    const [entry] = await db
-      .select()
-      .from(auditLog)
-      .where(and(eq(auditLog.orgId, org.id), eq(auditLog.action, "member.role_changed")));
+    const [entry] = await withTenant(org.id, (tx) =>
+      tx.select().from(auditLog).where(eq(auditLog.action, "member.role_changed")),
+    );
     expect(entry?.details).toMatchObject({ from: "engineer", to: "admin" });
   });
 
@@ -213,15 +215,15 @@ describe("members", () => {
     const { owner, org } = await makeOrg();
     const auditor = await addMember(org.id, "auditor", new Date(Date.now() + DAY));
     const actor = { userId: auditor.id, role: "auditor" as Role };
-    await expectCode(changeRole(db, { actor, orgId: org.id, userId: owner.id, role: "admin" }), "forbidden");
-    await expectCode(removeMember(db, { actor, orgId: org.id, userId: owner.id }), "forbidden");
+    await expectCode(changeRole({ actor, orgId: org.id, userId: owner.id, role: "admin" }), "forbidden");
+    await expectCode(removeMember({ actor, orgId: org.id, userId: owner.id }), "forbidden");
   });
 
   it("does not let admins demote or remove owners", async () => {
     const { owner, org } = await makeOrg();
     const admin = await addMember(org.id, "admin");
     const actor = { userId: admin.id, role: "admin" as Role };
-    await expectCode(changeRole(db, { actor, orgId: org.id, userId: owner.id, role: "engineer" }), "forbidden");
-    await expectCode(removeMember(db, { actor, orgId: org.id, userId: owner.id }), "forbidden");
+    await expectCode(changeRole({ actor, orgId: org.id, userId: owner.id, role: "engineer" }), "forbidden");
+    await expectCode(removeMember({ actor, orgId: org.id, userId: owner.id }), "forbidden");
   });
 });

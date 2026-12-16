@@ -1,0 +1,170 @@
+import { sql } from "drizzle-orm";
+import { bigint, check, date, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { users } from "./auth";
+import { bytea } from "./bytea";
+import { orgs } from "./orgs";
+
+// Columns follow docs/tdd.md "Data model and row-level security", plus id, org_id, created_at.
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const orgId = () =>
+  uuid("org_id")
+    .notNull()
+    .references(() => orgs.id);
+
+export const integrations = pgTable(
+  "integrations",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    kind: text("kind").$type<"aws" | "github" | "google">().notNull(),
+    externalRef: text("external_ref").notNull(),
+    status: text("status").$type<"pending" | "active" | "error" | "revoked">().notNull().default("pending"),
+    wrappedSecret: bytea("wrapped_secret"),
+    config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique().on(t.orgId, t.kind, t.externalRef),
+    check("integrations_kind", sql`${t.kind} in ('aws', 'github', 'google')`),
+    check("integrations_status", sql`${t.status} in ('pending', 'active', 'error', 'revoked')`),
+  ],
+);
+
+/** Seeded, shared by every org: no org_id. */
+export const controls = pgTable("controls", {
+  id: uuid("id").primaryKey(),
+  code: text("code").notNull().unique(), // e.g. CC6.1
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+});
+
+/** Seeded. A new version is a new row. */
+export const controlTests = pgTable(
+  "control_tests",
+  {
+    id: uuid("id").primaryKey(),
+    testId: text("test_id").notNull(), // e.g. AWS-03
+    version: integer("version").notNull(),
+    controlId: uuid("control_id")
+      .notNull()
+      .references(() => controls.id),
+    severity: text("severity").$type<Severity>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [unique().on(t.testId, t.version), check("control_tests_severity", severityCheck(t.severity))],
+);
+
+export type Severity = "critical" | "high" | "medium" | "low";
+const severityCheck = (column: unknown) => sql`${column} in ('critical', 'high', 'medium', 'low')`;
+
+export const testRuns = pgTable(
+  "test_runs",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    integrationId: uuid("integration_id")
+      .notNull()
+      .references(() => integrations.id),
+    testId: text("test_id").notNull(),
+    testVersion: integer("test_version").notNull(),
+    status: text("status").$type<"pass" | "fail" | "error" | "not_applicable">().notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }).notNull(),
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [check("test_runs_status", sql`${t.status} in ('pass', 'fail', 'error', 'not_applicable')`)],
+);
+
+/** Hash-chained ledger. Insert-only for app_user. */
+export const evidence = pgTable(
+  "evidence",
+  {
+    seq: bigint("seq", { mode: "bigint" }).notNull(),
+    orgId: orgId(),
+    id: uuid("id").notNull().unique(),
+    testRunId: uuid("test_run_id")
+      .notNull()
+      .references(() => testRuns.id),
+    payloadKey: text("payload_key").notNull(),
+    payloadSha256: bytea("payload_sha256").notNull(),
+    prevHash: bytea("prev_hash").notNull(),
+    hash: bytea("hash").notNull(),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.seq] })],
+);
+
+export const findings = pgTable(
+  "findings",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    testId: text("test_id").notNull(),
+    resourceRef: text("resource_ref").notNull(),
+    severity: text("severity").$type<Severity>().notNull(),
+    status: text("status").$type<"open" | "fix_proposed" | "resolved" | "accepted_risk">().notNull().default("open"),
+    firstSeenRun: uuid("first_seen_run")
+      .notNull()
+      .references(() => testRuns.id),
+    lastSeenRun: uuid("last_seen_run")
+      .notNull()
+      .references(() => testRuns.id),
+    resolvedByRun: uuid("resolved_by_run").references(() => testRuns.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique().on(t.orgId, t.testId, t.resourceRef),
+    check("findings_severity", severityCheck(t.severity)),
+    check("findings_status", sql`${t.status} in ('open', 'fix_proposed', 'resolved', 'accepted_risk')`),
+  ],
+);
+
+export const remediations = pgTable(
+  "remediations",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    findingId: uuid("finding_id")
+      .notNull()
+      .references(() => findings.id),
+    status: text("status").$type<"proposed" | "approved" | "rejected" | "merged">().notNull().default("proposed"),
+    prUrl: text("pr_url"),
+    approvedBy: uuid("approved_by").references(() => users.id),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [check("remediations_status", sql`${t.status} in ('proposed', 'approved', 'rejected', 'merged')`)],
+);
+
+/** Versioned: a new version is a new row. */
+export const documents = pgTable(
+  "documents",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    kind: text("kind").$type<"policy" | "questionnaire_answer">().notNull(),
+    title: text("title").notNull(),
+    version: integer("version").notNull(),
+    body: text("body").notNull(),
+    citations: jsonb("citations").$type<unknown[]>().notNull().default([]),
+    createdAt: createdAt(),
+  },
+  (t) => [check("documents_kind", sql`${t.kind} in ('policy', 'questionnaire_answer')`)],
+);
+
+/** Daily published head of each org's evidence chain. Insert-only for app_user. */
+export const chainHeads = pgTable(
+  "chain_heads",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    date: date("date").notNull(),
+    seq: bigint("seq", { mode: "bigint" }).notNull(),
+    hash: bytea("hash").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [unique().on(t.orgId, t.date)],
+);

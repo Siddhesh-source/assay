@@ -1,3 +1,5 @@
-export { createDb, type Db, type DbHandle, type DbOrTx, type Tx } from "./client";
+// The raw client is @assay/db/client; lint bans it outside packages/db and the Better Auth factory.
+export type { Db, DbOrTx, Tx } from "./client";
 export { newId } from "./ids";
 export * from "./schema";
+export { closeTenantPool, withTenant } from "./tenant";

@@ -1,5 +1,5 @@
-import { memberships, newId, orgs, type Db } from "@assay/db";
-import { and, eq } from "drizzle-orm";
+import { memberships, newId, orgs, withTenant, type Db } from "@assay/db";
+import { eq, sql } from "drizzle-orm";
 import { writeAudit } from "./audit";
 import { AppError } from "./errors";
 import { isMembershipActive, type Role } from "./roles";
@@ -18,7 +18,7 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 /** Creates the org and makes the creator its owner, in one transaction. */
-export async function createOrg(db: Db, input: { userId: string; name: string; slug: string }): Promise<Org> {
+export async function createOrg(input: { userId: string; name: string; slug: string }): Promise<Org> {
   const name = orgNameSchema.parse(input.name);
   const parsedSlug = slugSchema.safeParse(input.slug);
   if (!parsedSlug.success) {
@@ -27,8 +27,9 @@ export async function createOrg(db: Db, input: { userId: string; name: string; s
   const slug = parsedSlug.data;
 
   try {
-    return await db.transaction(async (tx) => {
-      const [org] = await tx.insert(orgs).values({ id: newId(), name, slug }).returning();
+    const id = newId();
+    return await withTenant(id, async (tx) => {
+      const [org] = await tx.insert(orgs).values({ id, name, slug }).returning();
       if (!org) throw new Error("org insert returned no row");
       await tx.insert(memberships).values({ orgId: org.id, userId: input.userId, role: "owner" });
       await writeAudit(tx, {
@@ -64,24 +65,34 @@ export async function checkSlugAvailability(db: Db, slug: string): Promise<SlugA
  * active member. Callers turn null into a 404 so slugs never leak.
  */
 export async function getOrgAccess(db: Db, input: { userId: string; slug: string; now?: Date }): Promise<OrgAccess | null> {
-  const rows = await db
-    .select({ org: orgs, role: memberships.role, accessExpiresAt: memberships.accessExpiresAt })
-    .from(memberships)
-    .innerJoin(orgs, eq(orgs.id, memberships.orgId))
-    .where(and(eq(orgs.slug, input.slug), eq(memberships.userId, input.userId)))
-    .limit(1);
-  const row = rows[0];
-  if (!row || !isMembershipActive(row, input.now)) return null;
-  return row;
+  const [org] = await db.select().from(orgs).where(eq(orgs.slug, input.slug)).limit(1);
+  if (!org) return null;
+  const [membership] = await withTenant(org.id, (tx) =>
+    tx
+      .select({ role: memberships.role, accessExpiresAt: memberships.accessExpiresAt })
+      .from(memberships)
+      .where(eq(memberships.userId, input.userId)),
+  );
+  if (!membership || !isMembershipActive(membership, input.now)) return null;
+  return { org, ...membership };
 }
 
-/** Orgs the user can open, oldest first. */
+/** Orgs the user can open, oldest first. Crosses tenants through the user_orgs() definer function. */
 export async function listUserOrgs(db: Db, userId: string, now: Date = new Date()): Promise<OrgAccess[]> {
-  const rows = await db
-    .select({ org: orgs, role: memberships.role, accessExpiresAt: memberships.accessExpiresAt })
-    .from(memberships)
-    .innerJoin(orgs, eq(orgs.id, memberships.orgId))
-    .where(eq(memberships.userId, userId))
-    .orderBy(orgs.createdAt);
-  return rows.filter((r) => isMembershipActive(r, now));
+  const { rows } = await db.execute<{
+    id: string;
+    name: string;
+    slug: string;
+    created_at: Date;
+    role: Role;
+    access_expires_at: Date | null;
+  }>(sql`select o.id, o.name, o.slug, o.created_at, u.role, u.access_expires_at
+         from user_orgs(${userId}) u join orgs o on o.id = u.org_id order by o.created_at`);
+  return rows
+    .map((r) => ({
+      org: { id: r.id, name: r.name, slug: r.slug, createdAt: r.created_at },
+      role: r.role,
+      accessExpiresAt: r.access_expires_at,
+    }))
+    .filter((r) => isMembershipActive(r, now));
 }

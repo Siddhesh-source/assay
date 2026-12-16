@@ -4,7 +4,7 @@ import { createDb } from "./client";
 
 export const MIGRATIONS_DIR = fileURLToPath(new URL("../migrations", import.meta.url));
 
-/** Applies every pending migration. Runs as the migrator role in production (T3). */
+/** Applies every pending migration. Connect as migrator: it owns the tables; the app never does. */
 export async function runMigrations(connectionString: string): Promise<void> {
   const { db, close } = createDb(connectionString, { max: 1 });
   try {
