@@ -12,3 +12,6 @@ next-env.d.ts
 .DS_Store
 .gstack/
 .gstack/
+.outbox/
+test-results/
+playwright-report/

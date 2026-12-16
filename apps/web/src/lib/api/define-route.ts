@@ -1,0 +1,124 @@
+import { AppError, isRole, type ErrorCode, type Role } from "@assay/auth";
+import { newId } from "@assay/db";
+import type { z } from "zod";
+import { readSession, resolveOrgContext, type OrgContext, type SignedIn } from "../server/session";
+
+export const ROUTE_ACCESS = Symbol.for("assay.routeAccess");
+/** Clients send this on every mutating request (TDD: same-site cookie plus custom header). */
+export const CSRF_HEADER = "x-assay-request";
+
+export type OrgRoles = readonly [Role, ...Role[]];
+/** Org routes list roles; routes outside an org (create org, accept invite) say "signed-in". */
+export type RouteAccess = OrgRoles | "signed-in";
+
+type Params = Record<string, string>;
+/** Next omits params on routes without dynamic segments. */
+type NextContext = { params?: Promise<Record<string, string | string[] | undefined>> | undefined };
+export type RouteHandler = ((request: Request, context: NextContext) => Promise<Response>) & {
+  readonly [ROUTE_ACCESS]: RouteAccess;
+};
+
+type Args<I, C> = { input: I; params: Params; request: Request; ctx: C };
+
+const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+export function defineRoute<S extends z.ZodType>(
+  def: { input: S; roles: OrgRoles },
+  handler: (args: Args<z.output<S>, OrgContext>) => Promise<unknown>,
+): RouteHandler;
+export function defineRoute<S extends z.ZodType>(
+  def: { input: S; roles: "signed-in" },
+  handler: (args: Args<z.output<S>, SignedIn>) => Promise<unknown>,
+): RouteHandler;
+export function defineRoute(
+  def: { input: z.ZodType; roles: RouteAccess },
+  handler: (args: Args<unknown, never>) => Promise<unknown>,
+): RouteHandler {
+  const access = def.roles;
+  if (access !== "signed-in" && (!Array.isArray(access) || access.length === 0 || !access.every(isRole))) {
+    throw new Error("defineRoute: roles must be a non-empty list of roles or \"signed-in\".");
+  }
+
+  const route = async (request: Request, context: NextContext): Promise<Response> => {
+    const requestId = newId();
+    try {
+      if (MUTATING.has(request.method)) assertSameSite(request);
+      const params = flatten(await context?.params);
+
+      let ctx: OrgContext | SignedIn;
+      if (access === "signed-in") {
+        const signedIn = await readSession(request.headers);
+        if (!signedIn) throw new AppError("unauthenticated", "Sign in to continue.");
+        ctx = signedIn;
+      } else {
+        const slug = params.org;
+        if (!slug) throw new Error("defineRoute: an org route needs an [org] segment.");
+        const lookup = await resolveOrgContext(request.headers, slug);
+        if (lookup.status === "unauthenticated") throw new AppError("unauthenticated", "Sign in to continue.");
+        if (lookup.status === "not_found") throw new AppError("not_found", "Not found.");
+        if (!access.includes(lookup.ctx.role)) throw new AppError("forbidden", "Your role can't do this.");
+        ctx = lookup.ctx;
+      }
+
+      const raw = MUTATING.has(request.method) ? await readJson(request) : Object.fromEntries(new URL(request.url).searchParams);
+      const parsed = def.input.safeParse(raw);
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        throw new AppError("invalid_input", issue ? `${issue.path.join(".") || "input"}: ${issue.message}` : "Invalid input.");
+      }
+
+      const result = await handler({ input: parsed.data, params, request, ctx: ctx as never });
+      const response = result instanceof Response ? result : Response.json(result ?? { ok: true });
+      response.headers.set("x-request-id", requestId);
+      return response;
+    } catch (error) {
+      return errorResponse(error, requestId);
+    }
+  };
+
+  return Object.assign(route, { [ROUTE_ACCESS]: access }) as RouteHandler;
+}
+
+export function errorBody(code: ErrorCode, message: string, requestId: string) {
+  return { error: { code, message, requestId } };
+}
+
+function errorResponse(error: unknown, requestId: string): Response {
+  const known = error instanceof AppError ? error : null;
+  if (!known) {
+    const detail = error instanceof Error ? { error: error.message, stack: error.stack } : { error: String(error) };
+    console.error(JSON.stringify({ level: "error", requestId, msg: "unhandled route error", ...detail }));
+  }
+  const code: ErrorCode = known?.code ?? "internal";
+  const message = known?.message ?? "Something went wrong on our side. Try again.";
+  return Response.json(errorBody(code, message, requestId), {
+    status: known?.status ?? 500,
+    headers: { "x-request-id": requestId },
+  });
+}
+
+function assertSameSite(request: Request): void {
+  if (request.headers.get(CSRF_HEADER) !== "1") {
+    throw new AppError("forbidden", "Missing request header.");
+  }
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    throw new AppError("forbidden", "Cross-site requests are not allowed.");
+  }
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  const text = await request.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new AppError("invalid_input", "Send a JSON body.");
+  }
+}
+
+function flatten(params: Record<string, string | string[] | undefined> | undefined): Params {
+  const out: Params = {};
+  for (const [k, v] of Object.entries(params ?? {})) if (typeof v === "string") out[k] = v;
+  return out;
+}
