@@ -6,6 +6,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "dev": "turbo run dev --filter=@assay/web",
     "worker": "pnpm --filter @assay/worker dev",
     "build": "turbo run build",

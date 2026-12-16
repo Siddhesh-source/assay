@@ -1,0 +1,28 @@
+#!/bin/sh
+# Enforces Conventional Commits 1.0.0 and the no-AI-attribution rule.
+# See CLAUDE.md "Git and GitHub". Enabled by `pnpm install` (core.hooksPath).
+msg_file="$1"
+header=$(grep -v '^#' "$msg_file" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+case "$header" in
+  "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+fail() {
+  echo "commit-msg: $1" >&2
+  echo "  got: $header" >&2
+  echo "  expected: <type>(<scope>)!: <subject>, e.g. feat(ui): add ring primitive" >&2
+  echo "  types: feat fix docs style refactor perf test build ci chore revert" >&2
+  exit 1
+}
+
+printf '%s' "$header" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9][a-z0-9-]*\))?!?: [^ A-Z]' \
+  || fail "header is not a Conventional Commit (lowercase type, optional scope, ': ', lowercase subject)"
+[ "${#header}" -le 72 ] || fail "header is ${#header} characters; keep it at 72 or fewer"
+case "$header" in *.) fail "subject must not end with a period" ;; esac
+
+if grep -v '^#' "$msg_file" | grep -Eiq 'co-authored-by:.*(claude|anthropic)|noreply@anthropic\.com|generated with .*claude'; then
+  echo "commit-msg: AI attribution is not allowed (CLAUDE.md \"Git and GitHub\")." >&2
+  exit 1
+fi
+exit 0
