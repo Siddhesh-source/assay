@@ -1,0 +1,40 @@
+import { defineConfig, devices } from "@playwright/test";
+import { BASE_URL, E2E_PORT as PORT, OUTBOX_DIR } from "./e2e/env";
+
+// The server needs Postgres. CI: a service container. Locally: E2E_DATABASE_URL points at any server.
+const SERVER = process.env.E2E_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/postgres";
+const dbUrl = new URL(SERVER);
+dbUrl.pathname = "/assay_e2e";
+
+export default defineConfig({
+  testDir: "./e2e",
+  outputDir: "./test-results",
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  timeout: 60_000,
+  use: { baseURL: BASE_URL, trace: "retain-on-failure", ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+  webServer: {
+    command: `tsx e2e/prepare-db.ts && next start -H localhost -p ${PORT}`,
+    url: `${BASE_URL}/design`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+    stdout: "pipe",
+    env: {
+      NODE_ENV: "production",
+      ASSAY_E2E: "1",
+      DATABASE_URL: dbUrl.toString(),
+      BETTER_AUTH_URL: BASE_URL,
+      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789",
+      EMAIL_TRANSPORT: "outbox",
+      EMAIL_OUTBOX_DIR: OUTBOX_DIR,
+      // Placeholder OAuth apps so the sign-in screen shows its real layout. The e2e never clicks them.
+      GOOGLE_CLIENT_ID: "e2e-google",
+      GOOGLE_CLIENT_SECRET: "e2e-google",
+      GITHUB_CLIENT_ID: "e2e-github",
+      GITHUB_CLIENT_SECRET: "e2e-github",
+    },
+  },
+});

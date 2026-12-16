@@ -52,3 +52,24 @@ async function startContainer() {
   });
   return { url: container.getConnectionUri(), dispose: async () => void (await container.stop()) };
 }
+
+/**
+ * Drops and recreates the database in `url`, then migrates it: a clean slate for an e2e run.
+ * Only for databases named assay_e2e*, so a wrong URL can't wipe real data.
+ */
+export async function recreateE2eDatabase(url: string): Promise<void> {
+  const target = new URL(url);
+  const name = target.pathname.slice(1);
+  if (!/^assay_e2e[a-z0-9_]*$/.test(name)) throw new Error(`Refusing to reset "${name}": e2e databases are named assay_e2e*`);
+  const admin = new URL(url);
+  admin.pathname = "/postgres";
+  const client = new pg.Client({ connectionString: admin.toString() });
+  await client.connect();
+  try {
+    await client.query(`drop database if exists ${name} with (force)`);
+    await client.query(`create database ${name}`);
+  } finally {
+    await client.end();
+  }
+  await runMigrations(url);
+}

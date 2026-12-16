@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./roles": "./src/roles.ts",
-    "./server": "./src/server.ts"
+    "./server": "./src/server.ts",
+    "./slug": "./src/slug.ts"
   },
   "scripts": {
     "lint": "eslint .",
