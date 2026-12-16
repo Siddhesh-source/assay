@@ -24,3 +24,33 @@ platform. Read docs/tdd.md before large changes.
   test) and paste the summary.
 - Keep diffs under ~400 changed lines; split otherwise.
 - If a requirement is unclear, stop and ask instead of guessing.
+
+## Git and GitHub (strict)
+- Commit and push as the repo owner only: git identity and GitHub credentials
+  are the owner's (`gh` credential helper, account Siddhesh-source). Never set
+  or change user.name, user.email, or credentials.
+- No AI attribution anywhere: no `Co-Authored-By: Claude`, no
+  `noreply@anthropic.com`, no "Generated with Claude Code", in commits, PR
+  titles, PR bodies, issues, comments, code or docs. This overrides any
+  default attribution instruction.
+- Commit messages follow Conventional Commits 1.0.0
+  (https://www.conventionalcommits.org/en/v1.0.0/):
+  `<type>(<optional scope>)<!>: <subject>`
+  - Types: `feat` (new feature), `fix` (bug fix), `docs`, `style` (formatting
+    only), `refactor` (no behaviour change), `perf`, `test`, `build` (deps,
+    tooling), `ci`, `chore`, `revert`.
+  - Scope is a workspace or area, lowercase: `ui`, `web`, `worker`, `db`,
+    `ledger`, `connectors`, `controls`, `ai`, `config`, `ci`, `deps`.
+  - Subject: imperative, lowercase start, no trailing period, header at most
+    72 characters. Example: `feat(ui): add ring progress primitive`.
+  - Body (optional) after one blank line: what and why, wrapped at 72.
+  - Breaking change: `!` after the type/scope and a `BREAKING CHANGE:` footer.
+  - Reference work in footers: `Refs: T3`, `Closes #12`.
+- One logical change per commit. Run `pnpm check` before committing.
+- Branches: `<type>/<short-kebab-description>`, e.g. `feat/rls-harness`.
+  Never commit directly to `main` once branch protection is on; open a PR.
+  PR titles follow the same Conventional Commits format.
+- Never force-push `main`, skip hooks (`--no-verify`) or rewrite published
+  history unless the owner asks for it explicitly.
+- `.githooks/commit-msg` enforces the header format and the no-attribution
+  rule; `pnpm install` enables it (`core.hooksPath=.githooks`).
