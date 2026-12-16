@@ -1,8 +1,8 @@
 import { runMigrations } from "./migrate";
 
-const url = process.env.DATABASE_URL;
+const url = process.env.MIGRATOR_DATABASE_URL;
 if (!url) {
-  process.stderr.write("DATABASE_URL is not set.\n");
+  process.stderr.write("MIGRATOR_DATABASE_URL is not set (connect as the migrator role).\n");
   process.exit(1);
 }
 await runMigrations(url);

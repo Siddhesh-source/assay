@@ -1,6 +1,7 @@
 // Better Auth instance factory. Server-only: imports the database and secrets.
 import * as schema from "@assay/db/schema";
-import { newId, type Db } from "@assay/db";
+import { newId } from "@assay/db";
+import { createDb } from "@assay/db/client";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -10,7 +11,8 @@ import { RECENT_AUTH_SECONDS, SESSION_IDLE_SECONDS, SESSION_REFRESH_SECONDS } fr
 export type OAuthCredentials = { clientId: string; clientSecret: string };
 
 export type AuthConfig = {
-  db: Db;
+  /** app_user. RLS applies; this pool only touches tables without org_id. */
+  databaseUrl: string;
   baseURL: string;
   secret: string;
   email: EmailTransport;
@@ -22,12 +24,17 @@ export type AuthConfig = {
 
 export const MAGIC_LINK_TTL_SECONDS = 10 * 60;
 
+/**
+ * Better Auth plus its pool. `db` is for tables without org_id (users, sessions, orgs) and the
+ * user_orgs() / invite_org_id() lookups; tenant data goes through withTenant().
+ */
 export function createAuth(config: AuthConfig) {
-  return betterAuth({
+  const { db, close } = createDb(config.databaseUrl);
+  const auth = betterAuth({
     appName: "Assay",
     baseURL: config.baseURL,
     secret: config.secret,
-    database: drizzleAdapter(config.db, { provider: "pg", schema, usePlural: true }),
+    database: drizzleAdapter(db, { provider: "pg", schema, usePlural: true }),
     user: { fields: { image: "avatarUrl" } },
     session: {
       // Database-backed and sliding: 12h idle timeout. The 30-day absolute limit
@@ -71,6 +78,7 @@ export function createAuth(config: AuthConfig) {
     },
     telemetry: { enabled: false },
   });
+  return { auth, db, close };
 }
 
-export type Auth = ReturnType<typeof createAuth>;
+export type Auth = ReturnType<typeof createAuth>["auth"];

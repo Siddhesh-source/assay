@@ -2,13 +2,12 @@ import { createInvite, INVITE_TTL_DAYS, listPendingInvites } from "@assay/auth";
 import { z } from "zod";
 import { defineRoute } from "../../../../../../lib/api/define-route";
 import { isoDateInput, roleInput } from "../../../../../../lib/api/inputs";
-import { getDb } from "../../../../../../lib/server/db";
 import { getEmailTransport } from "../../../../../../lib/server/email";
 import { env } from "../../../../../../lib/server/env";
 
 export const GET = defineRoute(
   { input: z.object({}), roles: ["owner", "admin"] },
-  async ({ ctx }) => ({ invites: await listPendingInvites(getDb(), ctx.org.id) }),
+  async ({ ctx }) => ({ invites: await listPendingInvites(ctx.org.id) }),
 );
 
 /** Invite by email. The link (raw token) goes only into the email. */
@@ -18,7 +17,7 @@ export const POST = defineRoute(
     roles: ["owner", "admin"],
   },
   async ({ input, ctx }) => {
-    const { invite, token } = await createInvite(getDb(), {
+    const { invite, token } = await createInvite({
       actor: { userId: ctx.user.id, role: ctx.role },
       orgId: ctx.org.id,
       email: input.email,

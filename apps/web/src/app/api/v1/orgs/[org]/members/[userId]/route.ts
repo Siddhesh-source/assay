@@ -2,7 +2,6 @@ import { AppError, changeRole, removeMember } from "@assay/auth";
 import { z } from "zod";
 import { defineRoute } from "../../../../../../../lib/api/define-route";
 import { isoDateInput, roleInput, uuidParam } from "../../../../../../../lib/api/inputs";
-import { getDb } from "../../../../../../../lib/server/db";
 
 function targetUserId(params: Record<string, string>): string {
   const parsed = uuidParam.safeParse(params.userId);
@@ -13,7 +12,7 @@ function targetUserId(params: Record<string, string>): string {
 export const PATCH = defineRoute(
   { input: z.object({ role: roleInput, accessExpiresAt: isoDateInput }), roles: ["owner", "admin"] },
   async ({ input, params, ctx }) => {
-    await changeRole(getDb(), {
+    await changeRole({
       actor: { userId: ctx.user.id, role: ctx.role },
       orgId: ctx.org.id,
       userId: targetUserId(params),
@@ -27,7 +26,7 @@ export const PATCH = defineRoute(
 export const DELETE = defineRoute(
   { input: z.object({}), roles: ["owner", "admin"] },
   async ({ params, ctx }) => {
-    await removeMember(getDb(), {
+    await removeMember({
       actor: { userId: ctx.user.id, role: ctx.role },
       orgId: ctx.org.id,
       userId: targetUserId(params),

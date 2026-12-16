@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
   check,
-  customType,
   index,
   jsonb,
   pgTable,
@@ -11,9 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./auth";
-
-/** Raw bytes (hashes). Drizzle 0.45 has no bytea builder. */
-const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+import { bytea } from "./bytea";
 
 export const ROLES = ["owner", "admin", "engineer", "auditor"] as const;
 export type Role = (typeof ROLES)[number];
@@ -92,7 +89,7 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-/** Minimal for T2. T3 makes it append-only (revoke update/delete from app_user). */
+/** Append-only for app_user (0002_rls.sql revokes update, delete, truncate). */
 export const auditLog = pgTable(
   "audit_log",
   {

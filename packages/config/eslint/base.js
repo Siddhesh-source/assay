@@ -1,7 +1,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
-import { appImportPatterns, sharedRules } from "./rules.js";
+import { appImportPatterns, dbClientPattern, sharedRules } from "./rules.js";
 
 /**
  * Base flat config for TypeScript packages and the worker.
@@ -18,7 +18,7 @@ export function base(options = {}) {
         ...sharedRules,
         "no-restricted-imports": [
           "error",
-          { patterns: [...appImportPatterns, ...(options.restrictedImports ?? [])] },
+          { patterns: [...appImportPatterns, dbClientPattern, ...(options.restrictedImports ?? [])] },
         ],
       },
     },

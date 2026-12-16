@@ -1,7 +1,6 @@
 import { can, listMembers, listPendingInvites } from "@assay/auth";
 import type { Metadata } from "next";
 import { MembersView } from "../../../../components/org/members-view";
-import { getDb } from "../../../../lib/server/db";
 import { getSessionContext } from "../../../../lib/server/session";
 
 export const metadata: Metadata = { title: "Members" };
@@ -13,8 +12,8 @@ export default async function MembersPage({ params }: Props) {
   const ctx = await getSessionContext(slug, `/${slug}/settings/members`);
   const canManage = can(ctx.role, "member:change-role");
   const [members, invites] = await Promise.all([
-    listMembers(getDb(), ctx.org.id),
-    canManage ? listPendingInvites(getDb(), ctx.org.id) : Promise.resolve([]),
+    listMembers(ctx.org.id),
+    canManage ? listPendingInvites(ctx.org.id) : Promise.resolve([]),
   ]);
 
   return (

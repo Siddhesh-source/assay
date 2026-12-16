@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ROLE_LABEL } from "../../../../lib/format";
-import { getDb } from "../../../../lib/server/db";
+import { getGlobalDb } from "../../../../lib/server/auth";
 import { getSignedIn } from "../../../../lib/server/session";
 import { AcceptInvite, SwitchAccount } from "./accept-invite";
 
@@ -15,7 +15,7 @@ type Props = { params: Promise<{ token: string }> };
 
 export default async function InvitePage({ params }: Props) {
   const { token } = await params;
-  const [preview, signedIn] = await Promise.all([previewInvite(getDb(), token), getSignedIn()]);
+  const [preview, signedIn] = await Promise.all([previewInvite(getGlobalDb(), token), getSignedIn()]);
   const here = `/invite/${token}`;
 
   if (preview.status === "invalid") {

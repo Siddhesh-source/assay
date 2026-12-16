@@ -1,5 +1,5 @@
-import { invites, memberships, newId, orgs, users, type Db } from "@assay/db";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { invites, memberships, newId, orgs, users, withTenant, type Db } from "@assay/db";
+import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { writeAudit } from "./audit";
 import { AppError } from "./errors";
@@ -17,7 +17,6 @@ export type PendingInvite = { id: string; email: string; role: Role; accessExpir
 
 /** Returns the raw token exactly once, for the invite link. Only its hash is stored. */
 export async function createInvite(
-  db: Db,
   input: { actor: Actor; orgId: string; email: string; role: Role; accessExpiresAt?: Date | null; now?: Date },
 ): Promise<{ invite: PendingInvite; token: string }> {
   const now = input.now ?? new Date();
@@ -28,16 +27,15 @@ export async function createInvite(
   const email = parsed.data;
   const accessExpiresAt = resolveAccessExpiry(input.role, input.accessExpiresAt, now);
 
-  const existing = await db
-    .select({ userId: users.id })
-    .from(memberships)
-    .innerJoin(users, eq(users.id, memberships.userId))
-    .where(and(eq(memberships.orgId, input.orgId), eq(users.email, email)))
-    .limit(1);
-  if (existing.length > 0) throw new AppError("already_member", `${email} is already a member.`);
-
   const { token, hash } = createInviteToken();
-  const invite = await db.transaction(async (tx) => {
+  const invite = await withTenant(input.orgId, async (tx) => {
+    const existing = await tx
+      .select({ userId: users.id })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .where(and(eq(memberships.orgId, input.orgId), eq(users.email, email)))
+      .limit(1);
+    if (existing.length > 0) throw new AppError("already_member", `${email} is already a member.`);
     const [row] = await tx
       .insert(invites)
       .values({
@@ -76,19 +74,27 @@ export async function createInvite(
   };
 }
 
-export async function listPendingInvites(db: Db, orgId: string, now: Date = new Date()): Promise<PendingInvite[]> {
-  return db
-    .select({
-      id: invites.id,
-      email: invites.email,
-      role: invites.role,
-      accessExpiresAt: invites.accessExpiresAt,
-      expiresAt: invites.expiresAt,
-      createdAt: invites.createdAt,
-    })
-    .from(invites)
-    .where(and(eq(invites.orgId, orgId), isNull(invites.acceptedAt), gt(invites.expiresAt, now)))
-    .orderBy(desc(invites.createdAt));
+export async function listPendingInvites(orgId: string, now: Date = new Date()): Promise<PendingInvite[]> {
+  return withTenant(orgId, (tx) =>
+    tx
+      .select({
+        id: invites.id,
+        email: invites.email,
+        role: invites.role,
+        accessExpiresAt: invites.accessExpiresAt,
+        expiresAt: invites.expiresAt,
+        createdAt: invites.createdAt,
+      })
+      .from(invites)
+      .where(and(eq(invites.orgId, orgId), isNull(invites.acceptedAt), gt(invites.expiresAt, now)))
+      .orderBy(desc(invites.createdAt)),
+  );
+}
+
+/** The invite's org, found through the invite_org_id() definer function: the one cross-tenant step. */
+async function inviteOrgId(db: Db, hash: Buffer): Promise<string | null> {
+  const { rows } = await db.execute<{ org_id: string | null }>(sql`select invite_org_id(${hash}) as org_id`);
+  return rows[0]?.org_id ?? null;
 }
 
 export type InvitePreview =
@@ -98,13 +104,16 @@ export type InvitePreview =
 /** What the accept screen shows. Does not reveal anything for a token that matches no invite. */
 export async function previewInvite(db: Db, token: string, now: Date = new Date()): Promise<InvitePreview> {
   const hash = hashInviteToken(token);
-  if (!hash) return { status: "invalid" };
-  const [row] = await db
-    .select({ invite: invites, orgName: orgs.name, orgSlug: orgs.slug })
-    .from(invites)
-    .innerJoin(orgs, eq(orgs.id, invites.orgId))
-    .where(eq(invites.tokenHash, hash))
-    .limit(1);
+  const orgId = hash && (await inviteOrgId(db, hash));
+  if (!hash || !orgId) return { status: "invalid" };
+  const [row] = await withTenant(orgId, (tx) =>
+    tx
+      .select({ invite: invites, orgName: orgs.name, orgSlug: orgs.slug })
+      .from(invites)
+      .innerJoin(orgs, eq(orgs.id, invites.orgId))
+      .where(eq(invites.tokenHash, hash))
+      .limit(1),
+  );
   if (!row || !tokenHashesMatch(row.invite.tokenHash, hash)) return { status: "invalid" };
   const base = { orgName: row.orgName, orgSlug: row.orgSlug, role: row.invite.role, email: row.invite.email };
   if (row.invite.acceptedAt) return { status: "used", ...base };
@@ -118,9 +127,10 @@ export async function acceptInvite(
 ): Promise<{ orgSlug: string; role: Role }> {
   const now = input.now ?? new Date();
   const hash = hashInviteToken(input.token);
-  if (!hash) throw new AppError("invite_invalid", "This invite link is not valid.");
+  const orgId = hash && (await inviteOrgId(db, hash));
+  if (!hash || !orgId) throw new AppError("invite_invalid", "This invite link is not valid.");
 
-  return db.transaction(async (tx) => {
+  return withTenant(orgId, async (tx) => {
     const [row] = await tx
       .select({ invite: invites, orgSlug: orgs.slug })
       .from(invites)

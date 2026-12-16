@@ -9,7 +9,7 @@ import {
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getAuth } from "./auth";
-import { getDb } from "./db";
+import { getGlobalDb } from "./auth";
 
 export type SessionUser = { id: string; email: string; name: string; avatarUrl: string | null };
 export type SignedIn = { user: SessionUser; session: { id: string; createdAt: Date; expiresAt: Date } };
@@ -26,7 +26,7 @@ export async function readSession(requestHeaders: Headers): Promise<SignedIn | n
   if (!result) return null;
   const { session, user } = result;
   if (!isWithinAbsoluteLimit(session)) {
-    await revokeSession(getDb(), session.id);
+    await revokeSession(getGlobalDb(), session.id);
     return null;
   }
   return {
@@ -39,7 +39,7 @@ export async function readSession(requestHeaders: Headers): Promise<SignedIn | n
 export async function resolveOrgContext(requestHeaders: Headers, slug: string): Promise<OrgLookup> {
   const signedIn = await readSession(requestHeaders);
   if (!signedIn) return { status: "unauthenticated" };
-  const access = await getOrgAccess(getDb(), { userId: signedIn.user.id, slug });
+  const access = await getOrgAccess(getGlobalDb(), { userId: signedIn.user.id, slug });
   if (!access) return { status: "not_found" };
   return { status: "ok", ctx: { ...signedIn, org: access.org, role: access.role } };
 }

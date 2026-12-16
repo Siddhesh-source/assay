@@ -7,6 +7,9 @@ export const appImportPatterns = [
   { group: ["**/apps/**"], message: "Packages never import from apps/." },
 ];
 
+/** TDD: app code reaches tenant data only through withTenant(). packages/db imports its client relatively. */
+export const dbClientPattern = { group: ["@assay/db/client"], message: "Use withTenant() from @assay/db" };
+
 export const sharedRules = {
   "@typescript-eslint/no-explicit-any": "error",
   "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
