@@ -1,3 +1,3 @@
-// @assay/db: Drizzle schema, migrations, RLS policies, seed. Built in T3.
-// Intentionally empty in T1; the scaffold fixes the package boundary.
-export {};
+export { createDb, type Db, type DbHandle, type DbOrTx, type Tx } from "./client";
+export { newId } from "./ids";
+export * from "./schema";
