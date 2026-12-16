@@ -1,6 +1,6 @@
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
-import { appImportPatterns, sharedRules } from "./rules.js";
+import { appImportPatterns, dbClientPattern, sharedRules } from "./rules.js";
 
 const hexColour = "/#[0-9a-fA-F]{3,8}\\b/";
 
@@ -14,7 +14,7 @@ export default [
       ...sharedRules,
       "no-restricted-imports": [
         "error",
-        { patterns: appImportPatterns.filter((p) => !p.group.includes("**/apps/**")) },
+        { patterns: [...appImportPatterns.filter((p) => !p.group.includes("**/apps/**")), dbClientPattern] },
       ],
       // AGENTS.md: no hex colours in app code; use packages/ui tokens.
       "no-restricted-syntax": [

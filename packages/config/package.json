@@ -8,7 +8,8 @@
     "./eslint/base": "./eslint/base.js",
     "./eslint/react": "./eslint/react.js",
     "./eslint/next": "./eslint/next.js",
-    "./tailwind/preset.css": "./tailwind/preset.css"
+    "./tailwind/preset.css": "./tailwind/preset.css",
+    "./eslint/rules": "./eslint/rules.js"
   },
   "dependencies": {
     "@eslint/js": "catalog:",
