@@ -1,0 +1,23 @@
+{
+  "name": "@assay/ledger",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Append and verify for the evidence hash chain. Built in T6.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@assay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

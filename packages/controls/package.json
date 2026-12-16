@@ -1,0 +1,23 @@
+{
+  "name": "@assay/controls",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Control tests, one file per test, plus the registry. Built in T7.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@assay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,89 @@
+/*
+ * Assay design tokens. Source of truth: docs/tdd.md "Design direction".
+ * Change a token here, never a one-off value in a component.
+ *
+ * Theme: light on :root (and any [data-theme="light"] subtree), dark on
+ * [data-theme="dark"]. With no data-theme on <html>, the OS preference decides.
+ * Names avoid Tailwind's theme namespaces (--color-*, --radius-*, --ease-*) so
+ * the preset can map them without circular references.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --ink: #14130f;
+  --ink-muted: #5b584f;
+  --line: #e6e2d8;
+  --accent: #3a36e0;
+  --on-accent: #ffffff;
+  --pass: #1f7a4d;
+  --warn: #9a5b00;
+  --critical: #c2361f;
+  --depth-overlay: 0 12px 32px -8px rgb(20 19 15 / 0.18), 0 2px 6px rgb(20 19 15 / 0.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0e0c;
+  --surface: #171714;
+  --ink: #edebe5;
+  --ink-muted: #9c988e;
+  --line: #2a2925;
+  --accent: #8a87ff;
+  --on-accent: #0e0e0c;
+  --pass: #4cc38a;
+  --warn: #e5a23c;
+  --critical: #ff6b57;
+  --depth-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+/* System default: dark when the OS asks and nothing pinned the theme. Keep in step with [data-theme="dark"]. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e0e0c;
+    --surface: #171714;
+    --ink: #edebe5;
+    --ink-muted: #9c988e;
+    --line: #2a2925;
+    --accent: #8a87ff;
+    --on-accent: #0e0e0c;
+    --pass: #4cc38a;
+    --warn: #e5a23c;
+    --critical: #ff6b57;
+    --depth-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+  }
+}
+
+:root {
+  /* Space: 4px base grid */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Shape */
+  --shape-control: 6px;
+  --shape-card: 10px;
+  --shape-pill: 999px;
+
+  /* Motion */
+  --motion-instant-duration: 80ms;
+  --motion-instant-easing: ease-out;
+  --motion-quick-duration: 160ms;
+  --motion-quick-easing: cubic-bezier(0.2, 0, 0, 1);
+  --motion-settle-duration: 320ms;
+  /* Spring stiffness 300, damping 30, mass 1, sampled over 320ms. */
+  --motion-settle-easing: linear(0, 0.051, 0.163, 0.3, 0.438, 0.564, 0.671, 0.76, 0.83, 0.883, 0.923, 0.952, 0.972, 0.985, 0.994, 0.999, 1);
+  /* prefers-reduced-motion: movement is replaced by a fade of this length. */
+  --motion-reduced-duration: 120ms;
+}

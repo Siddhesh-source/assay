@@ -1,0 +1,99 @@
+/*
+ * Assay Tailwind preset (Tailwind v4 is CSS-first, so the preset is a CSS file).
+ * Import after "tailwindcss" and after @assay/ui/tokens.css:
+ *
+ *   @import "tailwindcss";
+ *   @import "@assay/ui/tokens.css";
+ *   @import "@assay/config/tailwind/preset.css";
+ *
+ * Every utility resolves to a variable from tokens.css, so the theme switches by
+ * changing data-theme on any ancestor. Values live in tokens.css, never here.
+ */
+
+/* dark: variant follows data-theme, not the OS, so a [data-theme] subtree wins. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Drop Tailwind's default palette: app code may only use the tokens below. */
+@theme {
+  --color-*: initial;
+  --spacing: 4px;
+}
+
+@theme inline {
+  /* Colour (TDD "Colour tokens") */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-pass: var(--pass);
+  --color-warn: var(--warn);
+  --color-critical: var(--critical);
+
+  /* Shape: 6 controls, 10 cards, 999 pills */
+  --radius-control: var(--shape-control);
+  --radius-card: var(--shape-card);
+  --radius-pill: var(--shape-pill);
+
+  /* Depth: one shadow, overlays only */
+  --shadow-overlay: var(--depth-overlay);
+
+  /* Type: families come from next/font variables */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --text-display-xl: 56px;
+  --text-display-xl--line-height: 60px;
+  --text-display-xl--letter-spacing: -0.01em;
+  --text-display: 40px;
+  --text-display--line-height: 44px;
+  --text-display--letter-spacing: -0.01em;
+  --text-h1: 28px;
+  --text-h1--line-height: 34px;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h2: 20px;
+  --text-h2--line-height: 28px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-dense: 13px;
+  --text-dense--line-height: 18px;
+  --text-mono: 12.5px;
+  --text-mono--line-height: 18px;
+
+  /* Motion: ease-instant / ease-quick / ease-settle; pair with duration-(--motion-*-duration) */
+  --ease-instant: var(--motion-instant-easing);
+  --ease-quick: var(--motion-quick-easing);
+  --ease-settle: var(--motion-settle-easing);
+
+  --animate-fade-in: fade-in var(--motion-reduced-duration) ease-out;
+  --animate-fade-out: fade-out var(--motion-reduced-duration) ease-out;
+  --animate-drawer-in: drawer-in var(--motion-settle-duration) var(--motion-settle-easing);
+  --animate-drawer-out: drawer-out var(--motion-quick-duration) var(--motion-quick-easing);
+  --animate-overlay-in: fade-in var(--motion-quick-duration) var(--motion-quick-easing);
+  --animate-overlay-out: fade-out var(--motion-quick-duration) var(--motion-quick-easing);
+  --animate-pop-in: pop-in var(--motion-quick-duration) var(--motion-quick-easing);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes drawer-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}

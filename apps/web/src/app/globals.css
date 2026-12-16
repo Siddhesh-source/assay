@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@assay/ui/tokens.css";
+@import "@assay/config/tailwind/preset.css";
+
+/* Tailwind does not scan node_modules; point it at the primitives' source. */
+@source "../../../../packages/ui/src";
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-body text-ink antialiased;
+    /* TDD: UI type has tabular figures on. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+}

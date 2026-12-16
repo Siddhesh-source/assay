@@ -1,0 +1,77 @@
+"use client";
+
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { useEffect, useState } from "react";
+import { cn } from "./cn";
+import { focusRing } from "./focus";
+
+/** First 4 and last 4 characters, joined by an ellipsis. Short values are shown whole. */
+export function formatHash(hash: string): string {
+  const value = hash.trim();
+  return value.length <= 9 ? value : `${value.slice(0, 4)}…${value.slice(-4)}`;
+}
+
+export type HashChipProps = {
+  hash: string;
+  /** What the hash identifies, for screen readers. Defaults to "hash". */
+  label?: string;
+  /** Optional link to the record the hash belongs to. */
+  href?: string;
+  className?: string;
+};
+
+const COPIED_MS = 1500;
+
+/** Shows first4…last4 in mono; click copies the full value. */
+export function HashChip({ hash, label = "hash", href, className }: HashChipProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(hash);
+      setCopied(true);
+    } catch {
+      // Clipboard can be denied (insecure context, permissions). The full value stays in the title.
+    }
+  }
+
+  const Icon = copied ? Check : Copy;
+
+  return (
+    <span className={cn("inline-flex shrink-0 items-center gap-0.5", className)}>
+      <button
+        type="button"
+        onClick={copy}
+        title={hash}
+        aria-label={`Copy ${label} ${hash}`}
+        data-copied={copied || undefined}
+        className={cn(
+          "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-control border border-line bg-surface px-1.5 font-mono text-mono text-ink",
+          "transition-colors duration-(--motion-instant-duration) ease-instant hover:border-ink-muted/40",
+          focusRing,
+        )}
+      >
+        <span>{formatHash(hash)}</span>
+        <Icon aria-hidden className={cn("size-3", copied ? "text-pass" : "text-ink-muted")} strokeWidth={1.5} />
+      </button>
+      {href ? (
+        <a
+          href={href}
+          aria-label={`Open ${label} ${formatHash(hash)}`}
+          className={cn("inline-flex size-6 items-center justify-center rounded-control text-ink-muted hover:text-ink", focusRing)}
+        >
+          <ArrowUpRight aria-hidden className="size-3.5" strokeWidth={1.5} />
+        </a>
+      ) : null}
+      <span role="status" className="sr-only">
+        {copied ? "Copied" : ""}
+      </span>
+    </span>
+  );
+}
