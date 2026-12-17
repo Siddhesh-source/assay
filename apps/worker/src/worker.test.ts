@@ -88,6 +88,7 @@ describe("worker", () => {
         github: null,
         keys: null,
         google: null,
+        models: null,
       });
       const probe = createBoss(fresh.appUrl, "client");
       await probe.start();

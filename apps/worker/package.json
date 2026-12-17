@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@assay/ai": "workspace:*",
     "@assay/connectors": "workspace:*",
     "@assay/controls": "workspace:*",
     "@assay/db": "workspace:*",
