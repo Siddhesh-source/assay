@@ -21,6 +21,7 @@ export {
   TableRow,
   type TableRowProps,
 } from "./table";
+export { Textarea, type TextareaProps } from "./textarea";
 export { ThemeScope, usePortalContainer, type Theme, type ThemeScopeProps } from "./theme-scope";
 export { Tooltip, type TooltipProps } from "./tooltip";
 export { useReducedMotion } from "./use-reduced-motion";

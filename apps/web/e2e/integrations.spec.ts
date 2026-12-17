@@ -53,6 +53,20 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
   await page.goto(`/${slug}/settings/integrations?github=requested`);
   await expect(github.getByRole("status")).toContainText("Install requested");
 
+  // Google Workspace: consent with read-only scopes and signed state; a tampered callback is refused.
+  await expect(page.getByRole("region", { name: "Google Workspace" }).getByRole("link", { name: "Connect Google Workspace" })).toBeVisible();
+  const consent = await page.request.get(`/api/v1/orgs/${slug}/integrations/google/start`, { maxRedirects: 0 });
+  expect(consent.status()).toBe(302);
+  const google = new URL(consent.headers().location ?? "");
+  expect(`${google.origin}${google.pathname}`).toBe("https://accounts.google.com/o/oauth2/v2/auth");
+  expect(google.searchParams.get("client_id")).toBe("e2e-workspace.apps.googleusercontent.com");
+  expect(google.searchParams.get("access_type")).toBe("offline");
+  expect(google.searchParams.get("scope")?.split(" ").every((s) => s.endsWith(".readonly"))).toBe(true);
+  const googleState = google.searchParams.get("state") ?? "";
+  expect((await page.request.get(`/api/v1/integrations/google/callback?state=${encodeURIComponent(`${googleState}x`)}&code=c`, { maxRedirects: 0 })).status()).toBe(403);
+  const declined = await page.request.get(`/api/v1/integrations/google/callback?state=${encodeURIComponent(googleState)}&error=access_denied`, { maxRedirects: 0 });
+  expect(declined.headers().location).toBe(`/${slug}/settings/integrations?google=error&code=declined`);
+
   // An engineer sees the accounts but can't connect or finish setup.
   expect(
     (await page.request.post(`/api/v1/orgs/${slug}/invites`, { ...write, data: { email: engineer, role: "engineer" } })).status(),
@@ -67,5 +81,7 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
   await expect(engPage.getByRole("button", { name: /^Finish connecting/ })).toHaveCount(0);
   await expect(engPage.getByText("No GitHub organisation yet. An owner or admin can install the GitHub App.")).toBeVisible();
   expect((await engPage.request.get(`/api/v1/orgs/${slug}/integrations/github/install`, { maxRedirects: 0 })).status()).toBe(403);
+  await expect(engPage.getByText("No Google Workspace yet. An owner or admin can connect it.")).toBeVisible();
+  expect((await engPage.request.get(`/api/v1/orgs/${slug}/integrations/google/start`, { maxRedirects: 0 })).status()).toBe(403);
   expect((await engPage.request.post(`/api/v1/orgs/${slug}/integrations/aws`, { ...write, data: { accountId: "111111111111" } })).status()).toBe(403);
 });

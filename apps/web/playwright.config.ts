@@ -40,6 +40,9 @@ export default defineConfig({
       GITHUB_APP_SLUG: "assay-e2e",
       GITHUB_APP_CLIENT_ID: "Iv1.e2e",
       GITHUB_APP_CLIENT_SECRET: "e2e-github-app",
+      // Placeholder Workspace client: the connect link points at Google; the e2e never follows it.
+      ASSAY_GOOGLE_WORKSPACE_CLIENT_ID: "e2e-workspace.apps.googleusercontent.com",
+      ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET: "e2e-workspace",
     },
   },
 });
