@@ -2,9 +2,11 @@ import { can } from "@assay/auth";
 import { listIntegrations } from "@assay/connectors";
 import type { Metadata } from "next";
 import { GitHubSection, type GitHubNotice } from "../../../../components/integrations/github-section";
+import { GoogleSection, type GoogleNotice } from "../../../../components/integrations/google-section";
 import { IntegrationsView } from "../../../../components/integrations/integrations-view";
 import { stackLinkFor } from "../../../../lib/server/aws";
 import { githubApp } from "../../../../lib/server/github";
+import { googleWorkspaceClient } from "../../../../lib/server/google";
 import { getSessionContext } from "../../../../lib/server/session";
 
 export const metadata: Metadata = { title: "Integrations" };
@@ -16,6 +18,12 @@ function githubNotice(query: Record<string, string | string[] | undefined>): Git
   const value = typeof query.github === "string" ? query.github : null;
   if (value === "connected" || value === "requested") return { kind: value };
   if (value === "error") return { kind: "error", code: typeof query.code === "string" ? query.code : "unknown" };
+  return null;
+}
+
+function googleNotice(query: Record<string, string | string[] | undefined>): GoogleNotice {
+  if (query.google === "connected") return { kind: "connected" };
+  if (query.google === "error") return { kind: "error", code: typeof query.code === "string" ? query.code : "unknown" };
   return null;
 }
 
@@ -50,6 +58,15 @@ export default async function IntegrationsPage({ params, searchParams }: Props) 
         installs={integrations
           .filter((i) => i.kind === "github")
           .map((i) => ({ id: i.id, account: i.accountLogin ?? i.accountId, status: i.status }))}
+      />
+      <GoogleSection
+        orgSlug={ctx.org.slug}
+        canConnect={canConnect}
+        configured={googleWorkspaceClient() !== null}
+        notice={googleNotice(query)}
+        workspaces={integrations
+          .filter((i) => i.kind === "google")
+          .map((i) => ({ id: i.id, customerId: i.accountId, status: i.status, departedCount: i.departedCount }))}
       />
     </IntegrationsView>
   );

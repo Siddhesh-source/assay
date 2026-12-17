@@ -20,6 +20,8 @@ export type IntegrationView = {
   accountId: string;
   /** GitHub: the org or user the app is installed on. */
   accountLogin: string | null;
+  /** Google: how many departed people are on the GW-02 list; null when none was entered. */
+  departedCount: number | null;
   status: "pending" | "active" | "error" | "revoked";
   externalId: string | null;
   roleArn: string | null;
@@ -35,12 +37,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Row = typeof integrations.$inferSelect;
 
 function view(row: Row): IntegrationView {
-  const config = row.config as Partial<AwsConfig> & { accountLogin?: string };
+  const config = row.config as Partial<AwsConfig> & { accountLogin?: string; departed?: string[] };
   return {
     id: row.id,
     kind: row.kind,
     accountId: row.externalRef,
     accountLogin: config.accountLogin ?? null,
+    departedCount: Array.isArray(config.departed) ? config.departed.length : null,
     status: row.status,
     externalId: config.externalId ?? null,
     roleArn: config.roleArn ?? null,
