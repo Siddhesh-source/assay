@@ -1,0 +1,9 @@
+# Assay fix for GH-03: force pushes to the default branch blocked.
+# Target: {{resource_ref}}
+# Edit the github_branch_protection for this repository and branch, or add one
+# next to the github_repository that defines it (use its node_id when it does).
+resource "github_branch_protection" "{{resource_label}}" {
+  repository_id       = "{{repository_name}}"
+  pattern             = "{{default_branch}}"
+  allows_force_pushes = false
+}

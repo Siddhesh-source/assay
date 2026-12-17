@@ -1,0 +1,7 @@
+# Assay fix for AWS-08: RDS automated backups on, retention at least {{minimum_days}} days.
+# Target: {{resource_ref}}
+# Set the attribute on the aws_db_instance that defines this database. Never
+# lower an existing value that is already higher.
+resource "aws_db_instance" "{{resource_label}}" {
+  backup_retention_period = {{minimum_days}}
+}

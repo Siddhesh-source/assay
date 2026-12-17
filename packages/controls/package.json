@@ -6,7 +6,8 @@
   "description": "Control tests, one file per test, plus the registry.",
   "exports": {
     ".": "./src/index.ts",
-    "./fixtures/*": "./src/aws/fixtures/*"
+    "./fixtures/*": "./src/aws/fixtures/*",
+    "./remediations": "./src/remediations.ts"
   },
   "scripts": {
     "lint": "eslint .",

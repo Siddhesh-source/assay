@@ -1,0 +1,8 @@
+# Assay fix for AWS-06: CloudTrail enabled in all regions, log validation on.
+# Target: {{resource_ref}}
+# Edit the existing aws_cloudtrail. If the account has no trail in code, a new
+# trail needs a log bucket and its policy: return needs_human.
+resource "aws_cloudtrail" "{{resource_label}}" {
+  is_multi_region_trail      = true
+  enable_log_file_validation = true
+}

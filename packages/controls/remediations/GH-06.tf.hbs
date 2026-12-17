@@ -1,0 +1,14 @@
+# Assay fix for GH-06: secret scanning enabled.
+# Target: {{resource_ref}}
+# Add the block to the github_repository that defines this repository, or edit
+# the block when it exists.
+resource "github_repository" "{{resource_label}}" {
+  security_and_analysis {
+    secret_scanning {
+      status = "enabled"
+    }
+    secret_scanning_push_protection {
+      status = "enabled"
+    }
+  }
+}

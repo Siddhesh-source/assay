@@ -1,0 +1,7 @@
+# Assay fix for GH-05: Dependabot alerts enabled.
+# Target: {{resource_ref}}
+# Set the attribute on the github_repository that defines this repository. This
+# turns alerts on; open critical alerts still need someone to fix them.
+resource "github_repository" "{{resource_label}}" {
+  vulnerability_alerts = true
+}
