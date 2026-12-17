@@ -42,6 +42,7 @@ describe("checkTerraform", () => {
       Object.entries(samples).map(async ([id, ref]) => ({ path: `${id}.tf`, content: renderTemplate((await loadTemplate(id)) ?? "", templateVars(ref, { defaultBranch: "main", minimumDays: 7, region: "eu-west-1" })) })),
     );
     const r = await checkTerraform(files, files.map((f) => f.path), { pluginDir: null });
-    expect(r).toMatchObject({ status: "checked", checks: [{ name: "fmt", status: "pass" }] });
+    expect(r).toMatchObject({ status: "checked", ok: true });
+    expect(r.status === "checked" ? r.checks.find((c) => c.name === "fmt") : null).toMatchObject({ status: "pass" });
   });
 });
