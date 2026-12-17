@@ -9,7 +9,9 @@ export { Drawer, DrawerClose, DrawerContent, DrawerTrigger, type DrawerContentPr
 export { HashChip, formatHash, type HashChipProps } from "./hash-chip";
 export { Kbd, type KbdProps } from "./kbd";
 export { Select, type SelectProps } from "./select";
+export { SeverityDot, type Severity, type SeverityDotProps } from "./severity-dot";
 export { Skeleton } from "./skeleton";
+export { Sparkline, sparklineSegments, sparklineSummary, type SparklineProps, type SparklineTone } from "./sparkline";
 export { Ring, ringGeometry, type RingProps, type RingTone } from "./ring";
 export {
   Table,

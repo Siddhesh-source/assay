@@ -8,6 +8,8 @@ import {
   HashChip,
   Kbd,
   Ring,
+  SeverityDot,
+  Sparkline,
   Table,
   TableBody,
   TableCaption,
@@ -223,6 +225,25 @@ function Showcase() {
             <Ring value={18} label="CC8 passing" tone="critical" />
             <Ring value={0} label="Not started" tone="ink" />
           </div>
+        </div>
+      </Section>
+
+      <Section title="Sparkline">
+        <div className="flex flex-wrap items-center gap-8">
+          <Sparkline label="Access passing, last 14 days" values={[null, null, 0.5, 0.5, 0.6, 0.6, 0.6, 0.7, 0.7, 0.8, 0.8, 0.9, 1, 1]} />
+          <Sparkline label="Monitoring passing, last 14 days" values={[1, 1, 1, 1, 0.5, 0.5, null, null, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]} />
+          <Sparkline label="Change management passing, last 14 days" values={Array<null>(14).fill(null)} />
+        </div>
+      </Section>
+
+      <Section title="Severity">
+        <div className="flex flex-wrap items-center gap-6 text-body">
+          {(["critical", "high", "medium", "low"] as const).map((s) => (
+            <span key={s} className="inline-flex items-center gap-2">
+              <SeverityDot severity={s} />
+              <span className="capitalize">{s}</span>
+            </span>
+          ))}
         </div>
       </Section>
 
