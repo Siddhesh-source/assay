@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { branchHead, readFile, readModule, searchTerraform } from "./code";
+import { branchHead, readFile, readModule, scanTerraform, searchTerraform } from "./code";
 import { b64, fakeGitHub } from "./testing";
 
 const tf = 'resource "aws_s3_bucket" "exports" {\n  bucket = "customer-exports"\n}\n';
@@ -26,5 +26,23 @@ describe("GitHub code lookups", () => {
     expect(await readFile(fetchFn, "t", "acme/infra", "infra/gone.tf", "abc123")).toBeNull();
     expect((await readModule(fetchFn, "t", "acme/infra", "infra", "abc123")).map((f) => f.path)).toEqual(["infra/s3.tf"]);
     expect(calls.every((c) => c.method === "GET")).toBe(true);
+  });
+
+  it("scans allowed .tf files when code search has no index, skipping empty and archived repos", async () => {
+    const file = (content: string) => ({ body: { type: "file", size: content.length, sha: "s", encoding: "base64", content: b64(content) } });
+    const { fetchFn, calls } = fakeGitHub({
+      "GET /installation/repositories?per_page=100": {
+        body: { repositories: [{ full_name: "acme/infra", default_branch: "main" }, { full_name: "acme/empty", default_branch: "main" }, { full_name: "acme/old", default_branch: "main", archived: true }] },
+      },
+      "GET /repos/acme/empty/git/trees/main?recursive=1": { status: 409, body: { message: "Git Repository is empty." } },
+      "GET /repos/acme/infra/git/trees/main?recursive=1": {
+        body: { tree: [{ path: "infra", type: "tree" }, { path: "infra/s3.tf", type: "blob", size: 60 }, { path: "infra/other.tf", type: "blob", size: 40 }, { path: "src/app.tf", type: "blob", size: 60 }, { path: "infra/huge.tf", type: "blob", size: 500_000 }] },
+      },
+      "GET /repos/acme/infra/contents/infra/s3.tf?ref=main": file(tf),
+      "GET /repos/acme/infra/contents/infra/other.tf?ref=main": file('resource "aws_s3_bucket" "logs" {}\n'),
+    });
+    const hits = await scanTerraform(fetchFn, "t", { needles: ['"customer-exports"', "aws_s3_bucket"], allowed: (_repo, path) => path.startsWith("infra/") });
+    expect(hits).toEqual([{ repository: "acme/infra", path: "infra/s3.tf" }]);
+    expect(calls.some((c) => c.url.includes("acme/old") || c.url.includes("src/app.tf") || c.url.includes("huge.tf"))).toBe(false);
   });
 });

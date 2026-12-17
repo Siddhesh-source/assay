@@ -16,7 +16,7 @@ export { assumeForSync, AWS_SYNC_SESSION_SECONDS, snapshotAws } from "./aws/snap
 export { AwsSnapshot } from "./aws/snapshot-schema";
 export { createKmsKeyService, createMemoryKeyService, openSecret, sealSecret, type KeyService, type SecretContext } from "./secrets";
 export { appJwt, getInstallation, GitHubError, GitHubRateLimitedError, installationToken, type Fetch, type Installation } from "./github/client";
-export { branchHead, readFile, readModule, searchTerraform, type CodeHit, type RepoFile as GitHubFile } from "./github/code";
+export { branchHead, MAX_SCAN_FILES, MAX_SCAN_REPOS, readFile, readModule, scanTerraform, searchTerraform, type CodeHit, type RepoFile as GitHubFile } from "./github/code";
 export { openFixPullRequest, StaleFileError, type OpenedPullRequest, type PullRequestFile, type PullRequestPlan } from "./github/pull-request";
 export { GitHubRepo, GitHubSnapshot } from "./github/snapshot-schema";
 export { MERGED_PR_WINDOW_DAYS, snapshotGitHub } from "./github/snapshot";

@@ -70,6 +70,8 @@ export async function shoot(page: Page, name: string) {
 export async function expectAccessible(page: Page, name: string) {
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    // Switching themes animates transition-colors; axe would measure contrast mid-fade.
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     const summary = violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
     expect(summary, `${name} in ${colorScheme}`).toEqual([]);
