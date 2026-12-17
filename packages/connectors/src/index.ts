@@ -15,3 +15,6 @@ export { IamSnapshot, PublicAccessBlock, S3Snapshot } from "./aws/snapshot-schem
 export { assumeForSync, AWS_SYNC_SESSION_SECONDS, snapshotAws } from "./aws/snapshot";
 export { AwsSnapshot } from "./aws/snapshot-schema";
 export { createKmsKeyService, createMemoryKeyService, openSecret, sealSecret, type KeyService, type SecretContext } from "./secrets";
+export { appJwt, getInstallation, GitHubError, GitHubRateLimitedError, installationToken, type Fetch, type Installation } from "./github/client";
+export { GitHubRepo, GitHubSnapshot } from "./github/snapshot-schema";
+export { MERGED_PR_WINDOW_DAYS, snapshotGitHub } from "./github/snapshot";
