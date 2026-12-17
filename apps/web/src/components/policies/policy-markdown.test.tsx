@@ -11,7 +11,7 @@ const citations: PolicyCitation[] = [
 describe("PolicyMarkdown", () => {
   it("renders paragraphs, lists, emphasis, citation chips and confirm markers", () => {
     const { container } = render(
-      <PolicyMarkdown orgSlug="acme" citations={citations} text={"We are **18** people [E1].\n\n- Backups run daily [E2, E9].\n- Restores are tested [OWNER TO CONFIRM: how often?].\n\nUse `pg_dump` *carefully*."} />,
+      <PolicyMarkdown evidenceBase="/acme/evidence" citations={citations} text={"We are **18** people [E1].\n\n- Backups run daily [E2, E9].\n- Restores are tested [OWNER TO CONFIRM: how often?].\n\nUse `pg_dump` *carefully*."} />,
     );
     expect(container.querySelectorAll("p")).toHaveLength(2);
     expect(container.querySelectorAll("li")).toHaveLength(2);
@@ -25,7 +25,7 @@ describe("PolicyMarkdown", () => {
   });
 
   it("never renders html from the text", () => {
-    const { container } = render(<PolicyMarkdown orgSlug="acme" citations={[]} text={'<img src=x onerror="alert(1)"> <script>bad()</script>'} />);
+    const { container } = render(<PolicyMarkdown evidenceBase="/acme/evidence" citations={[]} text={'<img src=x onerror="alert(1)"> <script>bad()</script>'} />);
     expect(container.querySelector("img, script")).toBeNull();
     expect(container.textContent).toContain("<img src=x");
   });

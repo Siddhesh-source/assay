@@ -150,11 +150,11 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
                       onChange={(e) => setEditing((prev) => prev?.map((x, j) => (j === i ? { ...x, body_md: e.target.value } : x)) ?? null)}
                     />
                     <div aria-label={`${s.heading} preview`} role="region" className="rounded-card border border-line p-3">
-                      {s.body_md.trim() ? <PolicyMarkdown text={s.body_md} citations={citations} orgSlug={orgSlug} /> : <p className="text-dense text-ink-muted">Nothing written yet.</p>}
+                      {s.body_md.trim() ? <PolicyMarkdown text={s.body_md} citations={citations} evidenceBase={`/${orgSlug}/evidence`} /> : <p className="text-dense text-ink-muted">Nothing written yet.</p>}
                     </div>
                   </div>
                 ) : (
-                  <PolicyMarkdown text={s.body_md} citations={citations} orgSlug={orgSlug} />
+                  <PolicyMarkdown text={s.body_md} citations={citations} evidenceBase={`/${orgSlug}/evidence`} />
                 )}
               </Card>
             ))
