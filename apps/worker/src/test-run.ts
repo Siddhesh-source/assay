@@ -1,6 +1,6 @@
 import { AwsSnapshot, GitHubSnapshot, GoogleSnapshot } from "@assay/connectors";
 import { AWS_TESTS, GITHUB_TESTS, GOOGLE_TESTS, overallStatus, type ControlTest, type ResourceResult } from "@assay/controls";
-import { findings, integrations, newId, testRuns, withTenant, type Tx } from "@assay/db";
+import { findings, integrations, newId, notifyEvent, testRuns, withTenant, type Tx } from "@assay/db";
 import { sendJob } from "@assay/db/queue";
 import { appendEvidence, type ObjectStorage } from "@assay/ledger";
 import { and, eq, inArray } from "drizzle-orm";
@@ -98,12 +98,14 @@ export async function runTests(deps: TestRunDeps, job: { orgId: string; integrat
 
   const { opened, changed, statuses } = await withTenant(job.orgId, async (tx) => {
     const opened: string[] = [];
+    const runIds: string[] = [];
     const changed: string[] = [];
     const statuses: Record<string, string> = {};
     for (const outcome of outcomes) {
       const status = outcome.error ? "error" : overallStatus(outcome.results);
       statuses[outcome.test.id] = status;
       const runId = newId();
+      runIds.push(runId);
       const counts = Object.fromEntries(["pass", "fail", "not_applicable"].map((s) => [s, outcome.results.filter((r) => r.status === s).length]));
       await tx.insert(testRuns).values({
         id: runId,
@@ -133,6 +135,9 @@ export async function runTests(deps: TestRunDeps, job: { orgId: string; integrat
       opened.push(...r.opened);
       changed.push(...r.changed);
     }
+    // Delivered when this transaction commits, so screens never refresh into half a run.
+    await notifyEvent(tx, { orgId: job.orgId, type: "run.finished", ids: runIds });
+    if (changed.length > 0) await notifyEvent(tx, { orgId: job.orgId, type: "finding.changed", ids: changed });
     return { opened, changed, statuses };
   });
 
