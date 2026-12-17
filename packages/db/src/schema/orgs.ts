@@ -97,6 +97,10 @@ export const AUDIT_ACTIONS = [
   "remediation.discarded",
   "remediation.pr_opened",
   "remediation.merged",
+  "auditor.request",
+  "evidence.viewed",
+  "evidence.exported",
+  "ledger.verified",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

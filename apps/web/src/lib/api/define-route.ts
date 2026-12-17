@@ -1,4 +1,4 @@
-import { AppError, isRole, type ErrorCode, type Role } from "@assay/auth";
+import { AppError, isRole, recordAuditorRequest, type ErrorCode, type Role } from "@assay/auth";
 import { newId } from "@assay/db";
 import type { z } from "zod";
 import { readSession, resolveOrgContext, type OrgContext, type SignedIn } from "../server/session";
@@ -56,6 +56,11 @@ export function defineRoute(
         const lookup = await resolveOrgContext(request.headers, slug);
         if (lookup.status === "unauthenticated") throw new AppError("unauthenticated", "Sign in to continue.");
         if (lookup.status === "not_found") throw new AppError("not_found", "Not found.");
+        // Every auditor request is on the record (TDD "Auditor access"), refused ones included.
+        if (lookup.ctx.role === "auditor") {
+          const url = new URL(request.url);
+          await recordAuditorRequest(lookup.ctx.org.id, lookup.ctx.user.id, { method: request.method, path: url.pathname, query: Object.fromEntries(url.searchParams) });
+        }
         if (!access.includes(lookup.ctx.role)) throw new AppError("forbidden", "Your role can't do this.");
         ctx = lookup.ctx;
       }

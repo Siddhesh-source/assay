@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type * as AuthModule from "@assay/auth";
 import type { Role } from "@assay/auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -10,6 +11,8 @@ const session = vi.hoisted(() => ({
   resolveOrgContext: vi.fn<(h: Headers, slug: string) => Promise<OrgLookup>>(),
 }));
 vi.mock("../server/session", () => session);
+const trail = vi.hoisted(() => ({ recordAuditorRequest: vi.fn<(orgId: string, userId: string, request: { method: string; path: string; query?: Record<string, string> }) => Promise<void>>() }));
+vi.mock("@assay/auth", async (original) => ({ ...(await original<typeof AuthModule>()), recordAuditorRequest: trail.recordAuditorRequest }));
 
 const signedIn: SignedIn = {
   user: { id: "u1", email: "ada@example.com", name: "Ada", avatarUrl: null },
@@ -44,6 +47,7 @@ async function errorOf(response: Response) {
 beforeEach(() => {
   session.readSession.mockReset().mockResolvedValue(signedIn);
   session.resolveOrgContext.mockReset().mockResolvedValue(asMember("owner"));
+  trail.recordAuditorRequest.mockReset().mockResolvedValue(undefined);
 });
 
 describe("defineRoute declaration", () => {
@@ -93,6 +97,19 @@ describe("defineRoute requests", () => {
       status: 403,
       code: "forbidden",
     });
+  });
+
+  it("puts every auditor request on the audit trail, and nobody else's", async () => {
+    session.resolveOrgContext.mockResolvedValue(asMember("auditor"));
+    expect((await readRoute(get("/api/v1/orgs/acme/things?from=2026-12-01"), ctx())).status).toBe(200);
+    expect((await inviteRoute(post({ email: "x@example.com" }), ctx())).status).toBe(403);
+    expect(trail.recordAuditorRequest.mock.calls).toEqual([
+      ["o1", "u1", { method: "GET", path: "/api/v1/orgs/acme/things", query: { from: "2026-12-01" } }],
+      ["o1", "u1", { method: "POST", path: "/api/v1/orgs/acme/things", query: {} }],
+    ]);
+    session.resolveOrgContext.mockResolvedValue(asMember("engineer"));
+    await readRoute(get(), ctx());
+    expect(trail.recordAuditorRequest).toHaveBeenCalledTimes(2);
   });
 
   it("answers 403 to an auditor on a write route", async () => {
