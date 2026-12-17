@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Model gateway, prompts/, output schemas, evals/. Built in T9.",
+  "description": "Model gateway, prompts/, output schemas, evals/.",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -19,5 +19,8 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "zod": "catalog:"
   }
 }

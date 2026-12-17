@@ -1,3 +1,7 @@
-// @assay/ai: Model gateway, prompts/, output schemas, evals/. Built in T9.
-// Intentionally empty in T1; the scaffold fixes the package boundary.
-export {};
+// @assay/ai: the model gateway. Models explain and draft; they never decide pass or fail.
+export { AiEnv, providersFromEnv } from "./config";
+export { createFakeProvider, type FakeProvider, type FakeReply } from "./fake";
+export { AgentOutputError, generate, tryJson, type AgentRunRecord, type AgentSpec, type RunCtx, type Tier } from "./generate";
+export { createOpenAICompatibleProvider, type OpenAICompatibleConfig } from "./openai-compatible";
+export { ProviderError, type Completion, type CompletionRequest, type ModelProvider, type Msg, type Usage } from "./provider";
+export { assertNoSecrets, SecretInPromptError, shannonEntropy } from "./secrets";
