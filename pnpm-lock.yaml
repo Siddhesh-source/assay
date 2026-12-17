@@ -137,6 +137,9 @@ importers:
       '@assay/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@assay/connectors':
+        specifier: workspace:*
+        version: link:../../packages/connectors
       '@assay/db':
         specifier: workspace:*
         version: link:../../packages/db

@@ -18,6 +18,13 @@ const schema = z
     EMAIL_FROM: optional,
     /** Lets the Playwright run use the file outbox against a production build. */
     ASSAY_E2E: z.enum(["0", "1"]).default("0"),
+    /** Our worker role: the only principal the customer's AssayReadOnly role trusts. */
+    ASSAY_AWS_PRINCIPAL_ARN: z.string().regex(/^arn:aws:iam::\d{12}:role\/[\w+=,.@/-]+$/).optional(),
+    /** S3 URL of infra/customer/aws-role.yaml; CloudFormation quick-create only accepts S3. */
+    ASSAY_AWS_TEMPLATE_URL: z.url().optional(),
+    ASSAY_AWS_REGION: z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/).default("us-east-1"),
+    /** e2e only: a fake STS (account 999999999999 refuses, any other account accepts). */
+    ASSAY_AWS_FAKE: z.enum(["0", "1"]).default("0"),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_TRANSPORT === "resend" && (!env.RESEND_API_KEY || !env.EMAIL_FROM)) {
@@ -25,6 +32,9 @@ const schema = z
     }
     if (env.NODE_ENV === "production" && env.EMAIL_TRANSPORT === "outbox" && env.ASSAY_E2E !== "1") {
       ctx.addIssue({ code: "custom", message: "The file outbox is for development and tests; set EMAIL_TRANSPORT=resend." });
+    }
+    if (env.ASSAY_AWS_FAKE === "1" && env.ASSAY_E2E !== "1") {
+      ctx.addIssue({ code: "custom", message: "ASSAY_AWS_FAKE is for the e2e run only (needs ASSAY_E2E=1)." });
     }
     for (const p of ["GOOGLE", "GITHUB"] as const) {
       if (Boolean(env[`${p}_CLIENT_ID`]) !== Boolean(env[`${p}_CLIENT_SECRET`])) {
@@ -39,14 +49,16 @@ let cached: Env | undefined;
 
 /** Parsed lazily so builds and unit tests do not need secrets. */
 export function env(): Env {
-  if (!cached) {
-    const parsed = schema.safeParse(process.env);
-    if (!parsed.success) {
-      throw new Error(`Invalid environment:\n${parsed.error.issues.map((i) => `- ${i.path.join(".") || "env"}: ${i.message}`).join("\n")}`);
-    }
-    cached = parsed.data;
-  }
+  cached ??= parseEnv(process.env);
   return cached;
+}
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const parsed = schema.safeParse(source);
+  if (!parsed.success) {
+    throw new Error(`Invalid environment:\n${parsed.error.issues.map((i) => `- ${i.path.join(".") || "env"}: ${i.message}`).join("\n")}`);
+  }
+  return parsed.data;
 }
 
 export function oauthCredentials(provider: "GOOGLE" | "GITHUB") {
