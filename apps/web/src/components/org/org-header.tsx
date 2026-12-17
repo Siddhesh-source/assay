@@ -2,7 +2,7 @@
 
 import { Button } from "@assay/ui";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "../../lib/client/auth-client";
 
@@ -10,6 +10,11 @@ type Props = { orgName: string; orgSlug: string; userEmail: string };
 
 export function OrgHeader({ orgName, orgSlug, userEmail }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const nav = [
+    { href: `/${orgSlug}/settings/members`, label: "Members" },
+    { href: `/${orgSlug}/settings/integrations`, label: "Integrations" },
+  ];
   const [signingOut, setSigningOut] = useState(false);
 
   async function signOut() {
@@ -26,9 +31,16 @@ export function OrgHeader({ orgName, orgSlug, userEmail }: Props) {
           <Link href={`/${orgSlug}`} className="text-body font-semibold">
             {orgName}
           </Link>
-          <Link href={`/${orgSlug}/settings/members`} aria-current="page" className="text-body font-medium text-ink">
-            Members
-          </Link>
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className="text-body text-ink-muted hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
         <div className="flex items-center gap-3">
           <span className="text-dense text-ink-muted">{userEmail}</span>

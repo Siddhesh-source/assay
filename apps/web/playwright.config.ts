@@ -39,6 +39,10 @@ export default defineConfig({
       GOOGLE_CLIENT_SECRET: "e2e-google",
       GITHUB_CLIENT_ID: "e2e-github",
       GITHUB_CLIENT_SECRET: "e2e-github",
+      // Fake STS: account 999999999999 has no stack, any other account verifies (lib/server/aws.ts).
+      ASSAY_AWS_FAKE: "1",
+      ASSAY_AWS_TEMPLATE_URL: "https://assay-e2e.s3.amazonaws.com/aws-role.yaml",
+      ASSAY_AWS_PRINCIPAL_ARN: "arn:aws:iam::000000000000:role/assay-worker",
     },
   },
 });
