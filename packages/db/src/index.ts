@@ -5,4 +5,5 @@ export * from "./schema";
 export { findIntegrationsByRef, type IntegrationMatch } from "./lookup";
 export { listOrgIds } from "./orgs";
 export { listSweepTargets, type SweepTarget } from "./sweep";
+export { AppEvent, EVENT_TYPES, EVENTS_CHANNEL, listenEvents, notifyEvent, type EventType } from "./events";
 export { closeTenantPool, withTenant } from "./tenant";

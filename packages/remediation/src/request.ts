@@ -1,5 +1,5 @@
 import { AppError, can, writeAudit, type Role } from "@assay/auth";
-import { findings, newId, remediations, withTenant } from "@assay/db";
+import { findings, newId, notifyEvent, remediations, withTenant } from "@assay/db";
 import { sendJob } from "@assay/db/queue";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
@@ -34,6 +34,7 @@ export async function requestFix(args: { boss: PgBoss; orgId: string; findingId:
     const id = newId();
     await tx.insert(remediations).values({ id, orgId, findingId, status: "requested", requestedBy: actor.userId });
     await writeAudit(tx, { orgId, actorUserId: actor.userId, action: "remediation.requested", targetType: "finding", targetId: findingId, details: { remediationId: id } });
+    await notifyEvent(tx, { orgId, type: "remediation.updated", ids: [id] });
     return { id, findingId, status: "requested" as const, created: true };
   });
 

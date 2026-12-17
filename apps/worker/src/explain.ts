@@ -1,6 +1,6 @@
 import { AgentOutputError, dbRunLogger, explainAgent, generate, SecretInPromptError, type ModelProvider, type Tier } from "@assay/ai";
 import { AWS_TESTS, GITHUB_TESTS, GOOGLE_TESTS } from "@assay/controls";
-import { evidence, findings, withTenant } from "@assay/db";
+import { evidence, findings, notifyEvent, withTenant } from "@assay/db";
 import type { ObjectStorage } from "@assay/ledger";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -61,11 +61,12 @@ export async function explainFinding(deps: ExplainDeps, job: { orgId: string; fi
     throw error; // ProviderError and the rest: the queue retries with backoff.
   }
 
-  await withTenant(job.orgId, (tx) =>
-    tx
+  await withTenant(job.orgId, async (tx) => {
+    await tx
       .update(findings)
       .set({ explanation, explainedAt: deps.now?.() ?? new Date() })
-      .where(and(eq(findings.id, finding.id), isNull(findings.explanation))),
-  );
+      .where(and(eq(findings.id, finding.id), isNull(findings.explanation)));
+    await notifyEvent(tx, { orgId: job.orgId, type: "finding.changed", ids: [finding.id] });
+  });
   return { explained: true };
 }
