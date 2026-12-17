@@ -86,6 +86,8 @@ describe("worker", () => {
         sts: { assumeRole: () => Promise.reject(new Error("unused")), callerAccount: () => Promise.reject(new Error("unused")) },
         snapshotAws: () => Promise.reject(new Error("unused")),
         github: null,
+        keys: null,
+        google: null,
       });
       const probe = createBoss(fresh.appUrl, "client");
       await probe.start();

@@ -1,5 +1,5 @@
-import { AwsSnapshot, GitHubSnapshot } from "@assay/connectors";
-import { AWS_TESTS, GITHUB_TESTS, overallStatus, type ControlTest, type ResourceResult } from "@assay/controls";
+import { AwsSnapshot, GitHubSnapshot, GoogleSnapshot } from "@assay/connectors";
+import { AWS_TESTS, GITHUB_TESTS, GOOGLE_TESTS, overallStatus, type ControlTest, type ResourceResult } from "@assay/controls";
 import { findings, integrations, newId, testRuns, withTenant, type Tx } from "@assay/db";
 import { sendJob } from "@assay/db/queue";
 import { appendEvidence, type ObjectStorage } from "@assay/ledger";
@@ -9,7 +9,7 @@ import type { z } from "zod";
 import { snapshotKey } from "./sync";
 
 /** Test suites by connector; tests may swap one in (for a test that throws, say). */
-export type Suites = { aws: readonly ControlTest<AwsSnapshot>[]; github: readonly ControlTest<GitHubSnapshot>[] };
+export type Suites = { aws: readonly ControlTest<AwsSnapshot>[]; github: readonly ControlTest<GitHubSnapshot>[]; google: readonly ControlTest<GoogleSnapshot>[] };
 
 export type TestRunDeps = {
   boss: PgBoss;
@@ -87,11 +87,12 @@ export async function runTests(deps: TestRunDeps, job: { orgId: string; integrat
 
   const startedAt = deps.now?.() ?? new Date();
   const kind = integration.kind;
-  if (kind === "google") throw new Error("Google Workspace tests aren't registered yet.");
   const snapshot =
     kind === "aws"
       ? runSuite(AwsSnapshot, deps.tests?.aws ?? AWS_TESTS, raw)
-      : runSuite(GitHubSnapshot, deps.tests?.github ?? GITHUB_TESTS, raw);
+      : kind === "github"
+        ? runSuite(GitHubSnapshot, deps.tests?.github ?? GITHUB_TESTS, raw)
+        : runSuite(GoogleSnapshot, deps.tests?.google ?? GOOGLE_TESTS, raw);
   const { outcomes } = snapshot;
   const finishedAt = deps.now?.() ?? new Date();
 

@@ -33,6 +33,12 @@ const schema = z
     GITHUB_APP_CLIENT_ID: optional,
     GITHUB_APP_CLIENT_SECRET: optional,
     GITHUB_APP_WEBHOOK_SECRET: z.string().min(20, "GITHUB_APP_WEBHOOK_SECRET must be at least 20 characters.").optional(),
+    /** Google Workspace connector: its own OAuth client, separate from Google sign-in. */
+    ASSAY_GOOGLE_WORKSPACE_CLIENT_ID: optional,
+    ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET: optional,
+    /** KMS key that seals customer tokens (decision 0007). */
+    ASSAY_KMS_KEY_ID: optional,
+    ASSAY_KMS_REGION: z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/).default("ap-south-1"),
     /** e2e only: a fake STS (account 999999999999 refuses, any other account accepts). */
     ASSAY_AWS_FAKE: z.enum(["0", "1"]).default("0"),
   })
@@ -49,6 +55,12 @@ const schema = z
     const app = [env.GITHUB_APP_SLUG, env.GITHUB_APP_CLIENT_ID, env.GITHUB_APP_CLIENT_SECRET];
     if (app.some(Boolean) && !app.every(Boolean)) {
       ctx.addIssue({ code: "custom", message: "Set GITHUB_APP_SLUG, GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET together, or none." });
+    }
+    if (Boolean(env.ASSAY_GOOGLE_WORKSPACE_CLIENT_ID) !== Boolean(env.ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET)) {
+      ctx.addIssue({ code: "custom", message: "Set both ASSAY_GOOGLE_WORKSPACE_CLIENT_ID and ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET, or neither." });
+    }
+    if (env.ASSAY_GOOGLE_WORKSPACE_CLIENT_ID && !env.ASSAY_KMS_KEY_ID && env.ASSAY_E2E !== "1") {
+      ctx.addIssue({ code: "custom", message: "Google Workspace needs ASSAY_KMS_KEY_ID to seal its refresh tokens." });
     }
     for (const p of ["GOOGLE", "GITHUB"] as const) {
       if (Boolean(env[`${p}_CLIENT_ID`]) !== Boolean(env[`${p}_CLIENT_SECRET`])) {

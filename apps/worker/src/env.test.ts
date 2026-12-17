@@ -18,6 +18,11 @@ describe("worker env", () => {
     expect(() => parseEnv({ DATABASE_URL: base.DATABASE_URL })).toThrow();
   });
 
+  it("needs both Google client values, and the KMS key with them", () => {
+    expect(() => parseEnv({ ...base, ASSAY_GOOGLE_WORKSPACE_CLIENT_ID: "cid" })).toThrow("or neither");
+    expect(() => parseEnv({ ...base, ASSAY_GOOGLE_WORKSPACE_CLIENT_ID: "cid", ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET: "cs" })).toThrow("ASSAY_KMS_KEY_ID");
+  });
+
   it("needs both GitHub App values, and expands escaped newlines in the key", () => {
     expect(() => parseEnv({ ...base, GITHUB_APP_ID: "123" })).toThrow("or neither");
     expect(() => parseEnv({ ...base, GITHUB_APP_ID: "abc", GITHUB_APP_PRIVATE_KEY: "k" })).toThrow("numeric");
