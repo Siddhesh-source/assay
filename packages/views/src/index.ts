@@ -15,4 +15,17 @@ export {
   type Observed,
   type RunRef,
 } from "./findings";
+export {
+  CRITERIA,
+  EvidenceFilters,
+  exportEvidence,
+  getEvidencePayload,
+  listChainHeads,
+  listEvidence,
+  MAX_EXPORT_RECORDS,
+  type ChainHeadRow,
+  type EvidencePage,
+  type EvidencePayload,
+  type EvidenceRecord,
+} from "./evidence";
 export { evidenceStreak, getReadiness, TREND_DAYS, type FamilySummary, type Readiness } from "./readiness";

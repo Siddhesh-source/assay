@@ -33,3 +33,4 @@ export {
 export { revokeSession } from "./sessions";
 export { orgNameSchema, RESERVED_SLUGS, slugSchema, suggestSlug } from "./slug";
 export { createInviteToken, hashInviteToken, INVITE_TOKEN_BYTES, tokenHashesMatch } from "./tokens";
+export { recordAuditorRequest } from "./auditor-trail";
