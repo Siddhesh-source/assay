@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AWS_TESTS, GITHUB_TESTS, GOOGLE_TESTS } from "./index";
-import { escapeHcl, loadTemplate, remediationTarget, renderTemplate, templateVars, terraformLabel, TemplateError } from "./remediations";
+import { DEFINING_RESOURCE, escapeHcl, loadTemplate, remediationTarget, renderTemplate, templateVars, terraformLabel, TemplateError } from "./remediations";
 
 const ALL = [...AWS_TESTS, ...GITHUB_TESTS, ...GOOGLE_TESTS];
 
@@ -24,6 +24,7 @@ describe("remediation templates", () => {
     const files = (await readdir(join(import.meta.dirname, "..", "remediations"))).map((f) => f.replace(/\.tf\.hbs$/, "")).sort();
     expect(files).toEqual(ALL.filter((t) => t.fixable).map((t) => t.id).sort());
     expect(Object.keys(SAMPLES).sort()).toEqual(files);
+    expect(Object.keys(DEFINING_RESOURCE).sort()).toEqual(files);
   });
 
   it.each(Object.entries(SAMPLES))("%s renders from its resource with nothing left over", async (testId, { ref, observed }) => {

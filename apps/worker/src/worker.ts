@@ -6,6 +6,7 @@ import { syncGitHub, type GitHubSyncDeps } from "./github-sync";
 import { syncGoogle, type GoogleSyncDeps } from "./google-sync";
 import { explainFinding, type ExplainDeps } from "./explain";
 import { fanOutChainHeads } from "./ledger";
+import { giveUp, remediateFinding, type RemediateDeps } from "./remediate";
 import { log } from "./log";
 import { runSweep } from "./sweep";
 import { runTests, type TestRunDeps } from "./test-run";
@@ -17,11 +18,12 @@ export const LEDGER_DAILY_CRON = "5 0 * * *";
 
 export type Worker = { stop: () => Promise<void> };
 /** What the jobs reach outside Postgres; injected so tests run without AWS. */
-export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss"> & Omit<GitHubSyncDeps, "boss" | "storage" | "fetch"> & Omit<GoogleSyncDeps, "boss" | "storage" | "fetch"> & Omit<ExplainDeps, "storage" | "now">;
+export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss"> & Omit<GitHubSyncDeps, "boss" | "storage" | "fetch"> & Omit<GoogleSyncDeps, "boss" | "storage" | "fetch"> & Omit<ExplainDeps, "storage" | "now"> & Pick<RemediateDeps, "terraform">;
 
 /**
  * Starts pg-boss as the queue owner, ensures every queue, schedules the sweep and registers the
- * consumers: the sweep, connector syncs, test runs, the finding explainer and the daily chain heads.
+ * consumers: the sweep, connector syncs, test runs, the explainer, the remediation agent and the
+ * daily chain heads.
  */
 export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promise<Worker> {
   const boss = createBoss(databaseUrl, "worker");
@@ -71,6 +73,19 @@ export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promis
     const result = await explainFinding(deps, data);
     log("info", "explain finished", { ...data, ...result });
     return result;
+  });
+
+  await boss.work("agent.remediate", { localConcurrency: QUEUES["agent.remediate"].concurrency }, async ([job]) => {
+    const data = parseJob("agent.remediate", job?.data);
+    try {
+      const result = await remediateFinding(deps, data);
+      log("info", "remediation drafted", { ...data, ...result });
+      return result;
+    } catch (error) {
+      // The queue retries once (TDD); after that the engineer sees why instead of a request stuck drafting.
+      if ((job?.retryCount ?? 0) >= QUEUES["agent.remediate"].retryLimit) await giveUp(data, error instanceof Error ? error.message : String(error));
+      throw error;
+    }
   });
 
   await boss.work("ledger.daily", { localConcurrency: QUEUES["ledger.daily"].concurrency }, async ([job]) => {

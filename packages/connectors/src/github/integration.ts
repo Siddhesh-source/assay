@@ -7,7 +7,12 @@ import type { Fetch } from "./client";
 import { exchangeUserCode, userInstallations, type UserInstallation } from "./oauth";
 
 /** integrations.config for GitHub: who the app is installed on. No token: we mint one per sync. */
-export const GitHubConfig = z.object({ accountLogin: z.string(), accountType: z.enum(["Organization", "User"]) });
+export const GitHubConfig = z.object({
+  accountLogin: z.string(),
+  accountType: z.enum(["Organization", "User"]),
+  /** Per repository (owner/name): the folders a drafted fix may change. Unset means the defaults. */
+  iacFolders: z.record(z.string(), z.array(z.string().max(200)).max(20)).optional(),
+});
 export type GitHubConfig = z.infer<typeof GitHubConfig>;
 
 /**

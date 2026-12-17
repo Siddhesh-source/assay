@@ -84,3 +84,16 @@ export function remediationTarget(resourceRef: string): string | null {
   if (/^arn:aws:[a-z0-9-]+:[a-z0-9-]*:\d*:account$/.test(resourceRef)) return null;
   return templateVars(resourceRef, {}).resource_name ?? null;
 }
+
+/** The Terraform resource type that defines each fixable test's resource: what code search looks for. */
+export const DEFINING_RESOURCE: Readonly<Record<string, string>> = {
+  "AWS-04": "aws_db_instance",
+  "AWS-05": "aws_s3_bucket",
+  "AWS-06": "aws_cloudtrail",
+  "AWS-07": "aws_guardduty_detector",
+  "AWS-08": "aws_db_instance",
+  "GH-02": "github_repository",
+  "GH-03": "github_repository",
+  "GH-05": "github_repository",
+  "GH-06": "github_repository",
+};

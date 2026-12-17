@@ -5,7 +5,8 @@
   "type": "module",
   "description": "aws/, github/, google/: typed read-only clients.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/github/testing.ts"
   },
   "scripts": {
     "lint": "eslint .",

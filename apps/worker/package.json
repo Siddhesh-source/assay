@@ -16,6 +16,7 @@
     "@assay/controls": "workspace:*",
     "@assay/db": "workspace:*",
     "@assay/ledger": "workspace:*",
+    "@assay/remediation": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg-boss": "catalog:",
     "tsx": "catalog:",
