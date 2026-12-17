@@ -29,6 +29,7 @@
     "@aws-sdk/client-ec2": "catalog:",
     "@aws-sdk/client-guardduty": "catalog:",
     "@aws-sdk/client-iam": "catalog:",
+    "@aws-sdk/client-kms": "catalog:",
     "@aws-sdk/client-rds": "catalog:",
     "@aws-sdk/client-s3": "catalog:",
     "@aws-sdk/client-s3-control": "catalog:",

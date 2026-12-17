@@ -14,3 +14,4 @@ export { AwsThrottledError } from "./aws/errors";
 export { IamSnapshot, PublicAccessBlock, S3Snapshot } from "./aws/snapshot-schema";
 export { assumeForSync, AWS_SYNC_SESSION_SECONDS, snapshotAws } from "./aws/snapshot";
 export { AwsSnapshot } from "./aws/snapshot-schema";
+export { createKmsKeyService, createMemoryKeyService, openSecret, sealSecret, type KeyService, type SecretContext } from "./secrets";
