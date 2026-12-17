@@ -173,6 +173,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@assay/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@assay/auth':
         specifier: workspace:*
         version: link:../../packages/auth
