@@ -37,6 +37,22 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
   await expect(page.getByTestId("aws-123456789012")).toContainText("Connected");
   await shoot(page, "integrations");
 
+  // GitHub: the install link carries signed state for this org; a tampered callback is refused.
+  const github = page.getByRole("region", { name: "GitHub" });
+  await expect(github.getByText(/Install the Assay GitHub App/)).toBeVisible();
+  const install = await page.request.get(`/api/v1/orgs/${slug}/integrations/github/install`, { maxRedirects: 0 });
+  expect(install.status()).toBe(302);
+  const target = new URL(install.headers().location ?? "");
+  expect(`${target.origin}${target.pathname}`).toBe("https://github.com/apps/assay-e2e/installations/new");
+  const state = target.searchParams.get("state") ?? "";
+  expect(state.length).toBeGreaterThan(40);
+  const forged = await page.request.get(`/api/v1/integrations/github/callback?state=${encodeURIComponent(`${state}x`)}&installation_id=1&code=c`, { maxRedirects: 0 });
+  expect(forged.status()).toBe(403);
+  const requested = await page.request.get(`/api/v1/integrations/github/callback?state=${encodeURIComponent(state)}&setup_action=request`, { maxRedirects: 0 });
+  expect(requested.headers().location).toBe(`/${slug}/settings/integrations?github=requested`);
+  await page.goto(`/${slug}/settings/integrations?github=requested`);
+  await expect(github.getByRole("status")).toContainText("Install requested");
+
   // An engineer sees the accounts but can't connect or finish setup.
   expect(
     (await page.request.post(`/api/v1/orgs/${slug}/invites`, { ...write, data: { email: engineer, role: "engineer" } })).status(),
@@ -49,5 +65,7 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
   await expect(engPage.getByTestId("aws-123456789012")).toContainText("Connected");
   await expect(engPage.getByRole("button", { name: "Connect AWS account" })).toHaveCount(0);
   await expect(engPage.getByRole("button", { name: /^Finish connecting/ })).toHaveCount(0);
+  await expect(engPage.getByText("No GitHub organisation yet. An owner or admin can install the GitHub App.")).toBeVisible();
+  expect((await engPage.request.get(`/api/v1/orgs/${slug}/integrations/github/install`, { maxRedirects: 0 })).status()).toBe(403);
   expect((await engPage.request.post(`/api/v1/orgs/${slug}/integrations/aws`, { ...write, data: { accountId: "111111111111" } })).status()).toBe(403);
 });
