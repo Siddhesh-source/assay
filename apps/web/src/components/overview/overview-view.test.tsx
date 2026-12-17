@@ -26,6 +26,7 @@ const base: Readiness = {
     status: "open",
     firstSeenAt: "2026-12-16T00:00:00Z",
     explained: true,
+    fixable: false,
   },
 };
 

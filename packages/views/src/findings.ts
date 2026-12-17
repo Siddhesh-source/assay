@@ -1,6 +1,6 @@
 import { Explanation } from "@assay/ai/explanation";
 import type { Severity } from "@assay/controls";
-import { evidence, findings, testRuns, withTenant } from "@assay/db";
+import { evidence, findings, remediations, testRuns, withTenant } from "@assay/db";
 import type { ObjectStorage } from "@assay/ledger";
 import { and, desc, eq, gt, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
@@ -21,6 +21,8 @@ export type FindingRow = {
   status: FindingStatus;
   firstSeenAt: string;
   explained: boolean;
+  /** The remediation agent can draft a change for this test. */
+  fixable: boolean;
 };
 
 /** "active" is open plus fix proposed: what still needs someone. */
@@ -59,6 +61,7 @@ export function toRow(f: FindingRecord): FindingRow {
     status: f.status,
     firstSeenAt: f.createdAt.toISOString(),
     explained: explanation.success,
+    fixable: CATALOGUE.get(f.testId)?.fixable ?? false,
   };
 }
 
@@ -96,9 +99,12 @@ export type EvidenceRef = { id: string; seq: string; hash: string; recordedAt: s
 export type RunRef = { id: string; status: "pass" | "fail" | "error" | "not_applicable"; finishedAt: string };
 export type Observed = { status: "ok"; values: Record<string, unknown> } | { status: "unavailable"; reason: string };
 
+export type FixRef = { id: string; status: "requested" | "proposed" };
+
 export type FindingDetail = FindingRow & {
   criteria: string[];
-  fixable: boolean;
+  /** A fix request or drafted fix still open, if any. */
+  fix: FixRef | null;
   explanation: Explanation | null;
   explainedAt: string | null;
   observed: Observed;
@@ -135,10 +141,16 @@ export async function getFinding(orgId: string, findingId: string, storage: Obje
           .orderBy(desc(testRuns.finishedAt))
           .limit(10)
       : [];
-    return { finding, records, history };
+    const [fix] = await tx
+      .select({ id: remediations.id, status: remediations.status })
+      .from(remediations)
+      .where(and(eq(remediations.findingId, finding.id), inArray(remediations.status, ["requested", "proposed"])))
+      .orderBy(desc(remediations.createdAt))
+      .limit(1);
+    return { finding, records, history, fix };
   });
   if (!loaded) return null;
-  const { finding, records, history } = loaded;
+  const { finding, records, history, fix } = loaded;
 
   const byRun = new Map(records.map((r) => [r.testRunId, r]));
   const evidenceRefs: EvidenceRef[] = [];
@@ -157,7 +169,7 @@ export async function getFinding(orgId: string, findingId: string, storage: Obje
   return {
     ...toRow(finding),
     criteria: meta?.criteria ?? [],
-    fixable: meta?.fixable ?? false,
+    fix: fix ? { id: fix.id, status: fix.status as FixRef["status"] } : null,
     explanation: explanation.success ? explanation.data : null,
     explainedAt: finding.explainedAt?.toISOString() ?? null,
     observed: await readObserved(storage, byRun.get(finding.lastSeenRun)?.payloadKey, finding.resourceRef),
