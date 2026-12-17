@@ -23,7 +23,7 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
   const launch = page.getByRole("link", { name: "Launch stack in AWS" });
   expect(await launch.getAttribute("href")).toContain(`param_ExternalId=${await externalId.textContent()}`);
   await page.getByRole("button", { name: "Verify connection" }).click();
-  await expect(page.getByRole("alert")).toContainText("AWS refused access to account 999999999999");
+  await expect(page.getByRole("region", { name: /^Step 3/ }).getByRole("alert")).toContainText("AWS refused access to account 999999999999");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByTestId("aws-999999999999")).toContainText("Waiting for verify");
 
