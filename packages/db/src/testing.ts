@@ -43,20 +43,29 @@ export async function startTestDatabase(): Promise<TestDatabase> {
  */
 export async function createAppDatabase(adminUrl: string, name: string): Promise<{ appUrl: string; migratorUrl: string }> {
   if (!/^assay_(test|e2e)[a-z0-9_]*$/.test(name)) throw new Error(`Refusing to reset "${name}": test databases are named assay_test* or assay_e2e*`);
-  await admin(
-    adminUrl,
-    `do $$ begin
-       if not exists (select from pg_roles where rolname = 'migrator') then
-         create role migrator login createrole password '${MIGRATOR_PASSWORD}';
-       end if;
-     end $$`,
-    `drop database if exists ${name} with (force)`,
-    `create database ${name} owner migrator`,
-  );
-  const migratorUrl = withCredentials(adminUrl, "migrator", MIGRATOR_PASSWORD, name);
-  await runMigrations(migratorUrl);
-  await admin(adminUrl, `alter role app_user login password '${APP_USER_PASSWORD}'`);
-  return { appUrl: withCredentials(adminUrl, "app_user", APP_USER_PASSWORD, name), migratorUrl };
+  // Roles are server-wide: parallel test files on one server would race on create/alter role
+  // ("tuple concurrently updated"). Setup is quick, so take turns.
+  const lock = new pg.Client({ connectionString: adminUrl });
+  await lock.connect();
+  try {
+    await lock.query("select pg_advisory_lock(hashtext('assay:test-database-setup'))");
+    await admin(
+      adminUrl,
+      `do $$ begin
+         if not exists (select from pg_roles where rolname = 'migrator') then
+           create role migrator login createrole password '${MIGRATOR_PASSWORD}';
+         end if;
+       end $$`,
+      `drop database if exists ${name} with (force)`,
+      `create database ${name} owner migrator`,
+    );
+    const migratorUrl = withCredentials(adminUrl, "migrator", MIGRATOR_PASSWORD, name);
+    await runMigrations(migratorUrl);
+    await admin(adminUrl, `alter role app_user login password '${APP_USER_PASSWORD}'`);
+    return { appUrl: withCredentials(adminUrl, "app_user", APP_USER_PASSWORD, name), migratorUrl };
+  } finally {
+    await lock.end(); // ending the session releases the lock
+  }
 }
 
 async function admin(url: string, ...statements: string[]) {
