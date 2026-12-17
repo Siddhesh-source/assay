@@ -28,4 +28,5 @@ export {
   type EvidencePayload,
   type EvidenceRecord,
 } from "./evidence";
+export { getControlMatrix, type ControlRow, type ControlTest, type TestStanding } from "./controls";
 export { evidenceStreak, getReadiness, TREND_DAYS, type FamilySummary, type Readiness } from "./readiness";

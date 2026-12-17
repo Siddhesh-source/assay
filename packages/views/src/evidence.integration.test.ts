@@ -2,6 +2,8 @@ import { chainHeads, closeTenantPool, integrations, newId, orgs, testRuns, withT
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import { appendEvidence, createMemoryStorage } from "@assay/ledger";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { getControlMatrix } from "./controls";
+import { CATALOGUE } from "./catalogue";
 import { CRITERIA, EvidenceFilters, exportEvidence, getEvidencePayload, listChainHeads, listEvidence } from "./evidence";
 
 let testDb: TestDatabase;
@@ -64,7 +66,7 @@ describe("evidence explorer", () => {
       { testId: "GH-01", status: "pass", at: at(12, 0) },
     ]);
     expect((await listEvidence(orgId, { test: "AWS-05" })).records.map((r) => r.seq)).toEqual(["2"]);
-    const gh01 = [...(await import("./catalogue")).CATALOGUE.values()].find((t) => t.id === "GH-01");
+    const gh01 = CATALOGUE.get("GH-01");
     const criterion = gh01?.criteria[0] ?? "";
     expect((await listEvidence(orgId, { criterion })).records.every((r) => r.criteria.includes(criterion))).toBe(true);
     expect((await listEvidence(orgId, { from: "2026-12-11", to: "2026-12-12" })).records.map((r) => r.seq)).toEqual(["3", "2"]);
@@ -109,5 +111,27 @@ describe("evidence explorer", () => {
     );
     expect((await listChainHeads(orgId)).map((h) => `${h.date}:${h.seq}`)).toEqual(["2026-12-11:2", "2026-12-10:1"]);
     expect((await listChainHeads(orgId, { from: "2026-12-11" })).map((h) => h.date)).toEqual(["2026-12-11"]);
+  });
+});
+
+describe("getControlMatrix", () => {
+  it("maps every criterion to its tests and each test's latest result", async () => {
+    const { orgId } = await chain([
+      { testId: "AWS-05", status: "fail", at: at(10) },
+      { testId: "AWS-05", status: "pass", at: at(11) },
+      { testId: "GH-01", status: "fail", at: at(11) },
+    ]);
+    const matrix = await getControlMatrix(orgId);
+    expect(matrix.map((c) => c.criterion)).toEqual(CRITERIA);
+    const tests = matrix.flatMap((c) => c.tests);
+    expect(tests.find((t) => t.id === "AWS-05")).toMatchObject({ status: "pass", lastRunAt: at(11).toISOString() });
+    expect(tests.find((t) => t.id === "GH-01")?.status).toBe("fail");
+    for (const c of matrix) {
+      const ran = c.tests.filter((t) => t.status === "pass" || t.status === "fail" || t.status === "error");
+      expect(c.status).toBe(ran.length === 0 ? "no_evidence" : ran.every((t) => t.status === "pass") ? "passing" : "failing");
+    }
+    const gh01 = CATALOGUE.get("GH-01")?.criteria[0] ?? "";
+    expect(matrix.find((c) => c.criterion === gh01)?.status).toBe("failing");
+    expect((await getControlMatrix((await chain([])).orgId)).every((c) => c.status === "no_evidence")).toBe(true);
   });
 });
