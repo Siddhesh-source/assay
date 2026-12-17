@@ -13,5 +13,6 @@ next-env.d.ts
 .gstack/
 .gstack/
 .outbox/
+.evidence/
 test-results/
 playwright-report/

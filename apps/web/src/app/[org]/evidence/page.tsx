@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChainView } from "../../../components/evidence/chain-view";
 import { EvidenceExplorer } from "../../../components/evidence/evidence-explorer";
+import { ExportButtons } from "../../../components/evidence/export-buttons";
 import { chainBlocks, filtersOf, parseEvidenceParams, TEST_OPTIONS } from "../../../lib/evidence-params";
 import { getSessionContext } from "../../../lib/server/session";
 
@@ -30,7 +31,7 @@ export default async function EvidencePage({ params, searchParams }: Props) {
         ) : null}
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <EvidenceExplorer orgSlug={ctx.org.slug} basePath={`/${ctx.org.slug}/evidence`} records={page.records} next={page.next} params={p} criteria={CRITERIA} tests={TEST_OPTIONS} />
+        <EvidenceExplorer orgSlug={ctx.org.slug} basePath={`/${ctx.org.slug}/evidence`} records={page.records} next={page.next} params={p} criteria={CRITERIA} tests={TEST_OPTIONS} actions={<ExportButtons orgSlug={ctx.org.slug} from={p.from} to={p.to} />} />
         <aside aria-label="Evidence chain" className="lg:sticky lg:top-6">
           <ChainView orgSlug={ctx.org.slug} blocks={blocks} canVerify={can(ctx.role, "ledger:verify")} />
         </aside>

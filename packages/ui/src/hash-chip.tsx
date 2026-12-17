@@ -48,8 +48,9 @@ export function HashChip({ hash, label = "hash", href, className }: HashChipProp
       <button
         type="button"
         onClick={copy}
+        // The name starts with what's on screen (WCAG 2.5.3); the full value is the description.
         title={hash}
-        aria-label={`Copy ${label} ${hash}`}
+        aria-label={`${formatHash(hash)}, copy ${label}`}
         data-copied={copied || undefined}
         className={cn(
           "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-control border border-line bg-surface px-1.5 font-mono text-mono text-ink",
