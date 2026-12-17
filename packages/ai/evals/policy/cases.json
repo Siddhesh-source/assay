@@ -1,0 +1,445 @@
+[
+  {
+    "id": "policy-01",
+    "policyKey": "access-control",
+    "company": {
+      "name": "Northwind Labs",
+      "headcount": 18,
+      "stack": [
+        "AWS",
+        "GitHub",
+        "Google Workspace",
+        "Linear"
+      ]
+    },
+    "integrations": [
+      "aws",
+      "github",
+      "google"
+    ],
+    "tests": [
+      {
+        "testId": "AWS-01",
+        "title": "Root account has MFA and no access keys",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "mfaActive": true,
+          "activeAccessKeys": 0
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000011",
+        "seq": "11"
+      },
+      {
+        "testId": "AWS-02",
+        "title": "IAM users with console access have MFA",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 6,
+        "failing": 0,
+        "observed": {
+          "usersWithoutMfa": 0
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000012",
+        "seq": "12"
+      },
+      {
+        "testId": "AWS-03",
+        "title": "No IAM access keys older than 90 days",
+        "status": "fail",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 6,
+        "failing": 1,
+        "observed": {
+          "maxAgeDays": 90
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000013",
+        "seq": "13"
+      },
+      {
+        "testId": "GH-01",
+        "title": "Organization requires two-factor authentication",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "twoFactorRequirementEnabled": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000014",
+        "seq": "14"
+      },
+      {
+        "testId": "GW-01",
+        "title": "2-Step Verification is enforced",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "enforced": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000015",
+        "seq": "15"
+      }
+    ]
+  },
+  {
+    "id": "policy-02",
+    "policyKey": "business-continuity",
+    "company": {
+      "name": "Pine Analytics",
+      "headcount": 9,
+      "stack": [
+        "AWS",
+        "GitHub"
+      ]
+    },
+    "integrations": [
+      "aws",
+      "github"
+    ],
+    "tests": [
+      {
+        "testId": "AWS-08",
+        "title": "RDS automated backups on with 7+ days retention",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 2,
+        "failing": 0,
+        "observed": {
+          "backupRetentionPeriod": 14
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000021",
+        "seq": "21"
+      }
+    ]
+  },
+  {
+    "id": "policy-03",
+    "policyKey": "change-management",
+    "company": {
+      "name": "Harbor Health",
+      "headcount": 42,
+      "stack": [
+        "AWS",
+        "GitHub",
+        "Jira"
+      ]
+    },
+    "integrations": [
+      "aws",
+      "github"
+    ],
+    "tests": [
+      {
+        "testId": "GH-02",
+        "title": "Default branch requires pull request reviews",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 4,
+        "failing": 0,
+        "observed": {
+          "requiredApprovingReviewCount": 1
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000031",
+        "seq": "31"
+      },
+      {
+        "testId": "GH-03",
+        "title": "Default branch blocks force pushes",
+        "status": "fail",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 4,
+        "failing": 1,
+        "observed": {
+          "allowForcePushes": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000032",
+        "seq": "32"
+      },
+      {
+        "testId": "GH-04",
+        "title": "Status checks are required before merge",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 4,
+        "failing": 0,
+        "observed": {
+          "strict": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000033",
+        "seq": "33"
+      }
+    ]
+  },
+  {
+    "id": "policy-04",
+    "policyKey": "encryption",
+    "company": {
+      "name": "Quill Payments",
+      "headcount": 27,
+      "stack": [
+        "AWS",
+        "GitHub",
+        "Stripe"
+      ]
+    },
+    "integrations": [
+      "aws",
+      "github"
+    ],
+    "tests": [
+      {
+        "testId": "AWS-04",
+        "title": "RDS instances are encrypted at rest",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 3,
+        "failing": 0,
+        "observed": {
+          "storageEncrypted": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000041",
+        "seq": "41"
+      },
+      {
+        "testId": "AWS-05",
+        "title": "S3 buckets block public access and encrypt by default",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 11,
+        "failing": 0,
+        "observed": {
+          "sseAlgorithm": "AES256"
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000042",
+        "seq": "42"
+      }
+    ]
+  },
+  {
+    "id": "policy-05",
+    "policyKey": "incident-response",
+    "company": {
+      "name": "Lumen Tutors",
+      "headcount": 6,
+      "stack": [
+        "Google Workspace",
+        "GitHub"
+      ]
+    },
+    "integrations": [
+      "github",
+      "google"
+    ],
+    "tests": []
+  },
+  {
+    "id": "policy-06",
+    "policyKey": "logging-monitoring",
+    "company": {
+      "name": "Fjord Freight",
+      "headcount": 55,
+      "stack": [
+        "AWS",
+        "GitHub",
+        "Datadog"
+      ]
+    },
+    "integrations": [
+      "aws"
+    ],
+    "tests": [
+      {
+        "testId": "AWS-06",
+        "title": "CloudTrail is on in every region with log validation",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "isMultiRegionTrail": true,
+          "logFileValidationEnabled": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000061",
+        "seq": "61"
+      },
+      {
+        "testId": "AWS-07",
+        "title": "GuardDuty is enabled",
+        "status": "fail",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 1,
+        "observed": {
+          "detectorEnabled": false
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000062",
+        "seq": "62"
+      }
+    ]
+  },
+  {
+    "id": "policy-07",
+    "policyKey": "vulnerability-management",
+    "company": {
+      "name": "Orbit Studio",
+      "headcount": 14,
+      "stack": [
+        "AWS",
+        "GitHub",
+        "Vercel"
+      ]
+    },
+    "integrations": [
+      "aws",
+      "github"
+    ],
+    "tests": [
+      {
+        "testId": "GH-05",
+        "title": "Dependabot alerts are enabled",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 7,
+        "failing": 0,
+        "observed": {
+          "vulnerabilityAlertsEnabled": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000071",
+        "seq": "71"
+      },
+      {
+        "testId": "GH-06",
+        "title": "Secret scanning is enabled",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 7,
+        "failing": 0,
+        "observed": {
+          "secretScanningEnabled": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000072",
+        "seq": "72"
+      },
+      {
+        "testId": "AWS-07",
+        "title": "GuardDuty is enabled",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "detectorEnabled": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000073",
+        "seq": "73"
+      }
+    ]
+  },
+  {
+    "id": "policy-08",
+    "policyKey": "vendor-management",
+    "company": {
+      "name": "Cedar Legal",
+      "headcount": null,
+      "stack": []
+    },
+    "integrations": [],
+    "tests": []
+  },
+  {
+    "id": "policy-09",
+    "policyKey": "information-security",
+    "company": {
+      "name": "Atlas Robotics",
+      "headcount": 120,
+      "stack": [
+        "AWS",
+        "GitHub",
+        "Google Workspace",
+        "Slack"
+      ]
+    },
+    "integrations": [
+      "aws",
+      "github",
+      "google"
+    ],
+    "tests": [
+      {
+        "testId": "AWS-01",
+        "title": "Root account has MFA and no access keys",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "mfaActive": true,
+          "activeAccessKeys": 0
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000091",
+        "seq": "91"
+      },
+      {
+        "testId": "GH-01",
+        "title": "Organization requires two-factor authentication",
+        "status": "fail",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 1,
+        "observed": {
+          "twoFactorRequirementEnabled": false
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000092",
+        "seq": "92"
+      },
+      {
+        "testId": "GW-01",
+        "title": "2-Step Verification is enforced",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "enforced": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-000000000093",
+        "seq": "93"
+      }
+    ]
+  },
+  {
+    "id": "policy-10",
+    "policyKey": "acceptable-use",
+    "company": {
+      "name": "Mosaic Media",
+      "headcount": 23,
+      "stack": [
+        "Google Workspace",
+        "Notion"
+      ]
+    },
+    "integrations": [
+      "google"
+    ],
+    "tests": [
+      {
+        "testId": "GW-01",
+        "title": "2-Step Verification is enforced",
+        "status": "pass",
+        "finishedAt": "2026-12-16T09:00:00.000Z",
+        "resources": 1,
+        "failing": 0,
+        "observed": {
+          "enforced": true
+        },
+        "evidenceId": "0190f4c0-0000-7000-8000-0000000000101",
+        "seq": "101"
+      }
+    ]
+  }
+]

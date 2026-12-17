@@ -45,6 +45,8 @@ const RESULT = { pass: "passed", fail: "failed", error: "could not run", not_app
  * The [E1..En] list a draft may cite, built from facts only: the profile the owner entered,
  * the integrations that are connected, and the latest result of each test the policy covers.
  */
+const SYSTEM_OF: Record<string, string> = { AWS: "AWS", GH: "GitHub", GW: "Google Workspace" };
+
 export function policyEvidence(input: {
   template: PolicyTemplate;
   profile: { headcount: number | null; stack: string[] };
@@ -62,7 +64,9 @@ export function policyEvidence(input: {
       .slice(0, MAX_OBSERVED)
       .map(([k, v]) => `${k}=${String(v)}`)
       .join(", ");
-    const summary = `${t.testId} "${t.title}" ${RESULT[t.status]}${scope} in the latest automated check (${t.finishedAt.slice(0, 10)}).${observed ? ` Observed: ${observed}.` : ""}`;
+    const system = SYSTEM_OF[t.testId.slice(0, t.testId.indexOf("-"))] ?? "";
+    // Name the system: a sentence about "GitHub" cites this item, so the item must say GitHub.
+    const summary = `${system ? `${system} check ` : ""}${t.testId} "${t.title}" ${RESULT[t.status]}${scope} in the latest automated check (${t.finishedAt.slice(0, 10)}).${observed ? ` Observed: ${observed}.` : ""}`;
     items.push({ summary: summary.slice(0, 600), source: { kind: "test", testId: t.testId, status: t.status, evidenceId: t.evidenceId, seq: t.seq } });
   }
   return items.map((item, i) => ({ id: `E${i + 1}`, ...item }));

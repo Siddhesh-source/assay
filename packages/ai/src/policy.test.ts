@@ -36,7 +36,7 @@ describe("policyEvidence", () => {
     expect(evidence[0]?.summary).toBe("Company profile entered by the owner: 18 people; stack: AWS, GitHub, Linear.");
     expect(evidence[1]?.source).toEqual({ kind: "integration", integration: "aws" });
     expect(evidence[3]).toMatchObject({
-      summary: 'AWS-08 "RDS automated backups on, retention at least 7 days" passed on 2 of 2 resources in the latest automated check (2026-12-17). Observed: backupRetentionPeriod=14, engine=postgres.',
+      summary: 'AWS check AWS-08 "RDS automated backups on, retention at least 7 days" passed on 2 of 2 resources in the latest automated check (2026-12-17). Observed: backupRetentionPeriod=14, engine=postgres.',
       source: { kind: "test", testId: "AWS-08", status: "pass", seq: "42" },
     });
     expect(evidence.some((e) => e.summary.includes("GH-02"))).toBe(false);
@@ -94,7 +94,7 @@ describe("policyAgent", () => {
     expect(out.sections.find((s) => s.heading === "Backups")?.body_md).toBe("We keep backups for 14 days [E4].");
     const user = provider.requests[0]?.messages.find((m) => m.role === "user")?.content ?? "";
     expect(user).toContain("- Restore testing");
-    expect(user).toContain("[E4] AWS-08");
+    expect(user).toContain("[E4] AWS check AWS-08");
     expect(user).toContain("<company>Acme, 18 people, stack: AWS, GitHub, Linear</company>");
     expect(JSON.stringify(provider.requests[1]?.messages)).toContain('\\"30\\" isn\'t in the evidence cited');
   });

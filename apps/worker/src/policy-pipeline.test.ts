@@ -55,7 +55,7 @@ describe("agent.policy", () => {
     const replies: FakeReply[] = [
       (req) => {
         const user = req.messages.find((m) => m.role === "user")?.content ?? "";
-        expect(user).toContain('[E3] AWS-08 "RDS automated backups on, retention at least 7 days" passed on 2 of 2 resources');
+        expect(user).toContain('[E3] AWS check AWS-08 "RDS automated backups on, retention at least 7 days" passed on 2 of 2 resources');
         expect(user).toContain("Observed: backupRetentionPeriod=14, engine=postgres.");
         expect(user).not.toContain("tags");
         return reply("We keep automated database backups for 14 days [E3].");
