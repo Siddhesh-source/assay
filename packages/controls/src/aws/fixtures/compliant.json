@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "accountId": "123456789012",
+  "takenAt": "2026-12-17T08:00:00.000Z",
+  "regions": ["eu-west-1", "us-east-1"],
+  "iam": {
+    "root": { "mfaActive": true, "activeAccessKeys": 0 },
+    "users": [
+      {
+        "name": "alice",
+        "arn": "arn:aws:iam::123456789012:user/alice",
+        "consoleAccess": true,
+        "mfaActive": true,
+        "accessKeys": [
+          { "slot": 1, "active": true, "lastRotated": "2026-11-01T00:00:00.000Z" },
+          { "slot": 2, "active": false, "lastRotated": null }
+        ]
+      },
+      {
+        "name": "deploy",
+        "arn": "arn:aws:iam::123456789012:user/deploy",
+        "consoleAccess": false,
+        "mfaActive": false,
+        "accessKeys": [
+          { "slot": 1, "active": false, "lastRotated": "2024-01-01T00:00:00.000Z" },
+          { "slot": 2, "active": false, "lastRotated": null }
+        ]
+      }
+    ]
+  },
+  "s3": {
+    "accountPublicAccessBlock": { "blockPublicAcls": true, "ignorePublicAcls": true, "blockPublicPolicy": true, "restrictPublicBuckets": true },
+    "buckets": [{ "name": "acme-logs", "region": "eu-west-1", "publicAccessBlock": null, "defaultEncryption": "aws:kms" }]
+  },
+  "cloudtrail": {
+    "trails": [
+      {
+        "arn": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org",
+        "name": "org",
+        "homeRegion": "us-east-1",
+        "multiRegion": true,
+        "organizationTrail": false,
+        "logFileValidation": true,
+        "isLogging": true
+      }
+    ]
+  },
+  "guardduty": {
+    "regions": [
+      { "region": "eu-west-1", "detectors": [{ "id": "d-eu", "status": "ENABLED" }] },
+      { "region": "us-east-1", "detectors": [{ "id": "d-us", "status": "ENABLED" }] }
+    ]
+  },
+  "rds": {
+    "instances": [
+      {
+        "arn": "arn:aws:rds:eu-west-1:123456789012:db:app",
+        "id": "app",
+        "region": "eu-west-1",
+        "engine": "postgres",
+        "storageEncrypted": true,
+        "backupRetentionDays": 14
+      }
+    ]
+  },
+  "unreadable": []
+}

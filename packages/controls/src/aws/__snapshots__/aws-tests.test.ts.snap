@@ -1,0 +1,63 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AWS control tests > AWS-01 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:iam::123456789012:root: The root account has MFA on and no access keys.",
+  "fail arn:aws:iam::123456789012:root: The root account has no MFA and 1 active access key, so a leaked password or key gives full control.",
+]
+`;
+
+exports[`AWS control tests > AWS-02 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:iam::123456789012:user/alice: alice signs in to the console with MFA.",
+  "not_applicable arn:aws:iam::123456789012:user/deploy: deploy has no console password, so console MFA doesn't apply.",
+  "fail arn:aws:iam::123456789012:user/bob: bob can sign in to the console with a password alone.",
+  "not_applicable arn:aws:iam::123456789012:user/legacy: legacy has no console password, so console MFA doesn't apply.",
+]
+`;
+
+exports[`AWS control tests > AWS-03 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:iam::123456789012:user/alice: Every active access key for alice was rotated in the last 90 days.",
+  "not_applicable arn:aws:iam::123456789012:user/deploy: deploy has no active access keys.",
+  "fail arn:aws:iam::123456789012:user/bob: bob has an active access key 346 days old; rotate keys at least every 90 days.",
+  "fail arn:aws:iam::123456789012:user/legacy: legacy has an active access key with no rotation date, so its age can't be shown to be under 90 days.",
+]
+`;
+
+exports[`AWS control tests > AWS-04 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:rds:eu-west-1:123456789012:db:app: app stores its data encrypted.",
+  "fail arn:aws:rds:us-east-1:123456789012:db:legacy: legacy stores its data unencrypted; encryption can only be turned on by restoring an encrypted copy.",
+]
+`;
+
+exports[`AWS control tests > AWS-05 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:s3:::acme-logs: All four public access block settings are on and objects are encrypted by default (aws:kms).",
+  "fail arn:aws:s3:::acme-public: acme-public: public access block has blockPublicPolicy, restrictPublicBuckets off, so the bucket could be made public; no default encryption is set.",
+]
+`;
+
+exports[`AWS control tests > AWS-06 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:cloudtrail::123456789012:account: Trail org logs every region with log file validation on.",
+  "fail arn:aws:cloudtrail::123456789012:account: No trail is multi-region, logging, and validating its log files, so activity in some regions or tampering with logs could go unseen.",
+]
+`;
+
+exports[`AWS control tests > AWS-07 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:guardduty:eu-west-1:123456789012:account: GuardDuty is on in eu-west-1.",
+  "pass arn:aws:guardduty:us-east-1:123456789012:account: GuardDuty is on in us-east-1.",
+  "fail arn:aws:guardduty:eu-west-1:123456789012:account: AWS refused to show GuardDuty in eu-west-1 (AccessDeniedException), so we can't confirm it's on.",
+  "fail arn:aws:guardduty:us-east-1:123456789012:account: GuardDuty is off in us-east-1, so threats there go undetected.",
+]
+`;
+
+exports[`AWS control tests > AWS-08 > explains every result in one sentence 1`] = `
+[
+  "pass arn:aws:rds:eu-west-1:123456789012:db:app: app keeps automated backups for 14 days.",
+  "fail arn:aws:rds:us-east-1:123456789012:db:legacy: legacy keeps automated backups for only 1 day; keep at least 7.",
+]
+`;

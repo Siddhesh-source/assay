@@ -422,6 +422,10 @@ importers:
         version: 2.9.1
 
   packages/controls:
+    dependencies:
+      '@assay/connectors':
+        specifier: workspace:*
+        version: link:../connectors
     devDependencies:
       '@assay/config':
         specifier: workspace:*
