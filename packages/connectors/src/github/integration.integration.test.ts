@@ -3,7 +3,7 @@ import { createOrg } from "@assay/auth";
 import { auditLog, closeTenantPool, integrations, newId, users, withTenant } from "@assay/db";
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { completeGitHubInstall, registerGitHubInstallation, revokeGitHubInstallation, verifyWebhookSignature, webhookAction } from "./integration";
+import { completeGitHubInstall, registerGitHubInstallation, revokeGitHubInstallation, setIacFolders, verifyWebhookSignature, webhookAction } from "./integration";
 
 let testDb: TestDatabase;
 let counter = 0;
@@ -119,5 +119,33 @@ describe("GitHub webhooks", () => {
     expect(webhookAction("pull_request", { action: "closed", installation: { id: 7 }, pull_request: { merged: false } })).toEqual({ kind: "ignore" });
     expect(webhookAction("push", { installation: { id: 7 } })).toEqual({ kind: "ignore" });
     expect(webhookAction("repository", {})).toEqual({ kind: "ignore" });
+  });
+});
+
+describe("setIacFolders", () => {
+  it("stores normalised folders per repository, audits them, and keeps them across a reinstall", async () => {
+    const { org, owner } = await makeOrg();
+    const { integrationId } = await registerGitHubInstallation({ actor: owner, orgId: org.id, installation: installation(5001) });
+    const folders = { "Acme/Infra": ["terraform/", "./modules/net", "", "terraform"] };
+    expect(await setIacFolders({ actor: owner, orgId: org.id, integrationId, folders })).toEqual({ repositories: 1 });
+    const stored = { "acme/infra": ["terraform", "modules/net", ""] };
+    expect((await rowsOf(org.id))[0]?.config).toMatchObject({ accountLogin: "acme", iacFolders: stored });
+    const audit = await withTenant(org.id, (tx) => tx.select().from(auditLog));
+    expect(audit.find((a) => a.action === "integration.iac_folders_updated")?.details).toEqual({ folders: stored });
+
+    await registerGitHubInstallation({ actor: owner, orgId: org.id, installation: installation(5001) });
+    expect((await rowsOf(org.id))[0]?.config).toMatchObject({ iacFolders: stored });
+  });
+
+  it("refuses escapes, bad repository names, engineers and other kinds", async () => {
+    const { org, owner } = await makeOrg();
+    const { integrationId } = await registerGitHubInstallation({ actor: owner, orgId: org.id, installation: installation(5002) });
+    const set = (folders: Record<string, string[]>, actor: { userId: string; role: "owner" | "engineer" } = owner) => setIacFolders({ actor, orgId: org.id, integrationId, folders });
+    await expect(set({ "acme/infra": ["../secrets"] })).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(set({ "acme/infra": ["terraform/../.."] })).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(set({ infra: ["terraform"] })).rejects.toMatchObject({ code: "invalid_input", message: "Use owner/repository." });
+    await expect(set({ "acme/infra": [] })).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(set({}, { userId: owner.userId, role: "engineer" })).rejects.toMatchObject({ code: "forbidden" });
+    await expect(setIacFolders({ actor: owner, orgId: org.id, integrationId: newId(), folders: {} })).rejects.toMatchObject({ code: "not_found" });
   });
 });

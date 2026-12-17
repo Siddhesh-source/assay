@@ -4,6 +4,7 @@ You do this once per Assay deployment. Customers then install the app from
 **Settings → Integrations → GitHub**.
 
 ## 1. Register the app
+
 1. Copy `infra/github-app/manifest.json` and replace every `BASE_URL` with your
    Assay host (for local development, a tunnel to `localhost:3000`, because
    GitHub has to reach the webhook).

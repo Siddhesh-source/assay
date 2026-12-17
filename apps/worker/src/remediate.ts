@@ -172,7 +172,7 @@ async function locate(deps: RemediateDeps, key: GitHubAppKey, github: (typeof in
     const config = GitHubConfig.parse(integration.config);
     const token = await installationToken(fetchFn, appJwt(key.appId, key.privateKey, now), Number(integration.externalRef));
     const hits = await searchTerraform(fetchFn, token, { account: { login: config.accountLogin, type: config.accountType }, terms: target ? [target, kind] : [kind] });
-    const foldersOf = (repo: string) => config.iacFolders?.[repo] ?? [...DEFAULT_IAC_FOLDERS];
+    const foldersOf = (repo: string) => config.iacFolders?.[repo.toLowerCase()] ?? [...DEFAULT_IAC_FOLDERS];
     const allowed = hits.filter((h) => pathAllowed(h.path, foldersOf(h.repository)));
     outside.push(...hits.filter((h) => !allowed.includes(h)).map((h) => `${h.repository}/${h.path}`));
     const repository = allowed[0]?.repository;

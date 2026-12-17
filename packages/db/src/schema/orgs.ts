@@ -91,6 +91,7 @@ export const AUDIT_ACTIONS = [
   "integration.verify_failed",
   "integration.revoked",
   "integration.departed_updated",
+  "integration.iac_folders_updated",
   "remediation.requested",
   "remediation.approved",
   "remediation.discarded",

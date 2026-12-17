@@ -23,10 +23,12 @@ describe("GitHubSection", () => {
   });
 
   it("lists installations with their status", () => {
-    render(<GitHubSection {...base} installs={[{ id: "1", account: "acme", status: "active" }, { id: "2", account: "acme-labs", status: "revoked" }]} />);
+    render(<GitHubSection {...base} installs={[{ id: "1", account: "acme", status: "active", iacFolders: {} }, { id: "2", account: "acme-labs", status: "revoked", iacFolders: {} }]} />);
     expect(screen.getByTestId("github-acme").textContent).toContain("Connected");
     expect(screen.getByTestId("github-acme-labs").textContent).toContain("Uninstalled");
     expect(screen.getByRole("link", { name: "Add GitHub organisation" })).toBeTruthy();
+    // Fix folders for the connected account only.
+    expect(screen.getAllByLabelText("Folders Assay may change")).toHaveLength(1);
   });
 
   it("explains the result of GitHub's redirect", () => {

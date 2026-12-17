@@ -57,7 +57,7 @@ export default async function IntegrationsPage({ params, searchParams }: Props) 
         notice={githubNotice(query)}
         installs={integrations
           .filter((i) => i.kind === "github")
-          .map((i) => ({ id: i.id, account: i.accountLogin ?? i.accountId, status: i.status }))}
+          .map((i) => ({ id: i.id, account: i.accountLogin ?? i.accountId, status: i.status, iacFolders: i.iacFolders }))}
       />
       <GoogleSection
         orgSlug={ctx.org.slug}
