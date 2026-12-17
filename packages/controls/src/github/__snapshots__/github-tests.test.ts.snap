@@ -1,0 +1,58 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GitHub control tests > GH-01 > is pure and explains every result in one sentence 1`] = `
+[
+  "pass github:org/acme: acme requires 2FA for every member.",
+  "fail github:org/acme: 2 members of acme sign in without 2FA.",
+]
+`;
+
+exports[`GitHub control tests > GH-02 > is pure and explains every result in one sentence 1`] = `
+[
+  "pass github:acme/api: main on acme/api needs 2 approving reviews before a merge.",
+  "not_applicable github:acme/legacy: acme/legacy is archived, so nothing can be pushed to it.",
+  "pass github:acme/web: main on acme/web needs 1 approving review before a merge.",
+  "fail github:acme/api: main on acme/api can be changed without an approving review.",
+  "fail github:acme/web: GitHub didn't let us read acme/web's branch protection, and no ruleset requires a review.",
+]
+`;
+
+exports[`GitHub control tests > GH-03 > is pure and explains every result in one sentence 1`] = `
+[
+  "pass github:acme/api: Force pushes to main on acme/api are blocked.",
+  "not_applicable github:acme/legacy: acme/legacy is archived, so nothing can be pushed to it.",
+  "pass github:acme/web: Force pushes to main on acme/web are blocked.",
+  "fail github:acme/api: Anyone with push access can force-push main on acme/api, rewriting its history.",
+  "fail github:acme/web: GitHub didn't let us read acme/web's branch protection, and no ruleset blocks force pushes.",
+]
+`;
+
+exports[`GitHub control tests > GH-04 > is pure and explains every result in one sentence 1`] = `
+[
+  "pass github:acme/api: The one PR merged into acme/api since 2026-09-18 was approved by someone other than its author.",
+  "not_applicable github:acme/legacy: Nothing was merged into acme/legacy since 2026-09-18.",
+  "pass github:acme/web: All 2 PRs merged into acme/web since 2026-09-18 were approved by someone other than their author.",
+  "fail github:acme/api: 1 of 2 merged PRs in acme/api had no approval from someone other than their author: #31.",
+  "fail github:acme/web: 1 of 1 merged PR in acme/web had no approval from someone other than their author: #12.",
+]
+`;
+
+exports[`GitHub control tests > GH-05 > is pure and explains every result in one sentence 1`] = `
+[
+  "pass github:acme/api: Dependabot alerts are on for acme/api and no critical alert is older than 30 days.",
+  "not_applicable github:acme/legacy: acme/legacy is archived, so nothing can be pushed to it.",
+  "pass github:acme/web: Dependabot alerts are on for acme/web and no critical alert is older than 30 days.",
+  "fail github:acme/api: acme/api has 1 critical Dependabot alert open longer than 30 days (oldest 45 days).",
+  "fail github:acme/web: Dependabot alerts are off for acme/web, so vulnerable dependencies go unreported.",
+]
+`;
+
+exports[`GitHub control tests > GH-06 > is pure and explains every result in one sentence 1`] = `
+[
+  "pass github:acme/api: Secret scanning is on for acme/api.",
+  "not_applicable github:acme/legacy: acme/legacy is archived, so nothing can be pushed to it.",
+  "pass github:acme/web: Secret scanning is on for acme/web.",
+  "fail github:acme/api: Secret scanning is off for acme/api, so committed credentials go unnoticed.",
+  "fail github:acme/web: GitHub didn't show us acme/web's secret scanning setting, so we can't confirm it's on.",
+]
+`;
