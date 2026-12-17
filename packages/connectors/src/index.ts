@@ -24,4 +24,4 @@ export { completeGitHubInstall, GitHubConfig, registerGitHubInstallation, revoke
 export { exchangeGoogleCode, GOOGLE_SCOPES, googleConsentUrl, GoogleGrantRevokedError, refreshGoogleToken, type GoogleClient } from "./google/oauth";
 export { GoogleSnapshot, GoogleUser } from "./google/snapshot-schema";
 export { emailHash, googleCustomerId, snapshotGoogle } from "./google/snapshot";
-export { GoogleConfig, MAX_DEPARTED, setDepartedPeople } from "./google/integration";
+export { completeGoogleConnect, GoogleConfig, MAX_DEPARTED, setDepartedPeople } from "./google/integration";
