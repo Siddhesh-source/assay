@@ -1,10 +1,14 @@
 import { AppError, can, writeAudit, type Role } from "@assay/auth";
+import { AWS_TESTS, GITHUB_TESTS, GOOGLE_TESTS } from "@assay/controls";
 import { findings, newId, notifyEvent, remediations, withTenant } from "@assay/db";
 import { sendJob } from "@assay/db/queue";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
 
 export type FixRequest = { id: string; findingId: string; status: "requested" | "proposed"; created: boolean };
+
+/** Tests whose failures the remediation agent can draft a change for (the registry's `fixable`). */
+const FIXABLE = new Set([...AWS_TESTS, ...GITHUB_TESTS, ...GOOGLE_TESTS].filter((t) => t.fixable).map((t) => t.id));
 
 /** A request or a drafted fix still waiting on someone: asking again returns it. */
 const OPEN = ["requested", "proposed"] as const;
@@ -18,11 +22,12 @@ export async function requestFix(args: { boss: PgBoss; orgId: string; findingId:
   if (!can(actor.role, "remediation:create")) throw new AppError("forbidden", "Your role can't ask for fixes.");
 
   const result = await withTenant(orgId, async (tx) => {
-    const [finding] = await tx.select({ id: findings.id, status: findings.status }).from(findings).where(eq(findings.id, findingId));
+    const [finding] = await tx.select({ id: findings.id, status: findings.status, testId: findings.testId }).from(findings).where(eq(findings.id, findingId));
     if (!finding) throw new AppError("not_found", "That finding doesn't exist in this organisation.");
     if (finding.status === "resolved" || finding.status === "accepted_risk") {
       throw new AppError("finding_closed", finding.status === "resolved" ? "This finding is already resolved." : "This finding's risk was accepted, so there's nothing to fix.");
     }
+    if (!FIXABLE.has(finding.testId)) throw new AppError("not_fixable", "Assay can't draft a fix for this check; it needs a change outside your code.");
     const [open] = await tx
       .select({ id: remediations.id, status: remediations.status })
       .from(remediations)

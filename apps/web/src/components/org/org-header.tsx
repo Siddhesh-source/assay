@@ -13,6 +13,7 @@ export function OrgHeader({ orgName, orgSlug, userEmail }: Props) {
   const pathname = usePathname();
   const nav = [
     { href: `/${orgSlug}/overview`, label: "Overview" },
+    { href: `/${orgSlug}/findings`, label: "Findings" },
     { href: `/${orgSlug}/settings/members`, label: "Members" },
     { href: `/${orgSlug}/settings/integrations`, label: "Integrations" },
   ];

@@ -23,7 +23,7 @@ afterAll(async () => {
   await testDb?.stop();
 });
 
-async function seed(status: "open" | "resolved" | "accepted_risk" = "open") {
+async function seed(status: "open" | "resolved" | "accepted_risk" = "open", testId = "AWS-05") {
   const orgId = newId();
   const userId = newId();
   const integrationId = newId();
@@ -33,8 +33,8 @@ async function seed(status: "open" | "resolved" | "accepted_risk" = "open") {
   await testDb.db.insert(users).values({ id: userId, email: `eng-${userId}@example.com`, name: "Eng" });
   await withTenant(orgId, async (tx) => {
     await tx.insert(integrations).values({ id: integrationId, orgId, kind: "aws", externalRef: newId(), status: "active" });
-    await tx.insert(testRuns).values({ id: runId, orgId, integrationId, testId: "AWS-01", testVersion: 1, status: "fail", startedAt: new Date(), finishedAt: new Date(), summary: {} });
-    await tx.insert(findings).values({ id: findingId, orgId, testId: "AWS-01", resourceRef: "arn:aws:iam::1:root", severity: "critical", status, firstSeenRun: runId, lastSeenRun: runId });
+    await tx.insert(testRuns).values({ id: runId, orgId, integrationId, testId, testVersion: 1, status: "fail", startedAt: new Date(), finishedAt: new Date(), summary: {} });
+    await tx.insert(findings).values({ id: findingId, orgId, testId, resourceRef: "arn:aws:s3:::logs", severity: "critical", status, firstSeenRun: runId, lastSeenRun: runId });
   });
   return { orgId, userId, findingId };
 }
@@ -67,13 +67,15 @@ describe("requestFix", () => {
     expect(await queued(findingId)).toBe(0);
   });
 
-  it("refuses auditors, closed findings and other orgs' findings", async () => {
+  it("refuses auditors, closed or unfixable findings and other orgs' findings", async () => {
     const open = await seed();
     await expect(requestFix({ boss, ...open, actor: { userId: open.userId, role: "auditor" } })).rejects.toMatchObject({ code: "forbidden" });
     const resolved = await seed("resolved");
     await expect(requestFix({ boss, ...resolved, actor: { userId: resolved.userId, role: "owner" } })).rejects.toMatchObject({ code: "finding_closed", message: "This finding is already resolved." });
     const accepted = await seed("accepted_risk");
     await expect(requestFix({ boss, ...accepted, actor: { userId: accepted.userId, role: "owner" } })).rejects.toMatchObject({ code: "finding_closed" });
+    const manual = await seed("open", "AWS-01");
+    await expect(requestFix({ boss, ...manual, actor: { userId: manual.userId, role: "owner" } })).rejects.toMatchObject({ code: "not_fixable" });
     const other = await seed();
     await expect(requestFix({ boss, orgId: other.orgId, findingId: open.findingId, actor: { userId: other.userId, role: "owner" } })).rejects.toMatchObject({ code: "not_found" });
     expect(await queued(open.findingId)).toBe(0);

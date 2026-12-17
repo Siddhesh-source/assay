@@ -583,6 +583,9 @@ importers:
       '@assay/auth':
         specifier: workspace:*
         version: link:../auth
+      '@assay/controls':
+        specifier: workspace:*
+        version: link:../controls
       '@assay/db':
         specifier: workspace:*
         version: link:../db

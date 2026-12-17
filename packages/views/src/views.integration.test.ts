@@ -1,4 +1,4 @@
-import { closeTenantPool, findings, integrations, newId, orgs, testRuns, withTenant } from "@assay/db";
+import { closeTenantPool, findings, integrations, newId, orgs, remediations, testRuns, withTenant } from "@assay/db";
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import { appendEvidence, createMemoryStorage } from "@assay/ledger";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -163,12 +163,18 @@ describe("getFinding", () => {
       title: "Root account has MFA and no access keys",
       criteria: ["CC6.1"],
       explained: true,
+      fixable: false,
+      fix: null,
       explanation,
       observed: { status: "ok", values: { mfaActive: false, activeAccessKeys: 1 } },
     });
     expect(d?.evidence.map((e) => e.run)).toEqual(["latest", "first"]);
     expect(d?.evidence.every((e) => /^[0-9a-f]{64}$/.test(e.hash))).toBe(true);
     expect(d?.history.map((h) => h.id)).toEqual([latest, first]);
+
+    const fixId = newId();
+    await withTenant(orgId, (tx) => tx.insert(remediations).values({ id: fixId, orgId, findingId: id, status: "requested" }));
+    expect((await getFinding(orgId, id, storage))?.fix).toEqual({ id: fixId, status: "requested" });
 
     expect((await getFinding(orgId, id, null))?.observed).toEqual({ status: "unavailable", reason: "The evidence store isn't configured on this server." });
     expect(await getFinding(await org(), id, storage)).toBeNull();

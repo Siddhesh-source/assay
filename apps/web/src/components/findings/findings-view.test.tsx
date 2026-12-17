@@ -1,0 +1,177 @@
+import type { FindingDetail, FindingRow } from "@assay/views";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { FindingsParams } from "../../lib/findings-params";
+
+const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+const { FindingsView } = await import("./findings-view");
+
+const id = (n: number) => `0190f4c0-0000-7000-8000-00000000000${n}`;
+const row = (n: number, over: Partial<FindingRow> = {}): FindingRow => ({
+  id: id(n),
+  testId: "AWS-05",
+  title: "S3 buckets block public access",
+  headline: `Bucket ${n} is public`,
+  resourceRef: `arn:aws:s3:::bucket-${n}`,
+  severity: "high",
+  status: "open",
+  firstSeenAt: "2026-12-10T00:00:00Z",
+  explained: true,
+  fixable: true,
+  ...over,
+});
+const rows = [row(1, { severity: "critical" }), row(2), row(3, { fixable: false, testId: "AWS-01" })];
+const detail = (n: number, over: Partial<FindingDetail> = {}): FindingDetail => ({
+  ...rows[n - 1]!,
+  criteria: ["CC6.1"],
+  fix: null,
+  explanation: { headline: `Bucket ${n} is public`, why_it_matters: "Anyone can read it.", what_we_saw: "blockPublicAcls is false", auditor_angle: "Shows access is restricted.", effort: "minutes" },
+  explainedAt: "2026-12-10T00:01:00Z",
+  observed: { status: "ok", values: { blockPublicAcls: false, bucket: "bucket-1" } },
+  evidence: [{ id: "e1", seq: "42", hash: "ab".repeat(32), recordedAt: "2026-12-17T10:00:00Z", run: "latest" }],
+  history: [{ id: "r1", status: "fail", finishedAt: "2026-12-17T10:00:00Z" }],
+  ...over,
+});
+
+const base: FindingsParams = { status: "active", severity: [], f: null };
+function view(props: Partial<Parameters<typeof FindingsView>[0]> = {}) {
+  return render(<FindingsView orgSlug="acme" findings={rows} more={false} params={base} detail={null} canFix {...props} />);
+}
+const press = (key: string) => act(() => void fireEvent.keyDown(document.body, { key }));
+const selectedRow = () => document.querySelector("[data-state='selected']")?.getAttribute("data-finding-index");
+
+beforeEach(() => {
+  for (const fn of Object.values(router)) fn.mockReset();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("FindingsView keyboard triage", () => {
+  it("moves with j and k within the list and opens the selection with Enter", () => {
+    view();
+    expect(selectedRow()).toBe("0");
+    press("k");
+    expect(selectedRow()).toBe("0");
+    press("j");
+    press("j");
+    press("j");
+    expect(selectedRow()).toBe("2");
+    press("k");
+    press("Enter");
+    expect(router.push).toHaveBeenCalledWith(`/acme/findings?f=${id(2)}`, { scroll: false });
+  });
+
+  it("ignores shortcuts while typing in a filter", () => {
+    view();
+    fireEvent.keyDown(screen.getByLabelText("Status"), { key: "j" });
+    expect(selectedRow()).toBe("0");
+  });
+
+  it("requests a fix for the selected finding with f, and announces it", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ id: "x", status: "requested", created: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    view();
+    press("j");
+    await act(async () => void fireEvent.keyDown(document.body, { key: "f" }));
+    expect(fetchMock).toHaveBeenCalledWith(`/api/v1/orgs/acme/findings/${id(2)}/remediations`, expect.objectContaining({ method: "POST" }));
+    expect(screen.getByRole("status").textContent).toBe("Fix requested for “Bucket 2 is public”.");
+    expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it("does nothing with f on a finding Assay can't fix, or for a role that can't ask", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { unmount } = view();
+    press("j");
+    press("j");
+    await act(async () => void fireEvent.keyDown(document.body, { key: "f" }));
+    unmount();
+    view({ canFix: false });
+    await act(async () => void fireEvent.keyDown(document.body, { key: "f" }));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("FindingsView URL state", () => {
+  it("keeps filters in the URL and clears the open finding when they change", () => {
+    view({ params: { ...base, f: id(1) }, detail: detail(1) });
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "resolved" } });
+    expect(router.replace).toHaveBeenCalledWith("/acme/findings?status=resolved", { scroll: false });
+    fireEvent.change(screen.getByLabelText("Severity"), { target: { value: "critical,high" } });
+    expect(router.replace).toHaveBeenLastCalledWith("/acme/findings?severity=critical%2Chigh", { scroll: false });
+  });
+
+  it("links each headline to its drawer and selects the open finding's row", () => {
+    view({ params: { ...base, f: id(3) }, detail: detail(3) });
+    expect(selectedRow()).toBe("2");
+    expect(screen.getByRole("link", { name: "Bucket 1 is public", hidden: true }).getAttribute("href")).toBe(`/acme/findings?f=${id(1)}`);
+  });
+});
+
+describe("FindingsView states", () => {
+  it("shows the populated table with severity, resource, first seen and status", () => {
+    view({ findings: [row(1, { severity: "critical", status: "fix_proposed" })], more: true });
+    const r = screen.getByTestId(`finding-${id(1)}`);
+    expect(within(r).getByRole("img", { name: "Critical severity" })).toBeTruthy();
+    expect(within(r).getByText("arn:aws:s3:::bucket-1")).toBeTruthy();
+    expect(within(r).getByText("10 Dec 2026")).toBeTruthy();
+    expect(within(r).getByText("Fix proposed")).toBeTruthy();
+    expect(screen.getByText("Showing the 1 most severe. Narrow the filters to see the rest.")).toBeTruthy();
+  });
+
+  it("says nothing needs attention when the default view is empty", () => {
+    view({ findings: [] });
+    expect(screen.getByText("Nothing needs attention.")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Clear filters" })).toBeNull();
+  });
+
+  it("offers to clear filters when a filtered view is empty", () => {
+    view({ findings: [], params: { ...base, severity: ["low"] } });
+    expect(screen.getByText("No findings match these filters.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Clear filters" }).getAttribute("href")).toBe("/acme/findings");
+  });
+});
+
+describe("finding drawer", () => {
+  it("shows the explanation, observed values, evidence and history, and drafts a fix", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ id: "x", status: "requested", created: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    view({ params: { ...base, f: id(1) }, detail: detail(1) });
+    const drawer = screen.getByRole("dialog", { name: "Bucket 1 is public" });
+    expect(within(drawer).getByText("Anyone can read it.")).toBeTruthy();
+    expect(within(drawer).getByText("blockPublicAcls")).toBeTruthy();
+    expect(within(drawer).getByText("false")).toBeTruthy();
+    expect(within(drawer).getByText(/Latest run · #42/)).toBeTruthy();
+    expect(within(drawer).getByText("Failed")).toBeTruthy();
+    await act(async () => void fireEvent.click(within(drawer).getByRole("button", { name: /Draft fix/ })));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes into the list URL", () => {
+    view({ params: { ...base, status: "all", f: id(1) }, detail: detail(1) });
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(router.replace).toHaveBeenCalledWith("/acme/findings?status=all", { scroll: false });
+  });
+
+  it("shows a skeleton until the finding loads, then explaining, unavailable evidence and fix states", () => {
+    const { rerender } = view({ params: { ...base, f: id(1) }, detail: null });
+    expect(screen.getByRole("dialog", { name: "Loading finding…" })).toBeTruthy();
+    const props = { orgSlug: "acme", findings: rows, more: false, params: { ...base, f: id(1) }, canFix: true };
+    rerender(<FindingsView {...props} detail={detail(1, { explanation: null, observed: { status: "unavailable", reason: "The evidence object is missing from the store." }, fix: { id: "x", status: "requested" } })} />);
+    expect(screen.getByText(/^Explaining…/)).toBeTruthy();
+    expect(screen.getByText("The evidence object is missing from the store.")).toBeTruthy();
+    expect(screen.getByText("Fix requested. Assay is drafting it.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Draft fix/ })).toBeNull();
+    rerender(<FindingsView {...props} detail={detail(1, { fixable: false })} />);
+    expect(screen.getByText("This one needs a change outside your code.")).toBeTruthy();
+    rerender(<FindingsView {...props} canFix={false} detail={detail(1)} />);
+    expect(screen.getByText("Ask an engineer or admin to draft a fix.")).toBeTruthy();
+  });
+
+  it("shows why a fix request failed", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: { code: "finding_closed", message: "This finding is already resolved.", requestId: "r" } }, { status: 409 })));
+    view({ params: { ...base, f: id(1) }, detail: detail(1) });
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: /Draft fix/ })));
+    expect(screen.getAllByText("This finding is already resolved.").length).toBeGreaterThan(0);
+  });
+});

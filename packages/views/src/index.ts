@@ -8,6 +8,7 @@ export {
   SEVERITIES,
   type EvidenceRef,
   type FindingDetail,
+  type FixRef,
   type FindingRow,
   type FindingStatus,
   type Observed,
