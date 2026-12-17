@@ -1,5 +1,6 @@
 import { closeTenantPool, integrations, newId, orgs, withTenant } from "@assay/db";
 import { createBoss, ensureQueues } from "@assay/db/queue";
+import { createMemoryStorage } from "@assay/ledger";
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import type { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -80,7 +81,11 @@ describe("worker", () => {
   it("boots on a fresh database, schedules the sweep at minute 7 and stops cleanly", async () => {
     const fresh = await startTestDatabase();
     try {
-      const worker = await startWorker(fresh.appUrl);
+      const worker = await startWorker(fresh.appUrl, {
+        storage: createMemoryStorage(),
+        sts: { assumeRole: () => Promise.reject(new Error("unused")), callerAccount: () => Promise.reject(new Error("unused")) },
+        snapshotAws: () => Promise.reject(new Error("unused")),
+      });
       const probe = createBoss(fresh.appUrl, "client");
       await probe.start();
       expect(await probe.getSchedules("sweep.hourly")).toEqual([expect.objectContaining({ cron: SWEEP_CRON, timezone: "UTC" })]);

@@ -1,9 +1,11 @@
 import { closeTenantPool } from "@assay/db";
 import { createBoss, ensureQueues, parseJob, QUEUES } from "@assay/db/queue";
 import { publishChainHead } from "@assay/ledger";
+import { syncAws, type SyncDeps } from "./aws-sync";
 import { fanOutChainHeads } from "./ledger";
 import { log } from "./log";
 import { runSweep } from "./sweep";
+import { runTests, type TestRunDeps } from "./test-run";
 
 /** Minute 7 of every hour, to stay off the :00 spike. pg-boss makes the cron single-leader. */
 export const SWEEP_CRON = "7 * * * *";
@@ -11,12 +13,14 @@ export const SWEEP_CRON = "7 * * * *";
 export const LEDGER_DAILY_CRON = "5 0 * * *";
 
 export type Worker = { stop: () => Promise<void> };
+/** What the jobs reach outside Postgres; injected so tests run without AWS. */
+export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss">;
 
 /**
  * Starts pg-boss as the queue owner, ensures every queue, schedules the sweep and registers the
- * consumers that exist so far. sync.* and test.run consumers arrive with T7.
+ * consumers that exist so far: the sweep, AWS sync and test runs, and the daily chain heads.
  */
-export async function startWorker(databaseUrl: string): Promise<Worker> {
+export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promise<Worker> {
   const boss = createBoss(databaseUrl, "worker");
   boss.on("error", (error) => log("error", "pg-boss error", { error: error.message }));
   await boss.start();
@@ -28,6 +32,20 @@ export async function startWorker(databaseUrl: string): Promise<Worker> {
     parseJob("sweep.hourly", job?.data);
     const result = await runSweep(boss);
     log("info", "sweep enqueued syncs", result);
+    return result;
+  });
+
+  await boss.work("sync.aws", { localConcurrency: QUEUES["sync.aws"].concurrency }, async ([job]) => {
+    const data = parseJob("sync.aws", job?.data);
+    const result = await syncAws({ ...deps, boss }, data);
+    log("info", "aws sync finished", { ...data, ...result });
+    return result;
+  });
+
+  await boss.work("test.run", { localConcurrency: QUEUES["test.run"].concurrency }, async ([job]) => {
+    const data = parseJob("test.run", job?.data);
+    const result = await runTests({ ...deps, boss }, data);
+    log("info", "tests recorded", { ...data, opened: result.opened, changed: result.changed });
     return result;
   });
 
