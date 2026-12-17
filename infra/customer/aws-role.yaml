@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Assay read-only access. Creates one IAM role that Assay assumes, only with your
+  organisation's external ID, to read security configuration through the
+  AWS-managed SecurityAudit policy. Nothing in your account is changed.
+
+# Long-form intrinsic functions (Ref:, Fn::Sub:) so any YAML parser can read this file.
+Parameters:
+  ExternalId:
+    Type: String
+    Description: Your organisation's external ID, shown on the Assay connect screen.
+    MinLength: 32
+    MaxLength: 128
+    AllowedPattern: "[A-Za-z0-9_+=,.@:/-]+"
+    NoEcho: false
+  AssayPrincipalArn:
+    Type: String
+    Description: The Assay role allowed to assume this role. Prefilled by the Launch stack link.
+    AllowedPattern: "arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+"
+
+Resources:
+  AssayReadOnly:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: AssayReadOnly
+      Description: Read-only access for Assay (SecurityAudit). Assumable only with the external ID.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS:
+                Ref: AssayPrincipalArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId:
+                  Ref: ExternalId
+      ManagedPolicyArns:
+        - Fn::Sub: arn:${AWS::Partition}:iam::aws:policy/SecurityAudit
+
+Outputs:
+  RoleArn:
+    Description: Assay reads your account through this role.
+    Value:
+      Fn::GetAtt: [AssayReadOnly, Arn]
