@@ -40,3 +40,52 @@ export const S3Snapshot = z.object({
   ),
 });
 export type S3Snapshot = z.infer<typeof S3Snapshot>;
+
+export const CloudTrailSnapshot = z.object({
+  trails: z.array(
+    z.object({
+      arn: z.string(),
+      name: z.string(),
+      homeRegion: z.string(),
+      multiRegion: z.boolean(),
+      organizationTrail: z.boolean(),
+      logFileValidation: z.boolean(),
+      isLogging: z.boolean(),
+    }),
+  ),
+});
+
+export const GuardDutySnapshot = z.object({
+  regions: z.array(z.object({ region: z.string(), detectors: z.array(z.object({ id: z.string(), status: z.string() })) })),
+});
+
+export const RdsSnapshot = z.object({
+  instances: z.array(
+    z.object({
+      arn: z.string(),
+      id: z.string(),
+      region: z.string(),
+      engine: z.string(),
+      storageEncrypted: z.boolean(),
+      backupRetentionDays: z.number().int().min(0),
+    }),
+  ),
+});
+
+/** A regional read AWS refused (often an SCP blocking unused regions). Tests report it, never guess. */
+export const Unreadable = z.object({ service: z.enum(["guardduty", "rds", "cloudtrail"]), region: z.string(), error: z.string() });
+
+export const AwsSnapshot = z.object({
+  version: z.literal(1),
+  accountId: z.string().regex(/^\d{12}$/),
+  takenAt: isoDate,
+  /** Regions enabled for the account; regional services are read in each. */
+  regions: z.array(z.string()),
+  iam: IamSnapshot,
+  s3: S3Snapshot,
+  cloudtrail: CloudTrailSnapshot,
+  guardduty: GuardDutySnapshot,
+  rds: RdsSnapshot,
+  unreadable: z.array(Unreadable),
+});
+export type AwsSnapshot = z.infer<typeof AwsSnapshot>;
