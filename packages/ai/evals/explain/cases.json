@@ -1,0 +1,230 @@
+[
+  {
+    "id": "explain-01",
+    "input": {
+      "test": {
+        "id": "AWS-01",
+        "title": "Root account has MFA and no access keys",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:root",
+        "observed": {
+          "mfaActive": false,
+          "activeAccessKeys": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-02",
+    "input": {
+      "test": {
+        "id": "AWS-03",
+        "title": "No IAM access keys older than 90 days",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:user/bob",
+        "observed": {
+          "activeKeys": [
+            {
+              "slot": 1,
+              "lastRotated": "2026-01-05T00:00:00.000Z",
+              "ageDays": 346
+            }
+          ],
+          "maxAgeDays": 90
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-03",
+    "input": {
+      "test": {
+        "id": "AWS-05",
+        "title": "S3 buckets block public access and encrypt by default",
+        "criteria": [
+          "CC6.1",
+          "CC6.6"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:s3:::acme-public",
+        "observed": {
+          "effectivePublicAccessBlock": {
+            "blockPublicAcls": true,
+            "ignorePublicAcls": true,
+            "blockPublicPolicy": false,
+            "restrictPublicBuckets": false
+          },
+          "bucketPublicAccessBlock": {
+            "blockPublicAcls": true,
+            "ignorePublicAcls": true,
+            "blockPublicPolicy": false,
+            "restrictPublicBuckets": false
+          },
+          "accountPublicAccessBlock": null,
+          "defaultEncryption": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-04",
+    "input": {
+      "test": {
+        "id": "AWS-07",
+        "title": "GuardDuty enabled",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:guardduty:eu-west-1:123456789012:account",
+        "observed": {
+          "region": "eu-west-1",
+          "unreadable": "AccessDeniedException"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-05",
+    "input": {
+      "test": {
+        "id": "GH-01",
+        "title": "All org members have 2FA",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:org/acme",
+        "observed": {
+          "twoFactorRequired": false,
+          "membersWithout2fa": [
+            "amy",
+            "zed"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-06",
+    "input": {
+      "test": {
+        "id": "GH-02",
+        "title": "Default branch protected; at least 1 approving review required",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/api",
+        "observed": {
+          "defaultBranch": "main",
+          "classicApprovals": 0,
+          "rulesetApprovals": null,
+          "unreadable": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-07",
+    "input": {
+      "test": {
+        "id": "GH-04",
+        "title": "Every merged PR in the period had an approval",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/api",
+        "observed": {
+          "since": "2026-09-18T08:00:00.000Z",
+          "merged": 2,
+          "unreviewed": [
+            31
+          ],
+          "truncated": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-08",
+    "input": {
+      "test": {
+        "id": "GH-05",
+        "title": "Dependabot alerts enabled; no critical alert open over 30 days",
+        "criteria": [
+          "CC7.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/api",
+        "observed": {
+          "dependabotAlerts": true,
+          "staleCriticalAlerts": [
+            {
+              "number": 4,
+              "openDays": 45
+            }
+          ],
+          "maxOpenDays": 30
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-09",
+    "input": {
+      "test": {
+        "id": "GW-02",
+        "title": "No active account for a person marked as departed",
+        "criteria": [
+          "CC6.2",
+          "CC6.3"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:254ac4523be5",
+        "observed": {
+          "departed": "departed:e805b30c25af",
+          "suspended": false,
+          "archived": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-10",
+    "input": {
+      "test": {
+        "id": "GW-04",
+        "title": "No active account unused for 90 days",
+        "criteria": [
+          "CC6.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:232554cace01",
+        "observed": {
+          "lastLoginAt": null,
+          "createdAt": "2026-06-01T00:00:00.000Z",
+          "idleDays": 199,
+          "maxIdleDays": 90
+        }
+      }
+    }
+  }
+]

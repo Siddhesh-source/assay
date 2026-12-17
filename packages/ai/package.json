@@ -10,7 +10,8 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "eval:explain": "tsx evals/explain/cli.ts"
   },
   "devDependencies": {
     "@assay/config": "workspace:*",
@@ -18,7 +19,8 @@
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "tsx": "catalog:"
   },
   "dependencies": {
     "@assay/db": "workspace:*",
