@@ -1,7 +1,7 @@
 import { loadTemplate, renderTemplate, templateVars } from "@assay/controls/remediations";
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { checkTerraform, TERRAFORM_VERSION } from "./terraform";
+import { checkTerraform, resolveBinary, TERRAFORM_VERSION } from "./terraform";
 
 /** CI installs the pinned binary (setup-terraform); elsewhere these run only when it's on PATH. */
 function pinnedTerraform(): boolean {
@@ -18,6 +18,12 @@ describe("checkTerraform", () => {
   it("is unavailable, not passing, when the binary is missing", async () => {
     const r = await checkTerraform([{ path: "main.tf", content: "" }], ["main.tf"], { bin: "definitely-not-terraform-xyz" });
     expect(r).toEqual({ status: "unavailable", reason: "Terraform isn't installed on this worker (definitely-not-terraform-xyz), so the fix couldn't be checked." });
+  });
+
+  it("finds a binary on PATH by name, or not at all", async () => {
+    expect(await resolveBinary("node")).toMatch(/node(\.exe)?$/);
+    expect(await resolveBinary("node", "")).toBeNull();
+    expect(await resolveBinary(process.execPath, "")).toBe(process.execPath);
   });
 
   it.skipIf(!available)("passes formatted HCL and skips validate without a provider mirror", async () => {

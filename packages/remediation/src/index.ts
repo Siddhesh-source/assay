@@ -1,4 +1,4 @@
-// @assay/remediation: fix requests, the post-model guardrails and the Terraform sandbox.
+// @assay/remediation: fix requests and the post-model guardrails.
 export { requestFix, type FixRequest } from "./request";
 export { changedLineCount, diffLines, MAX_DIFF_LINES, type DiffLine } from "./diff";
 export {
@@ -16,4 +16,4 @@ export {
   type GuardrailRule,
   type RepoFile,
 } from "./guardrails";
-export { checkTerraform, TERRAFORM_VERSION, type TerraformCheck, type TerraformResult } from "./terraform";
+// The Terraform sandbox spawns processes: worker-only, from "@assay/remediation/terraform".

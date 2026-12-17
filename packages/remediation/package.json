@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./diff": "./src/diff.ts",
-    "./guardrails": "./src/guardrails.ts"
+    "./guardrails": "./src/guardrails.ts",
+    "./terraform": "./src/terraform.ts"
   },
   "scripts": {
     "lint": "eslint .",
