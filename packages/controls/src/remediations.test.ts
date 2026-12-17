@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AWS_TESTS, GITHUB_TESTS, GOOGLE_TESTS } from "./index";
-import { escapeHcl, loadTemplate, renderTemplate, templateVars, terraformLabel, TemplateError } from "./remediations";
+import { escapeHcl, loadTemplate, remediationTarget, renderTemplate, templateVars, terraformLabel, TemplateError } from "./remediations";
 
 const ALL = [...AWS_TESTS, ...GITHUB_TESTS, ...GOOGLE_TESTS];
 
@@ -59,5 +59,15 @@ describe("templateVars", () => {
     expect(templateVars("arn:aws:s3:::9-logs.example", {})).toMatchObject({ resource_name: "9-logs.example", resource_label: "r_9_logs_example" });
     expect(templateVars("github:acme/api", { defaultBranch: "main" })).toMatchObject({ repository: "acme/api", repository_name: "api", default_branch: "main" });
     expect(terraformLabel("Évil Name!!")).toBe("vil_name");
+  });
+});
+
+describe("remediationTarget", () => {
+  it("names the bucket, database or repo, and nothing for account-wide checks", () => {
+    expect(remediationTarget("arn:aws:s3:::customer-exports")).toBe("customer-exports");
+    expect(remediationTarget("arn:aws:rds:ap-south-1:1:db:orders")).toBe("orders");
+    expect(remediationTarget("github:acme/api")).toBe("api");
+    expect(remediationTarget("arn:aws:cloudtrail::123456789012:account")).toBeNull();
+    expect(remediationTarget("arn:aws:guardduty:eu-west-1:123456789012:account")).toBeNull();
   });
 });

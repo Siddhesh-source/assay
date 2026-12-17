@@ -16,7 +16,7 @@ export type AgentSpec<I, O> = {
   output: z.ZodType<O>;
   render(input: I): { system: string; user: string };
   /** Checks a schema can't express (e.g. no invented values). Problems count as an invalid reply. */
-  check?(input: I, output: O): string[];
+  check?(input: I, output: O): string[] | Promise<string[]>;
 };
 
 /** What agent_runs keeps: the input as a hash only. */
@@ -60,12 +60,12 @@ export function tryJson(text: string): unknown {
   }
 }
 
-function problemsOf<I, O>(agent: AgentSpec<I, O>, input: I, text: string): { problems: string[]; data?: O } {
+async function problemsOf<I, O>(agent: AgentSpec<I, O>, input: I, text: string): Promise<{ problems: string[]; data?: O }> {
   const raw = tryJson(text);
   if (raw === undefined) return { problems: ["The reply was not valid JSON."] };
   const parsed = agent.output.safeParse(raw);
   if (!parsed.success) return { problems: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`) };
-  const extra = agent.check?.(input, parsed.data) ?? [];
+  const extra = (await agent.check?.(input, parsed.data)) ?? [];
   return extra.length > 0 ? { problems: extra } : { problems: [], data: parsed.data };
 }
 
@@ -86,7 +86,7 @@ export async function generate<I, O>(agent: AgentSpec<I, O>, input: unknown, ctx
     const started = performance.now();
     const res = await provider.complete({ system: prompt.system, messages, maxTokens: agent.maxTokens, temperature: agent.temperature, json: true });
     const latencyMs = Math.round(performance.now() - started);
-    const result = problemsOf(agent, typed, res.text);
+    const result = await problemsOf(agent, typed, res.text);
     problems = result.problems;
     await ctx.log({
       agent: agent.id,

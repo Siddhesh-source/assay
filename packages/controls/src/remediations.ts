@@ -75,3 +75,12 @@ export function templateVars(resourceRef: string, observed: Readonly<Record<stri
   if (minimum) vars.minimum_days = minimum;
   return vars;
 }
+
+/**
+ * The name the fix's resource must be defined under in the customer's Terraform: a bucket, a
+ * database or a repository. Null for account-wide checks (CloudTrail, GuardDuty), which have none.
+ */
+export function remediationTarget(resourceRef: string): string | null {
+  if (/^arn:aws:[a-z0-9-]+:[a-z0-9-]*:\d*:account$/.test(resourceRef)) return null;
+  return templateVars(resourceRef, {}).resource_name ?? null;
+}

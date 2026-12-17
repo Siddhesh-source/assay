@@ -326,6 +326,12 @@ importers:
       '@assay/config':
         specifier: workspace:*
         version: link:../config
+      '@assay/controls':
+        specifier: workspace:*
+        version: link:../controls
+      '@assay/remediation':
+        specifier: workspace:*
+        version: link:../remediation
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
