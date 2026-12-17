@@ -1,0 +1,29 @@
+{
+  "name": "@assay/remediation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fix requests and, from T11, drafted fixes and their review.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@assay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@assay/auth": "workspace:*",
+    "@assay/db": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "pg-boss": "catalog:"
+  }
+}

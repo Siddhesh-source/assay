@@ -17,6 +17,7 @@
     "@assay/connectors": "workspace:*",
     "@assay/db": "workspace:*",
     "@assay/ledger": "workspace:*",
+    "@assay/remediation": "workspace:*",
     "@assay/ui": "workspace:*",
     "@assay/views": "workspace:*",
     "better-auth": "catalog:",
