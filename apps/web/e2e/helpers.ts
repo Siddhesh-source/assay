@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { OUTBOX_DIR } from "./env";
@@ -37,6 +37,8 @@ export async function signInHere(page: Page, email: string) {
   await page.getByRole("button", { name: "Email me a link" }).click();
   await expect(sent.or(limited)).toBeVisible();
   if (await limited.isVisible()) {
+    // The wait is longer than a test's own budget: extend it rather than time out mid-wait.
+    test.info().setTimeout(test.info().timeout + 70_000);
     await page.waitForTimeout(61_000);
     await page.getByRole("button", { name: "Email me a link" }).click();
   }
