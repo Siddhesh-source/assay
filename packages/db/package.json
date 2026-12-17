@@ -9,7 +9,8 @@
     "./client": "./src/client.ts",
     "./schema": "./src/schema/index.ts",
     "./testing": "./src/testing.ts",
-    "./migrate": "./src/migrate.ts"
+    "./migrate": "./src/migrate.ts",
+    "./queue": "./src/queue.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -34,6 +35,7 @@
     "drizzle-orm": "catalog:",
     "pg": "catalog:",
     "uuid": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "pg-boss": "catalog:"
   }
 }
