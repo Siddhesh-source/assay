@@ -1,11 +1,14 @@
 import { z } from "zod";
-import { gh, type Fetch } from "./client";
+import { gh, paginate, type Fetch } from "./client";
 
 // Read-only lookups for the remediation agent (docs/tdd.md T11 "Locate resource"): code search for
 // the resource, then the candidate files and the rest of their Terraform module.
 
 const MAX_FILE_BYTES = 100_000;
 const MAX_MODULE_FILES = 30;
+/** Bounds for the scan: repositories walked, and .tf files opened, per call. */
+export const MAX_SCAN_REPOS = 30;
+export const MAX_SCAN_FILES = 60;
 
 export type CodeHit = { repository: string; path: string };
 export type RepoFile = { path: string; content: string; sha: string };
@@ -49,4 +52,33 @@ export async function readModule(fetchFn: Fetch, token: string, repository: stri
   const paths = listing.data.filter((e) => e.type === "file" && /\.(tf|tfvars)$/.test(e.path)).map((e) => e.path).slice(0, MAX_MODULE_FILES);
   const files = await Promise.all(paths.map((p) => readFile(fetchFn, token, repository, p, ref)));
   return files.filter((f): f is RepoFile => f !== null);
+}
+
+const InstallationRepos = z.object({ repositories: z.array(z.object({ full_name: z.string(), default_branch: z.string(), archived: z.boolean().optional() })) });
+const Tree = z.object({ tree: z.array(z.object({ path: z.string(), type: z.string(), size: z.number().optional() })) });
+
+/**
+ * The fallback when code search has nothing: GitHub's REST search only covers repositories in its
+ * legacy index, and many (often new or private ones) never are. Walks the installation's
+ * repositories' default-branch trees and opens only .tf files the caller allows, keeping those that
+ * contain every needle. Read-only and bounded (MAX_SCAN_REPOS, MAX_SCAN_FILES).
+ */
+export async function scanTerraform(fetchFn: Fetch, token: string, input: { needles: string[]; allowed: (repository: string, path: string) => boolean }): Promise<CodeHit[]> {
+  const repos = await paginate(fetchFn, token, "/installation/repositories?per_page=100", (body) => InstallationRepos.parse(body).repositories);
+  const hits: CodeHit[] = [];
+  let opened = 0;
+  for (const repo of repos.filter((r) => !r.archived).sort((a, b) => a.full_name.localeCompare(b.full_name)).slice(0, MAX_SCAN_REPOS)) {
+    // 409: an empty repository has no tree.
+    const res = await gh(fetchFn, token, `/repos/${repo.full_name}/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`, { answers: [404, 409] });
+    const tree = Tree.safeParse(res.body);
+    if (res.status !== 200 || !tree.success) continue;
+    const paths = tree.data.tree.filter((e) => e.type === "blob" && e.path.endsWith(".tf") && (e.size ?? 0) <= MAX_FILE_BYTES && input.allowed(repo.full_name, e.path)).map((e) => e.path);
+    for (const path of paths) {
+      if (opened >= MAX_SCAN_FILES) return hits;
+      opened++;
+      const file = await readFile(fetchFn, token, repo.full_name, path, repo.default_branch);
+      if (file && input.needles.every((n) => file.content.includes(n))) hits.push({ repository: repo.full_name, path });
+    }
+  }
+  return hits;
 }

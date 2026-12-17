@@ -1,5 +1,5 @@
 import { AgentOutputError, dbRunLogger, generate, remediateAgent, SecretInPromptError, type ModelProvider, type RemediationProposal, type Tier } from "@assay/ai";
-import { appJwt, branchHead, GitHubConfig, installationToken, readFile, readModule, searchTerraform, type Fetch, type GitHubFile } from "@assay/connectors";
+import { appJwt, branchHead, GitHubConfig, installationToken, readFile, readModule, scanTerraform, searchTerraform, type Fetch, type GitHubFile } from "@assay/connectors";
 import { AWS_TESTS, GITHUB_TESTS } from "@assay/controls";
 import { DEFINING_RESOURCE, loadTemplate, remediationTarget, renderTemplate, templateVars, TemplateError } from "@assay/controls/remediations";
 import { evidence, findings, integrations, notifyEvent, remediations, withTenant, type RemediationChange, type RemediationCheckResult } from "@assay/db";
@@ -171,8 +171,13 @@ async function locate(deps: RemediateDeps, key: GitHubAppKey, github: (typeof in
   for (const integration of github) {
     const config = GitHubConfig.parse(integration.config);
     const token = await installationToken(fetchFn, appJwt(key.appId, key.privateKey, now), Number(integration.externalRef));
-    const hits = await searchTerraform(fetchFn, token, { account: { login: config.accountLogin, type: config.accountType }, terms: target ? [target, kind] : [kind] });
     const foldersOf = (repo: string) => config.iacFolders?.[repo.toLowerCase()] ?? [...DEFAULT_IAC_FOLDERS];
+    let hits = await searchTerraform(fetchFn, token, { account: { login: config.accountLogin, type: config.accountType }, terms: target ? [target, kind] : [kind] });
+    // Code search only covers GitHub's legacy index; when it has nothing, read the allowed folders.
+    if (hits.length === 0) {
+      const needles = target ? [`"${target}"`, kind] : [`resource "${kind}"`];
+      hits = await scanTerraform(fetchFn, token, { needles, allowed: (repo, path) => pathAllowed(path, foldersOf(repo)) });
+    }
     const allowed = hits.filter((h) => pathAllowed(h.path, foldersOf(h.repository)));
     outside.push(...hits.filter((h) => !allowed.includes(h)).map((h) => `${h.repository}/${h.path}`));
     const repository = allowed[0]?.repository;

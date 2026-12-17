@@ -26,7 +26,12 @@ afterAll(async () => {
 const s3tf = 'resource "aws_s3_bucket" "exports" {\n  bucket = "customer-exports"\n}\n';
 const providers = 'provider "aws" {\n  region = "ap-south-1"\n}\n';
 const search = encodeURIComponent('"customer-exports" aws_s3_bucket language:HCL org:acme');
-const repoRoutes = (items: { path: string; repository: { full_name: string } }[]): Record<string, FakeRoute> => ({
+const repoRoutes = (items: { path: string; repository: { full_name: string } }[], scanned: string[] = []): Record<string, FakeRoute> => ({
+  // The scan fallback: what the installation can see, when code search has nothing.
+  "GET /installation/repositories?per_page=100": { body: { repositories: scanned.map((full_name) => ({ full_name, default_branch: "main" })) } },
+  "GET /repos/acme/infra/git/trees/main?recursive=1": { body: { tree: [{ path: "infra/s3.tf", type: "blob", size: s3tf.length }, { path: "infra/providers.tf", type: "blob", size: providers.length }] } },
+  "GET /repos/acme/infra/contents/infra/s3.tf?ref=main": { body: { type: "file", size: s3tf.length, sha: "blob-s3", encoding: "base64", content: b64(s3tf) } },
+  "GET /repos/acme/infra/contents/infra/providers.tf?ref=main": { body: { type: "file", size: providers.length, sha: "blob-p", encoding: "base64", content: b64(providers) } },
   "POST /app/installations/42/access_tokens": { status: 201, body: { token: "ghs_test" } },
   [`GET /search/code?q=${search}&per_page=20`]: { body: { items } },
   "GET /repos/acme/infra": { body: { default_branch: "main" } },
@@ -84,6 +89,14 @@ describe("agent.remediate", () => {
     expect(fix?.checks?.map((c) => `${c.name}:${c.status}`)).toEqual(["guardrails:pass", "fmt:pass", "validate:skipped"]);
     expect(finding?.status).toBe("fix_proposed");
     expect(runs).toHaveLength(1);
+    expect(calls.filter((c) => c.method !== "GET").map((c) => c.url)).toEqual(["/app/installations/42/access_tokens"]);
+  });
+
+  it("finds the Terraform by scanning when code search has no index for the account", async () => {
+    const { job } = await seed();
+    const { deps: d, calls } = deps([good], repoRoutes([], ["acme/infra"]));
+    expect(await remediateFinding(d, job)).toEqual({ status: "proposed" });
+    expect((await read(job.orgId)).fix).toMatchObject({ repository: "acme/infra", baseSha: "base123" });
     expect(calls.filter((c) => c.method !== "GET").map((c) => c.url)).toEqual(["/app/installations/42/access_tokens"]);
   });
 
