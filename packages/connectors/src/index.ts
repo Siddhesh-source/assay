@@ -21,3 +21,6 @@ export { MERGED_PR_WINDOW_DAYS, snapshotGitHub } from "./github/snapshot";
 export { readState, signState, type ConnectState } from "./state";
 export { exchangeUserCode, userInstallations, type UserInstallation } from "./github/oauth";
 export { completeGitHubInstall, GitHubConfig, registerGitHubInstallation, revokeGitHubInstallation, verifyWebhookSignature, webhookAction, type WebhookAction } from "./github/integration";
+export { exchangeGoogleCode, GOOGLE_SCOPES, googleConsentUrl, GoogleGrantRevokedError, refreshGoogleToken, type GoogleClient } from "./google/oauth";
+export { GoogleSnapshot, GoogleUser } from "./google/snapshot-schema";
+export { emailHash, googleCustomerId, snapshotGoogle } from "./google/snapshot";
