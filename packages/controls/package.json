@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Control tests, one file per test, plus the registry. Built in T7.",
+  "description": "Control tests, one file per test, plus the registry.",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -19,5 +19,8 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@assay/connectors": "workspace:*"
   }
 }

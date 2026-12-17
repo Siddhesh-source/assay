@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "accountId": "123456789012",
+  "takenAt": "2026-12-17T08:00:00.000Z",
+  "regions": ["eu-west-1", "us-east-1"],
+  "iam": {
+    "root": { "mfaActive": false, "activeAccessKeys": 1 },
+    "users": [
+      {
+        "name": "bob",
+        "arn": "arn:aws:iam::123456789012:user/bob",
+        "consoleAccess": true,
+        "mfaActive": false,
+        "accessKeys": [
+          { "slot": 1, "active": true, "lastRotated": "2026-01-05T00:00:00.000Z" },
+          { "slot": 2, "active": false, "lastRotated": null }
+        ]
+      },
+      {
+        "name": "legacy",
+        "arn": "arn:aws:iam::123456789012:user/legacy",
+        "consoleAccess": false,
+        "mfaActive": false,
+        "accessKeys": [
+          { "slot": 1, "active": true, "lastRotated": null },
+          { "slot": 2, "active": false, "lastRotated": null }
+        ]
+      }
+    ]
+  },
+  "s3": {
+    "accountPublicAccessBlock": null,
+    "buckets": [
+      {
+        "name": "acme-public",
+        "region": "us-east-1",
+        "publicAccessBlock": { "blockPublicAcls": true, "ignorePublicAcls": true, "blockPublicPolicy": false, "restrictPublicBuckets": false },
+        "defaultEncryption": null
+      }
+    ]
+  },
+  "cloudtrail": {
+    "trails": [
+      {
+        "arn": "arn:aws:cloudtrail:us-east-1:123456789012:trail/local",
+        "name": "local",
+        "homeRegion": "us-east-1",
+        "multiRegion": false,
+        "organizationTrail": false,
+        "logFileValidation": true,
+        "isLogging": true
+      }
+    ]
+  },
+  "guardduty": { "regions": [{ "region": "us-east-1", "detectors": [{ "id": "d-us", "status": "DISABLED" }] }] },
+  "rds": {
+    "instances": [
+      {
+        "arn": "arn:aws:rds:us-east-1:123456789012:db:legacy",
+        "id": "legacy",
+        "region": "us-east-1",
+        "engine": "mysql",
+        "storageEncrypted": false,
+        "backupRetentionDays": 1
+      }
+    ]
+  },
+  "unreadable": [{ "service": "guardduty", "region": "eu-west-1", "error": "AccessDeniedException" }]
+}
