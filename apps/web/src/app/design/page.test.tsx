@@ -30,7 +30,8 @@ describe("/design", () => {
     expect(q.getAllByRole("button", { name: /^Copy evidence hash / }).length).toBeGreaterThanOrEqual(5);
     expect(q.getByRole("button", { name: "Hover or focus me" })).toBeTruthy();
     expect(q.getByRole("button", { name: "Open finding" })).toBeTruthy();
-  });
+    // Renders every primitive; on a busy CI runner this takes ~6 s, past the 5 s default.
+  }, 20_000);
 
   it("opens the drawer inside its own theme", async () => {
     render(<DesignPage />);
