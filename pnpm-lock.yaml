@@ -311,9 +311,18 @@ importers:
 
   packages/connectors:
     dependencies:
+      '@assay/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@assay/db':
+        specifier: workspace:*
+        version: link:../db
       '@aws-sdk/client-sts':
         specifier: 'catalog:'
         version: 3.1192.0
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1)
     devDependencies:
       '@assay/config':
         specifier: workspace:*

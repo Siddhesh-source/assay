@@ -22,6 +22,9 @@
     "yaml": "catalog:"
   },
   "dependencies": {
-    "@aws-sdk/client-sts": "catalog:"
+    "@aws-sdk/client-sts": "catalog:",
+    "@assay/auth": "workspace:*",
+    "@assay/db": "workspace:*",
+    "drizzle-orm": "catalog:"
   }
 }
