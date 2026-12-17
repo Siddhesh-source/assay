@@ -4,4 +4,5 @@ export { createFakeProvider, type FakeProvider, type FakeReply } from "./fake";
 export { AgentOutputError, generate, tryJson, type AgentRunRecord, type AgentSpec, type RunCtx, type Tier } from "./generate";
 export { createOpenAICompatibleProvider, type OpenAICompatibleConfig } from "./openai-compatible";
 export { ProviderError, type Completion, type CompletionRequest, type ModelProvider, type Msg, type Usage } from "./provider";
+export { dbRunLogger } from "./run-log";
 export { assertNoSecrets, SecretInPromptError, shannonEntropy } from "./secrets";

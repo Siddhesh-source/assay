@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, date, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { bytea } from "./bytea";
 import { orgs } from "./orgs";
@@ -113,6 +113,9 @@ export const findings = pgTable(
       .notNull()
       .references(() => testRuns.id),
     resolvedByRun: uuid("resolved_by_run").references(() => testRuns.id),
+    /** agent.explain's output (packages/ai explainer schema); null until explained. */
+    explanation: jsonb("explanation").$type<Record<string, unknown>>(),
+    explainedAt: timestamp("explained_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -167,4 +170,31 @@ export const chainHeads = pgTable(
     createdAt: createdAt(),
   },
   (t) => [unique().on(t.orgId, t.date)],
+);
+
+/**
+ * One row per model call (docs/tdd.md "Agent run table"). The prompt is stored only as its sha256.
+ * app_user may insert, read and delete (90-day retention), never update.
+ */
+export const agentRuns = pgTable(
+  "agent_runs",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    agent: text("agent").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    inputSha256: text("input_sha256").notNull(),
+    output: jsonb("output").$type<unknown>().notNull(),
+    valid: boolean("valid").notNull(),
+    tokensIn: integer("tokens_in").notNull(),
+    tokensOut: integer("tokens_out").notNull(),
+    latencyMs: integer("latency_ms").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("agent_runs_org_created").on(t.orgId, t.createdAt),
+    check("agent_runs_input_sha256", sql`${t.inputSha256} ~ '^[0-9a-f]{64}$'`),
+  ],
 );
