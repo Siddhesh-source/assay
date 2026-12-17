@@ -30,8 +30,17 @@ export async function emailedLink(to: string, kind: "/magic-link/" | "/invite/",
 export async function signInHere(page: Page, email: string) {
   await page.getByLabel("Work email").fill(email);
   const since = Date.now() - 1000;
+  const sent = page.getByRole("heading", { name: "Check your inbox." });
+  const limited = page.getByText("Too many attempts.");
+  // The suite signs in many accounts from one IP, and the magic-link limit (5 per IP, reset after
+  // 60 quiet seconds) is real in e2e. When it trips, wait the window out once instead of disabling it.
   await page.getByRole("button", { name: "Email me a link" }).click();
-  await expect(page.getByRole("heading", { name: "Check your inbox." })).toBeVisible();
+  await expect(sent.or(limited)).toBeVisible();
+  if (await limited.isVisible()) {
+    await page.waitForTimeout(61_000);
+    await page.getByRole("button", { name: "Email me a link" }).click();
+  }
+  await expect(sent).toBeVisible();
   await page.goto(await emailedLink(email, "/magic-link/", since));
 }
 

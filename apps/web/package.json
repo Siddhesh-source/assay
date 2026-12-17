@@ -22,7 +22,8 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:",
-    "@assay/connectors": "workspace:*"
+    "@assay/connectors": "workspace:*",
+    "pg-boss": "catalog:"
   },
   "devDependencies": {
     "@assay/config": "workspace:*",

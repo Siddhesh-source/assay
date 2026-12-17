@@ -23,6 +23,11 @@ const schema = z
     /** S3 URL of infra/customer/aws-role.yaml; CloudFormation quick-create only accepts S3. */
     ASSAY_AWS_TEMPLATE_URL: z.url().optional(),
     ASSAY_AWS_REGION: z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/).default("us-east-1"),
+    /** Assay staff allowed on /ops, comma-separated. Unset: nobody. Set outside the repo. */
+    ASSAY_OPS_EMAILS: z
+      .string()
+      .default("")
+      .transform((s) => s.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)),
     /** e2e only: a fake STS (account 999999999999 refuses, any other account accepts). */
     ASSAY_AWS_FAKE: z.enum(["0", "1"]).default("0"),
   })
