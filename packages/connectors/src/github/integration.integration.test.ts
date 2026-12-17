@@ -113,6 +113,9 @@ describe("GitHub webhooks", () => {
     expect(webhookAction("installation", { action: "created", installation: { id: 7 } })).toEqual({ kind: "ignore" });
     expect(webhookAction("branch_protection_rule", { action: "edited", installation: { id: 7 } })).toEqual({ kind: "resync", installationId: 7 });
     expect(webhookAction("pull_request", { action: "closed", installation: { id: 7 }, pull_request: { merged: true } })).toEqual({ kind: "resync", installationId: 7 });
+    const merged = { action: "closed", installation: { id: 7 }, repository: { full_name: "acme/infra" }, pull_request: { merged: true, html_url: "https://github.com/acme/infra/pull/9", head: { ref: "assay/fix-aws-05-0a1b2c3d" } } };
+    expect(webhookAction("pull_request", merged)).toEqual({ kind: "resync", installationId: 7, mergedFix: { repository: "acme/infra", branch: "assay/fix-aws-05-0a1b2c3d", url: "https://github.com/acme/infra/pull/9" } });
+    expect(webhookAction("pull_request", { ...merged, pull_request: { ...merged.pull_request, head: { ref: "feature/x" } } })).toEqual({ kind: "resync", installationId: 7 });
     expect(webhookAction("pull_request", { action: "closed", installation: { id: 7 }, pull_request: { merged: false } })).toEqual({ kind: "ignore" });
     expect(webhookAction("push", { installation: { id: 7 } })).toEqual({ kind: "ignore" });
     expect(webhookAction("repository", {})).toEqual({ kind: "ignore" });

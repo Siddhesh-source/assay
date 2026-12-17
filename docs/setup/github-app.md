@@ -16,16 +16,47 @@ You do this once per Assay deployment. Customers then install the app from
      account can see, and this switch is what sends it the code to check.
    - **Webhook URL:** `/api/webhooks/github`, with a random secret of at
      least 20 characters.
-   - **Permissions** (all read-only): Metadata, Administration, Organization
-     administration, Members, Pull requests, Dependabot alerts, Secret
-     scanning alerts.
+   - **Permissions, read-only:** Metadata, Administration, Organization
+     administration, Members, Dependabot alerts, Secret scanning alerts.
+   - **Permissions, read and write:** Contents and Pull requests. These are
+     for remediation: see "Remediation pull requests" below.
    - **Events:** Branch protection rule, Member, Organization, Pull request,
      Repository, Repository ruleset.
    - **Where can it be installed:** any account, if customers install it.
 3. Generate a **private key** and a **client secret**.
 
-The app never writes. Remediation PRs (T11) will ask for Contents and Pull
-requests write as a separate, approved change.
+## Remediation pull requests
+
+Assay drafts Terraform fixes for some failing tests. Drafting only reads: code
+search and file reads, which need **Contents**. The one write Assay ever makes is
+after a person clicks **Approve** on a drafted fix:
+
+1. It checks every file it is about to change still has the content the fix was
+   drafted against. If one moved on, nothing is pushed and the fix goes back to
+   a person.
+2. It creates a branch `assay/fix-<test>-<short-id>` off the default branch,
+   commits the approved files there, and opens a pull request. It never pushes
+   to an existing branch of yours, never merges, and never approves.
+3. When that pull request merges (the **Pull request** webhook), Assay marks the
+   fix merged and re-syncs, so the next test run shows whether it worked.
+
+Approval, the opened PR and the merge each write an audit log entry.
+
+### Granting write to an existing app
+
+An app registered before remediation has read-only permissions. To turn
+remediation on:
+
+1. In the app's settings, open **Permissions & events** and set **Contents** and
+   **Pull requests** to **Read and write**. Save.
+2. GitHub asks every account that installed the app to accept the new
+   permissions (**Settings → GitHub Apps → Configure → Review request**). Until
+   an account accepts, GitHub refuses the pull request and Assay shows that on
+   the fix, with what to do.
+
+Try the first one on a throwaway repository with a Terraform file in
+`terraform/`, `infra/`, `iac/`, `deploy/` or the root. Owners and admins can
+change those folders per repository on the integrations page.
 
 ## 2. Configure Assay
 

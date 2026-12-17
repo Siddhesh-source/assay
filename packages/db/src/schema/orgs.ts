@@ -92,6 +92,10 @@ export const AUDIT_ACTIONS = [
   "integration.revoked",
   "integration.departed_updated",
   "remediation.requested",
+  "remediation.approved",
+  "remediation.discarded",
+  "remediation.pr_opened",
+  "remediation.merged",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

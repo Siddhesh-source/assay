@@ -267,6 +267,9 @@ importers:
       '@assay/ai':
         specifier: workspace:*
         version: link:../../packages/ai
+      '@assay/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@assay/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors
