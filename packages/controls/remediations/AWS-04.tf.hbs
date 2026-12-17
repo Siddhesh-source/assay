@@ -1,0 +1,8 @@
+# Assay fix for AWS-04: RDS instances encrypted at rest.
+# Target: {{resource_ref}}
+# Add the attribute to the aws_db_instance that defines this database.
+# storage_encrypted forces a new instance: plan a snapshot restore in a
+# maintenance window, so mark this change high risk.
+resource "aws_db_instance" "{{resource_label}}" {
+  storage_encrypted = true
+}

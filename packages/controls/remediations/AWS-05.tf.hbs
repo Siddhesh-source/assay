@@ -1,0 +1,22 @@
+# Assay fix for AWS-05: S3 buckets block public access and encrypt by default.
+# Target: {{resource_ref}}
+# Add both resources next to the aws_s3_bucket that defines this bucket. When the
+# bucket is defined in the same module, use that resource's id in place of the
+# quoted name. If either resource already exists for the bucket, edit it instead.
+resource "aws_s3_bucket_public_access_block" "{{resource_label}}" {
+  bucket                  = "{{resource_name}}"
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "{{resource_label}}" {
+  bucket = "{{resource_name}}"
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}

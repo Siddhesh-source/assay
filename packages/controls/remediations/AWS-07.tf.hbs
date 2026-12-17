@@ -1,0 +1,7 @@
+# Assay fix for AWS-07: GuardDuty enabled.
+# Target: {{resource_ref}} (region {{region}})
+# Edit the existing aws_guardduty_detector for this region, or add one under the
+# provider configuration for {{region}} that the repository already uses.
+resource "aws_guardduty_detector" "{{resource_label}}" {
+  enable = true
+}

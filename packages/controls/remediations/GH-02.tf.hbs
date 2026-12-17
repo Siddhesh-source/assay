@@ -1,0 +1,13 @@
+# Assay fix for GH-02: default branch protected, at least 1 approving review.
+# Target: {{resource_ref}}
+# Edit the github_branch_protection for this repository and branch, or add one
+# next to the github_repository that defines it (use its node_id when it does).
+# Never lower an existing review count.
+resource "github_branch_protection" "{{resource_label}}" {
+  repository_id = "{{repository_name}}"
+  pattern       = "{{default_branch}}"
+
+  required_pull_request_reviews {
+    required_approving_review_count = 1
+  }
+}
