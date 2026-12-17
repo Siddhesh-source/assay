@@ -25,6 +25,7 @@ export const ACTIONS = {
   "ledger:verify": { mutates: false },
   "document:read": { mutates: false },
   "document:create": { mutates: true },
+  "document:approve": { mutates: true },
   "audit-log:read": { mutates: false },
 } as const satisfies Record<string, { mutates: boolean }>;
 
