@@ -15,7 +15,9 @@
   "devDependencies": {
     "@assay/config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "eslint": "catalog:",
+    "pg": "catalog:",
     "testcontainers": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
