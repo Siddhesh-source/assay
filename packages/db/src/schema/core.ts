@@ -133,13 +133,15 @@ export const remediations = pgTable(
     findingId: uuid("finding_id")
       .notNull()
       .references(() => findings.id),
-    status: text("status").$type<"proposed" | "approved" | "rejected" | "merged">().notNull().default("proposed"),
+    /** requested: asked for, not drafted yet (agent.remediate fills it in). */
+    status: text("status").$type<"requested" | "proposed" | "approved" | "rejected" | "merged">().notNull().default("proposed"),
+    requestedBy: uuid("requested_by").references(() => users.id),
     prUrl: text("pr_url"),
     approvedBy: uuid("approved_by").references(() => users.id),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [check("remediations_status", sql`${t.status} in ('proposed', 'approved', 'rejected', 'merged')`)],
+  (t) => [check("remediations_status", sql`${t.status} in ('requested', 'proposed', 'approved', 'rejected', 'merged')`)],
 );
 
 /** Versioned: a new version is a new row. */

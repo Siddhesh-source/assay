@@ -179,6 +179,9 @@ importers:
       '@assay/ledger':
         specifier: workspace:*
         version: link:../../packages/ledger
+      '@assay/remediation':
+        specifier: workspace:*
+        version: link:../../packages/remediation
       '@assay/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -565,6 +568,40 @@ importers:
       testcontainers:
         specifier: 12.0.4
         version: 12.0.4(bare-buffer@3.7.4)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/remediation:
+    dependencies:
+      '@assay/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@assay/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1)
+      pg-boss:
+        specifier: 'catalog:'
+        version: 12.42.2(@opentelemetry/api@1.10.0)
+    devDependencies:
+      '@assay/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
