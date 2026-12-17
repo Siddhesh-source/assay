@@ -17,4 +17,10 @@ describe("worker env", () => {
     expect(() => parseEnv({ ...base, ASSAY_S3_ACCESS_KEY_ID: "id" })).toThrow("or neither");
     expect(() => parseEnv({ DATABASE_URL: base.DATABASE_URL })).toThrow();
   });
+
+  it("needs both GitHub App values, and expands escaped newlines in the key", () => {
+    expect(() => parseEnv({ ...base, GITHUB_APP_ID: "123" })).toThrow("or neither");
+    expect(() => parseEnv({ ...base, GITHUB_APP_ID: "abc", GITHUB_APP_PRIVATE_KEY: "k" })).toThrow("numeric");
+    expect(parseEnv({ ...base, GITHUB_APP_ID: "123", GITHUB_APP_PRIVATE_KEY: "-----BEGIN-----\\nabc\\n-----END-----" }).GITHUB_APP_PRIVATE_KEY).toBe("-----BEGIN-----\nabc\n-----END-----");
+  });
 });

@@ -16,7 +16,8 @@ const storage = createS3Storage({
       ? { accessKeyId: env.ASSAY_S3_ACCESS_KEY_ID, secretAccessKey: env.ASSAY_S3_SECRET_ACCESS_KEY }
       : undefined,
 });
-const worker = await startWorker(env.DATABASE_URL, { storage, sts: createAwsSts(env.ASSAY_AWS_REGION), snapshotAws });
+const github = env.GITHUB_APP_ID && env.GITHUB_APP_PRIVATE_KEY ? { appId: env.GITHUB_APP_ID, privateKey: env.GITHUB_APP_PRIVATE_KEY } : null;
+const worker = await startWorker(env.DATABASE_URL, { storage, sts: createAwsSts(env.ASSAY_AWS_REGION), snapshotAws, github });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {

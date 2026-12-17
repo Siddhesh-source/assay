@@ -85,6 +85,7 @@ describe("worker", () => {
         storage: createMemoryStorage(),
         sts: { assumeRole: () => Promise.reject(new Error("unused")), callerAccount: () => Promise.reject(new Error("unused")) },
         snapshotAws: () => Promise.reject(new Error("unused")),
+        github: null,
       });
       const probe = createBoss(fresh.appUrl, "client");
       await probe.start();
