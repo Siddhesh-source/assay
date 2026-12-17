@@ -216,9 +216,18 @@ importers:
 
   apps/worker:
     dependencies:
+      '@assay/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      pg-boss:
+        specifier: 'catalog:'
+        version: 12.42.2(@opentelemetry/api@1.10.0)
       tsx:
         specifier: 'catalog:'
         version: 4.23.16
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@assay/config':
         specifier: workspace:*

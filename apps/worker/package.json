@@ -11,7 +11,10 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "tsx": "catalog:"
+    "tsx": "catalog:",
+    "@assay/db": "workspace:*",
+    "pg-boss": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@assay/config": "workspace:*",
