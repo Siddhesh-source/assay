@@ -12,3 +12,5 @@ export { AWS_VERIFY_TIMEOUT_MS, verifyAws, type AwsTarget } from "./aws/verify";
 export type { VerifyErrorCode, VerifyResult } from "./types";
 export { AwsThrottledError } from "./aws/errors";
 export { IamSnapshot, PublicAccessBlock, S3Snapshot } from "./aws/snapshot-schema";
+export { assumeForSync, AWS_SYNC_SESSION_SECONDS, snapshotAws } from "./aws/snapshot";
+export { AwsSnapshot } from "./aws/snapshot-schema";

@@ -25,7 +25,11 @@
   "dependencies": {
     "@assay/auth": "workspace:*",
     "@assay/db": "workspace:*",
+    "@aws-sdk/client-cloudtrail": "catalog:",
+    "@aws-sdk/client-ec2": "catalog:",
+    "@aws-sdk/client-guardduty": "catalog:",
     "@aws-sdk/client-iam": "catalog:",
+    "@aws-sdk/client-rds": "catalog:",
     "@aws-sdk/client-s3": "catalog:",
     "@aws-sdk/client-s3-control": "catalog:",
     "@aws-sdk/client-sts": "catalog:",
