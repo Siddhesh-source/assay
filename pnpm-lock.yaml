@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   default:
+    '@aws-sdk/client-s3':
+      specifier: 3.1192.0
+      version: 3.1192.0
     '@aws-sdk/client-sts':
       specifier: 3.1192.0
       version: 3.1192.0
@@ -45,6 +48,9 @@ catalogs:
     better-auth:
       specifier: 1.7.30
       version: 1.7.30
+    canonicalize:
+      specifier: 5.1.0
+      version: 5.1.0
     clsx:
       specifier: 2.1.1
       version: 2.1.1
@@ -408,7 +414,7 @@ importers:
         version: link:../config
       '@testcontainers/postgresql':
         specifier: 'catalog:'
-        version: 12.0.4(bare-buffer@3.7.4)
+        version: 12.0.4
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -435,6 +441,19 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(jsdom@29.1.1(@noble/hashes@2.5.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/ledger:
+    dependencies:
+      '@assay/db':
+        specifier: workspace:*
+        version: link:../db
+      '@aws-sdk/client-s3':
+        specifier: 'catalog:'
+        version: 3.1192.0
+      canonicalize:
+        specifier: 'catalog:'
+        version: 5.1.0
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1)
     devDependencies:
       '@assay/config':
         specifier: workspace:*
@@ -445,6 +464,9 @@ importers:
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)
+      testcontainers:
+        specifier: 12.0.4
+        version: 12.0.4(bare-buffer@3.7.4)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -531,6 +553,14 @@ packages:
   '@asamuzakjp/nwsapi@2.3.9':
     resolution: {integrity: sha512-n8GuYSrI9bF7FFZ/SjhwevlHc8xaVlb/7HmHelnc/PZXBD2ZR49NnN9sMMuDdEGPeeRQ5d0hqlSlEpgCX3Wl0Q==}
 
+  '@aws-sdk/checksums@3.1002.11':
+    resolution: {integrity: sha512-PjlMJAIo3ylXrEufxSI2JYc3vUFGdSO8OvH24yNX3vdp6Mo3qk0ESNDukwqTjaMqDH9l1IfLhOLiE7w/2J5ffQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-s3@3.1192.0':
+    resolution: {integrity: sha512-G2JS1gbHsZf3xO/NzH3SN6Aza8IJpj+SrCJD/zFnQBJ7s1csJWEk5cCDFJMjGcbFGBrsDb7cJydxP1Wu6mlOPA==}
+    engines: {node: '>=20.0.0'}
+
   '@aws-sdk/client-sts@3.1192.0':
     resolution: {integrity: sha512-y/Vbo9mFlWQAqE9Opw40/wf5lS75nMfme4/Hyl+CyZgVZ7RCwDbz+EJg8NN6dFyWCcMfjq8OjMVDxLuy/vhmQw==}
     engines: {node: '>=20.0.0'}
@@ -569,6 +599,10 @@ packages:
 
   '@aws-sdk/credential-provider-web-identity@3.973.1':
     resolution: {integrity: sha512-Y2SEOibYCSgwteLE6vAZFF/wQR0RU3xRoeQcY7i5oA2A2NzK4h0V00t3v88nlO1R/SERvoCDLwhwfSNrKOemDQ==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/middleware-sdk-s3@3.972.97':
+    resolution: {integrity: sha512-HgYvkhsVB5TaDFWGNswMpARjga38y6Ucg73k5ElVu9htX39ZjB89g1l4P/kfTGFHOb2OoBvo8X5bFey2TiCCoA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/nested-clients@3.998.9':
@@ -3224,6 +3258,11 @@ packages:
   caniuse-lite@1.0.30001834:
     resolution: {integrity: sha512-m7Jffh8Vc/0K0JdR3aX6Z7iwvq1uzJpGUCTdaiQwBCv2XY7RTB1+m4n102UYldosdAgKCDoilszszKnFxIetPA==}
 
+  canonicalize@5.1.0:
+    resolution: {integrity: sha512-bab9+WefZljqQ8jT0qRwVmTyzAUU63K97QIQD3agynIBrb6sa5M2eAy8Hv8K3p4V9+ONVYZKtGYl4Dg+/5Gumw==}
+    engines: {node: '>=22'}
+    hasBin: true
+
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
@@ -5291,6 +5330,28 @@ snapshots:
 
   '@asamuzakjp/nwsapi@2.3.9': {}
 
+  '@aws-sdk/checksums@3.1002.11':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-s3@3.1192.0':
+    dependencies:
+      '@aws-sdk/checksums': 3.1002.11
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/credential-provider-node': 3.973.1
+      '@aws-sdk/middleware-sdk-s3': 3.972.97
+      '@aws-sdk/signature-v4-multi-region': 3.996.53
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
   '@aws-sdk/client-sts@3.1192.0':
     dependencies:
       '@aws-sdk/core': 3.982.1
@@ -5394,6 +5455,15 @@ snapshots:
     dependencies:
       '@aws-sdk/core': 3.982.1
       '@aws-sdk/nested-clients': 3.998.9
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/middleware-sdk-s3@3.972.97':
+    dependencies:
+      '@aws-sdk/core': 3.982.1
+      '@aws-sdk/signature-v4-multi-region': 3.996.53
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.43.2
       '@smithy/types': 4.21.0
@@ -7150,7 +7220,7 @@ snapshots:
       postcss: 8.5.35
       tailwindcss: 4.3.5
 
-  '@testcontainers/postgresql@12.0.4(bare-buffer@3.7.4)':
+  '@testcontainers/postgresql@12.0.4':
     dependencies:
       testcontainers: 12.0.4(bare-buffer@3.7.4)
     transitivePeerDependencies:
@@ -7749,6 +7819,8 @@ snapshots:
   callsites@3.1.0: {}
 
   caniuse-lite@1.0.30001834: {}
+
+  canonicalize@5.1.0: {}
 
   chai@6.3.0: {}
 

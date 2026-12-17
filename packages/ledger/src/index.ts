@@ -1,3 +1,3 @@
-// @assay/ledger: Append and verify for the evidence hash chain. Built in T6.
-// Intentionally empty in T1; the scaffold fixes the package boundary.
-export {};
+export { appendEvidence, type AppendInput } from "./append";
+export { canonical, genesisHash, payloadKey, recordHash, sha256 } from "./hash";
+export { createMemoryStorage, createS3Storage, type ObjectStorage } from "./storage";
