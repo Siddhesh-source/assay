@@ -249,6 +249,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@assay/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@assay/connectors':
         specifier: workspace:*
         version: link:../../packages/connectors

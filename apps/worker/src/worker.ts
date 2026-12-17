@@ -4,6 +4,7 @@ import { publishChainHead } from "@assay/ledger";
 import { syncAws, type SyncDeps } from "./aws-sync";
 import { syncGitHub, type GitHubSyncDeps } from "./github-sync";
 import { syncGoogle, type GoogleSyncDeps } from "./google-sync";
+import { explainFinding, type ExplainDeps } from "./explain";
 import { fanOutChainHeads } from "./ledger";
 import { log } from "./log";
 import { runSweep } from "./sweep";
@@ -16,11 +17,11 @@ export const LEDGER_DAILY_CRON = "5 0 * * *";
 
 export type Worker = { stop: () => Promise<void> };
 /** What the jobs reach outside Postgres; injected so tests run without AWS. */
-export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss"> & Omit<GitHubSyncDeps, "boss" | "storage" | "fetch"> & Omit<GoogleSyncDeps, "boss" | "storage" | "fetch">;
+export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss"> & Omit<GitHubSyncDeps, "boss" | "storage" | "fetch"> & Omit<GoogleSyncDeps, "boss" | "storage" | "fetch"> & Omit<ExplainDeps, "storage" | "now">;
 
 /**
  * Starts pg-boss as the queue owner, ensures every queue, schedules the sweep and registers the
- * consumers that exist so far: the sweep, AWS sync and test runs, and the daily chain heads.
+ * consumers: the sweep, connector syncs, test runs, the finding explainer and the daily chain heads.
  */
 export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promise<Worker> {
   const boss = createBoss(databaseUrl, "worker");
@@ -62,6 +63,13 @@ export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promis
     const data = parseJob("test.run", job?.data);
     const result = await runTests({ ...deps, boss }, data);
     log("info", "tests recorded", { ...data, opened: result.opened, changed: result.changed });
+    return result;
+  });
+
+  await boss.work("agent.explain", { localConcurrency: QUEUES["agent.explain"].concurrency }, async ([job]) => {
+    const data = parseJob("agent.explain", job?.data);
+    const result = await explainFinding(deps, data);
+    log("info", "explain finished", { ...data, ...result });
     return result;
   });
 

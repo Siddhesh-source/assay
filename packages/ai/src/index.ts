@@ -7,4 +7,5 @@ export { createOpenAICompatibleProvider, type OpenAICompatibleConfig } from "./o
 export { ProviderError, type Completion, type CompletionRequest, type ModelProvider, type Msg, type Usage } from "./provider";
 export { loadPrompt, parsePromptFile, renderTemplate, type PromptFile } from "./prompt-file";
 export { dbRunLogger } from "./run-log";
+export { createPacer, paced } from "./pace";
 export { assertNoSecrets, SecretInPromptError, shannonEntropy } from "./secrets";

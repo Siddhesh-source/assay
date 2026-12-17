@@ -1,4 +1,5 @@
 // Assay worker: runs connectors, control tests and agents (docs/tdd.md "Jobs, scheduling and retries").
+import { AiEnv, providersFromEnv } from "@assay/ai";
 import { createAwsSts, createKmsKeyService, snapshotAws } from "@assay/connectors";
 import { createS3Storage } from "@assay/ledger";
 import { parseEnv } from "./env";
@@ -22,7 +23,10 @@ const google =
   env.ASSAY_GOOGLE_WORKSPACE_CLIENT_ID && env.ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET
     ? { clientId: env.ASSAY_GOOGLE_WORKSPACE_CLIENT_ID, clientSecret: env.ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET }
     : null;
-const worker = await startWorker(env.DATABASE_URL, { storage, sts: createAwsSts(env.ASSAY_AWS_REGION), snapshotAws, github, keys, google });
+// AI_* (packages/ai): unset means findings are recorded without an explanation.
+const models = providersFromEnv(AiEnv.parse(process.env));
+if (!models) log("warn", "no model configured (AI_BASE_URL, AI_MODEL_FAST): findings won't be explained");
+const worker = await startWorker(env.DATABASE_URL, { storage, sts: createAwsSts(env.ASSAY_AWS_REGION), snapshotAws, github, keys, google, models });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
