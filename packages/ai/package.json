@@ -6,22 +6,26 @@
   "description": "Model gateway, prompts/, output schemas, evals/.",
   "exports": {
     ".": "./src/index.ts",
-    "./explanation": "./src/explanation.ts"
+    "./explanation": "./src/explanation.ts",
+    "./remediation": "./src/remediation.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "eval:explain": "tsx evals/explain/cli.ts"
+    "eval:explain": "tsx evals/explain/cli.ts",
+    "eval:remediate": "tsx evals/remediate/cli.ts"
   },
   "devDependencies": {
     "@assay/config": "workspace:*",
+    "@assay/controls": "workspace:*",
+    "@assay/remediation": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:",
-    "tsx": "catalog:"
+    "vitest": "catalog:"
   },
   "dependencies": {
     "@assay/db": "workspace:*",

@@ -6,7 +6,7 @@ export type Edit = { path: string; before: string; after: string };
 export type RepoFile = { path: string; content: string };
 export type FileChange = { path: string; before: string; after: string; created: boolean };
 
-export type GuardrailRule = "no_edits" | "path" | "exact_match" | "size" | "iam";
+export type GuardrailRule = "no_edits" | "target" | "path" | "exact_match" | "size" | "iam";
 export type GuardrailResult = { ok: true; changes: FileChange[]; changedLines: number } | { ok: false; rule: GuardrailRule; reason: string };
 
 /** Folders a fix may touch when the repo has no setting; "" is the repository root (top level only). */
@@ -130,8 +130,15 @@ export function iamCheck(changes: readonly FileChange[]): GuardrailResult | null
   return null;
 }
 
-/** All code guardrails in order. Terraform's own checks run after these (terraform.ts). */
-export function runGuardrails(files: readonly RepoFile[], edits: readonly Edit[], folders: readonly string[] = DEFAULT_IAC_FOLDERS): GuardrailResult {
+/**
+ * All code guardrails in order. `target` is the resource's name (bucket, database, repository):
+ * a fix may only touch Terraform that already defines it, as a quoted string in a file Assay read.
+ * Terraform's own checks run after these (terraform.ts).
+ */
+export function runGuardrails(files: readonly RepoFile[], edits: readonly Edit[], folders: readonly string[] = DEFAULT_IAC_FOLDERS, target: string | null = null): GuardrailResult {
+  if (target !== null && !files.some((f) => f.content.includes(`"${target}"`))) {
+    return fail("target", `None of the files Assay read defines "${target}". Don't add Terraform for a resource the repository doesn't manage: return needs_human.`);
+  }
   const applied = applyEdits(files, edits, folders);
   if (!applied.ok) return applied;
   return iamCheck(applied.changes) ?? applied;

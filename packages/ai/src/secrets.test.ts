@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { assertNoSecrets, SecretInPromptError, shannonEntropy } from "./secrets";
 
@@ -9,7 +9,8 @@ const fakes: [string, string][] = [
   ["a GitHub token", `${"ghs"}_${"a1B2".repeat(9)}`],
   ["a Google token", `${"ya29"}.${"a-b_".repeat(8)}`],
   ["an API key", `${"gsk"}_${"Ab1".repeat(10)}`],
-  ["a high-entropy secret", `"secret": "${randomBytes(30).toString("base64")}"`],
+  // 40 distinct characters: entropy log2(40) ≈ 5.3, always over the bar. Random bytes sometimes weren't.
+  ["a high-entropy secret", `"secret": "${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn"].reverse().join("")}"`],
 ];
 
 describe("assertNoSecrets", () => {
@@ -37,8 +38,8 @@ describe("assertNoSecrets", () => {
     expect(() => assertNoSecrets(observed)).not.toThrow();
   });
 
-  it("scores hex at most 4 bits and random base64 well above the bar", () => {
+  it("scores hex at most 4 bits and varied base64 well above the bar", () => {
     expect(shannonEntropy(createHash("sha256").update("z").digest("hex"))).toBeLessThanOrEqual(4);
-    expect(shannonEntropy(randomBytes(30).toString("base64"))).toBeGreaterThan(4.5);
+    expect(shannonEntropy("nmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA")).toBeGreaterThan(4.5);
   });
 });

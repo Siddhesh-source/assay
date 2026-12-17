@@ -88,6 +88,11 @@ describe("IAM diff", () => {
 
   it("lets a fix that only tightens settings through", () => {
     expect(runGuardrails(files, [goodEdit])).toMatchObject({ ok: true });
+    expect(runGuardrails(files, [goodEdit], DEFAULT_IAC_FOLDERS, "customer-exports")).toMatchObject({ ok: true });
+  });
+
+  it("refuses to add Terraform for a resource the files don't define", () => {
+    expect(runGuardrails(files, [goodEdit], DEFAULT_IAC_FOLDERS, "partner-dropbox")).toMatchObject({ ok: false, rule: "target", reason: expect.stringContaining('defines "partner-dropbox"') });
   });
 });
 
