@@ -11,6 +11,7 @@ export { Kbd, type KbdProps } from "./kbd";
 export { Select, type SelectProps } from "./select";
 export { SeverityDot, type Severity, type SeverityDotProps } from "./severity-dot";
 export { Skeleton } from "./skeleton";
+export { SplitDiff, type SplitDiffCell, type SplitDiffProps, type SplitDiffRow } from "./split-diff";
 export { Sparkline, sparklineSegments, sparklineSummary, type SparklineProps, type SparklineTone } from "./sparkline";
 export { Ring, ringGeometry, type RingProps, type RingTone } from "./ring";
 export {
@@ -23,6 +24,7 @@ export {
   TableRow,
   type TableRowProps,
 } from "./table";
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 export { Textarea, type TextareaProps } from "./textarea";
 export { ThemeScope, usePortalContainer, type Theme, type ThemeScopeProps } from "./theme-scope";
 export { Tooltip, type TooltipProps } from "./tooltip";

@@ -1,12 +1,15 @@
 "use client";
 
-import { Alert, Button, DrawerContent, HashChip, Kbd, Skeleton } from "@assay/ui";
-import type { FindingDetail } from "@assay/views";
+import { Alert, Button, DrawerContent, HashChip, Kbd, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@assay/ui";
+import type { FindingDetail, FixDetail } from "@assay/views";
+import { type ReactNode } from "react";
 import { formatDateTime } from "../../lib/format";
+import { ProposedFix } from "./proposed-fix";
 
-export type FixState = { kind: "idle" } | { kind: "sending" } | { kind: "error"; message: string };
+export type FixAction = "draft" | "approve" | "discard";
+export type FixState = { kind: "idle" } | { kind: "sending"; action: FixAction } | { kind: "error"; message: string };
 
-type Props = { detail: FindingDetail | null; canFix: boolean; fixState: FixState; onDraftFix: () => void };
+type Props = { detail: FindingDetail | null; canFix: boolean; fixState: FixState; onDraftFix: () => void; onDecide: (fix: FixDetail, decision: "approve" | "discard") => void };
 
 const RUN_LABEL = { first: "First seen", latest: "Latest run", resolved: "Resolved by" } as const;
 const EFFORT = { minutes: "A few minutes", hours: "A few hours", days: "A few days" } as const;
@@ -17,7 +20,7 @@ export function formatObserved(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-export function FindingDrawer({ detail, canFix, fixState, onDraftFix }: Props) {
+export function FindingDrawer({ detail, canFix, fixState, onDraftFix, onDecide }: Props) {
   if (!detail) {
     return (
       <DrawerContent title="Loading finding…" aria-busy="true">
@@ -30,7 +33,33 @@ export function FindingDrawer({ detail, canFix, fixState, onDraftFix }: Props) {
     );
   }
   return (
-    <DrawerContent title={detail.headline} description={<span className="font-mono text-mono break-all">{detail.resourceRef}</span>} footer={<FixAction detail={detail} canFix={canFix} state={fixState} onDraftFix={onDraftFix} />}>
+    <DrawerContent
+      title={detail.headline}
+      description={<span className="font-mono text-mono break-all">{detail.resourceRef}</span>}
+      footer={<FixFooter detail={detail} canFix={canFix} state={fixState} onDraftFix={onDraftFix} onDecide={onDecide} />}
+    >
+      {detail.fix ? (
+        <Tabs key={detail.id} defaultValue="details">
+          <TabsList aria-label="Finding">
+            <TabsTrigger value="details">Details</TabsTrigger>
+            <TabsTrigger value="fix">Proposed fix</TabsTrigger>
+          </TabsList>
+          <TabsContent value="details">
+            <Details detail={detail} />
+          </TabsContent>
+          <TabsContent value="fix">
+            <ProposedFix fix={detail.fix} />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        <Details detail={detail} />
+      )}
+    </DrawerContent>
+  );
+}
+
+function Details({ detail }: { detail: FindingDetail }) {
+  return (
       <div className="flex flex-col gap-6">
         <section aria-labelledby="explain-heading" className="flex flex-col gap-3">
           <h3 id="explain-heading" className="text-dense font-medium text-ink-muted">
@@ -105,7 +134,6 @@ export function FindingDrawer({ detail, canFix, fixState, onDraftFix }: Props) {
           {detail.testId} · {detail.criteria.join(", ") || "No criteria mapped"}
         </p>
       </div>
-    </DrawerContent>
   );
 }
 
@@ -118,23 +146,52 @@ function Item({ term, children }: { term: string; children: string }) {
   );
 }
 
-function FixAction({ detail, canFix, state, onDraftFix }: { detail: FindingDetail; canFix: boolean; state: FixState; onDraftFix: () => void }) {
+function Note({ children }: { children: ReactNode }) {
+  return <span className="text-dense text-ink-muted">{children}</span>;
+}
+
+/** The drawer's actions: draft a fix, then approve or discard it. One primary action at a time. */
+function FixFooter({ detail, canFix, state, onDraftFix, onDecide }: Omit<Props, "detail" | "fixState"> & { detail: FindingDetail; state: FixState }) {
   const closed = detail.status === "resolved" || detail.status === "accepted_risk";
-  if (closed) return <span className="text-dense text-ink-muted">{detail.status === "resolved" ? "Resolved." : "Risk accepted."}</span>;
-  if (!detail.fixable) return <span className="text-dense text-ink-muted">This one needs a change outside your code.</span>;
-  if (detail.fix) {
-    return <span className="text-dense text-ink-muted">{detail.fix.status === "proposed" ? "A drafted fix is waiting for review." : "Fix requested. Assay is drafting it."}</span>;
+  const fix = detail.fix;
+  const sending = state.kind === "sending" ? state.action : null;
+  const error = state.kind === "error" ? (
+    <Alert tone="critical" className="mr-auto">
+      {state.message}
+    </Alert>
+  ) : null;
+
+  if (closed) return <Note>{detail.status === "resolved" ? "Resolved." : "Risk accepted."}</Note>;
+  if (!detail.fixable) return <Note>This one needs a change outside your code.</Note>;
+  if (fix?.status === "requested") return <Note>Fix requested. Assay is drafting it.</Note>;
+  if (fix?.status === "approved") return <Note>{fix.prUrl ? "Pull request opened." : "Approved. Opening the pull request…"}</Note>;
+  if (fix?.status === "merged") return <Note>Fix merged. Waiting for the next sync.</Note>;
+  if (fix?.status === "proposed" && !canFix) return <Note>A drafted fix is waiting for an engineer or admin to review.</Note>;
+  if (!canFix) return <Note>Ask an engineer or admin to draft a fix.</Note>;
+
+  if (fix?.status === "proposed") {
+    return (
+      <div className="flex w-full items-center justify-end gap-3">
+        {error}
+        <Button onClick={() => onDecide(fix, "discard")} disabled={sending !== null}>
+          {sending === "discard" ? "Discarding…" : "Discard"}
+        </Button>
+        <Button variant="primary" onClick={() => onDecide(fix, "approve")} disabled={sending !== null}>
+          {sending === "approve" ? "Approving…" : "Approve and open PR"}
+        </Button>
+      </div>
+    );
   }
-  if (!canFix) return <span className="text-dense text-ink-muted">Ask an engineer or admin to draft a fix.</span>;
   return (
     <div className="flex w-full items-center justify-end gap-3">
-      {state.kind === "error" ? (
-        <Alert tone="critical" className="mr-auto">
-          {state.message}
-        </Alert>
+      {error}
+      {fix?.status === "needs_human" ? (
+        <Button onClick={() => onDecide(fix, "discard")} disabled={sending !== null}>
+          {sending === "discard" ? "Discarding…" : "Discard"}
+        </Button>
       ) : null}
-      <Button variant="primary" onClick={onDraftFix} disabled={state.kind === "sending"}>
-        {state.kind === "sending" ? "Requesting…" : "Draft fix"}
+      <Button variant="primary" onClick={onDraftFix} disabled={sending !== null}>
+        {sending === "draft" ? "Requesting…" : fix ? "Draft again" : "Draft fix"}
         <Kbd className="ml-2 border-on-accent/40 bg-transparent text-on-accent">f</Kbd>
       </Button>
     </div>

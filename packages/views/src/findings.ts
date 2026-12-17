@@ -1,8 +1,9 @@
 import { Explanation } from "@assay/ai/explanation";
 import type { Severity } from "@assay/controls";
-import { evidence, findings, remediations, testRuns, withTenant } from "@assay/db";
+import { evidence, findings, remediations, testRuns, withTenant, type RemediationCheckResult, type RemediationStatus } from "@assay/db";
 import type { ObjectStorage } from "@assay/ledger";
-import { and, desc, eq, gt, inArray, lt, or, sql, type SQL } from "drizzle-orm";
+import { diffLines, splitDiff, type SplitRow } from "@assay/remediation/diff";
+import { and, desc, eq, gt, inArray, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { CATALOGUE, SEVERITY_RANK } from "./catalogue";
 
@@ -99,12 +100,46 @@ export type EvidenceRef = { id: string; seq: string; hash: string; recordedAt: s
 export type RunRef = { id: string; status: "pass" | "fail" | "error" | "not_applicable"; finishedAt: string };
 export type Observed = { status: "ok"; values: Record<string, unknown> } | { status: "unavailable"; reason: string };
 
-export type FixRef = { id: string; status: "requested" | "proposed" };
+export type FixFile = { path: string; created: boolean; added: number; removed: number; rows: SplitRow[] };
+/** The finding's latest fix that wasn't discarded, with what the reviewer needs to decide. */
+export type FixDetail = {
+  id: string;
+  status: Exclude<RemediationStatus, "rejected">;
+  /** Why a person is needed (needs_human), or why drafting stopped. */
+  reason: string | null;
+  risk: "low" | "medium" | "high" | null;
+  repository: string | null;
+  baseBranch: string | null;
+  prTitle: string | null;
+  prBody: string | null;
+  prUrl: string | null;
+  checks: RemediationCheckResult[];
+  files: FixFile[];
+};
+
+function toFixDetail(fix: typeof remediations.$inferSelect): FixDetail {
+  return {
+    id: fix.id,
+    status: fix.status === "rejected" ? "requested" : fix.status,
+    reason: fix.reason,
+    risk: fix.risk,
+    repository: fix.repository,
+    baseBranch: fix.baseBranch,
+    prTitle: fix.prTitle,
+    prBody: fix.prBody,
+    prUrl: fix.prUrl,
+    checks: fix.checks ?? [],
+    files: (fix.changes ?? []).map((c) => {
+      const lines = diffLines(c.before, c.after);
+      return { path: c.path, created: c.created, added: lines.filter((l) => l.kind === "add").length, removed: lines.filter((l) => l.kind === "del").length, rows: splitDiff(c.before, c.after) };
+    }),
+  };
+}
 
 export type FindingDetail = FindingRow & {
   criteria: string[];
-  /** A fix request or drafted fix still open, if any. */
-  fix: FixRef | null;
+  /** The latest fix that wasn't discarded, if any. */
+  fix: FixDetail | null;
   explanation: Explanation | null;
   explainedAt: string | null;
   observed: Observed;
@@ -142,9 +177,9 @@ export async function getFinding(orgId: string, findingId: string, storage: Obje
           .limit(10)
       : [];
     const [fix] = await tx
-      .select({ id: remediations.id, status: remediations.status })
+      .select()
       .from(remediations)
-      .where(and(eq(remediations.findingId, finding.id), inArray(remediations.status, ["requested", "proposed"])))
+      .where(and(eq(remediations.findingId, finding.id), ne(remediations.status, "rejected")))
       .orderBy(desc(remediations.createdAt))
       .limit(1);
     return { finding, records, history, fix };
@@ -169,7 +204,7 @@ export async function getFinding(orgId: string, findingId: string, storage: Obje
   return {
     ...toRow(finding),
     criteria: meta?.criteria ?? [],
-    fix: fix ? { id: fix.id, status: fix.status as FixRef["status"] } : null,
+    fix: fix ? toFixDetail(fix) : null,
     explanation: explanation.success ? explanation.data : null,
     explainedAt: finding.explainedAt?.toISOString() ?? null,
     observed: await readObserved(storage, byRun.get(finding.lastSeenRun)?.payloadKey, finding.resourceRef),

@@ -62,3 +62,49 @@ export function diffLines(before: string, after: string): DiffLine[] {
 export function changedLineCount(before: string, after: string): number {
   return diffLines(before, after).filter((l) => l.kind !== "same").length;
 }
+
+/** One side of a split-diff row; null where the other side has a line and this one doesn't. */
+export type SplitCell = { no: number; text: string; kind: "same" | "add" | "del" } | null;
+export type SplitRow = { kind: "row"; left: SplitCell; right: SplitCell } | { kind: "gap"; lines: number };
+
+/**
+ * Side-by-side rows for review: removals on the left paired with the additions that replace them,
+ * `context` unchanged lines around each change, and a gap row for the unchanged runs in between.
+ */
+export function splitDiff(before: string, after: string, context = 3): SplitRow[] {
+  const lines = diffLines(before, after);
+  const rows: { left: SplitCell; right: SplitCell }[] = [];
+  for (let i = 0; i < lines.length; ) {
+    const line = lines[i];
+    if (!line) break;
+    if (line.kind === "same") {
+      rows.push({ left: { no: line.oldNo ?? 0, text: line.text, kind: "same" }, right: { no: line.newNo ?? 0, text: line.text, kind: "same" } });
+      i++;
+      continue;
+    }
+    const dels: DiffLine[] = [];
+    const adds: DiffLine[] = [];
+    while (lines[i]?.kind === "del") dels.push(lines[i++] as DiffLine);
+    while (lines[i]?.kind === "add") adds.push(lines[i++] as DiffLine);
+    for (let k = 0; k < Math.max(dels.length, adds.length); k++) {
+      const d = dels[k];
+      const a = adds[k];
+      rows.push({ left: d ? { no: d.oldNo ?? 0, text: d.text, kind: "del" } : null, right: a ? { no: a.newNo ?? 0, text: a.text, kind: "add" } : null });
+    }
+  }
+  const changed = rows.map((r) => r.left?.kind !== "same");
+  const keep = rows.map((_, i) => changed.slice(Math.max(0, i - context), i + context + 1).some(Boolean));
+  const out: SplitRow[] = [];
+  let hidden = 0;
+  rows.forEach((row, i) => {
+    if (!keep[i]) {
+      hidden++;
+      return;
+    }
+    if (hidden > 0) out.push({ kind: "gap", lines: hidden });
+    hidden = 0;
+    out.push({ kind: "row", ...row });
+  });
+  if (hidden > 0) out.push({ kind: "gap", lines: hidden });
+  return out;
+}
