@@ -158,6 +158,9 @@ importers:
       next:
         specifier: 'catalog:'
         version: 16.5.2(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      pg-boss:
+        specifier: 'catalog:'
+        version: 12.42.2(@opentelemetry/api@1.10.0)
       react:
         specifier: 'catalog:'
         version: 19.3.1

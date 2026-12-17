@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Top-level paths an org slug must never shadow (/[org]/...). */
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "api", "app", "admin", "auth", "assets", "design", "docs", "help", "invite", "invites",
-  "new", "onboarding", "settings", "sign-in", "sign-out", "sign-up", "static", "status", "trust", "www",
+  "new", "onboarding", "ops", "settings", "sign-in", "sign-out", "sign-up", "static", "status", "trust", "www",
 ]);
 
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

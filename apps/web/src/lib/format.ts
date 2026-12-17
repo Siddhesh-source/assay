@@ -20,6 +20,19 @@ export function formatDate(value: Date | string | null): string {
   return value ? dateFormat.format(new Date(value)) : "—";
 }
 
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+  timeZoneName: "short",
+});
+
+export function formatDateTime(value: Date | string | null): string {
+  return value ? dateTimeFormat.format(new Date(value)) : "—";
+}
+
 /** yyyy-mm-dd for <input type="date">, in UTC. */
 export function toDateInput(date: Date): string {
   return date.toISOString().slice(0, 10);

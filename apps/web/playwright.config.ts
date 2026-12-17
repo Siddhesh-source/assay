@@ -1,13 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { BASE_URL, E2E_PORT as PORT, OUTBOX_DIR } from "./e2e/env";
-
-// The server needs Postgres. CI: a service container. Locally: E2E_DATABASE_URL, a superuser URL on any server.
-// prepare-db creates assay_e2e as migrator; the app connects as app_user (test-only password, see @assay/db/testing).
-const ADMIN = process.env.E2E_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/postgres";
-const dbUrl = new URL(ADMIN);
-dbUrl.username = "app_user";
-dbUrl.password = "app-user-test-only";
-dbUrl.pathname = "/assay_e2e";
+import { ADMIN_DATABASE_URL, APP_DATABASE_URL, BASE_URL, E2E_PORT as PORT, OPS_EMAIL, OUTBOX_DIR } from "./e2e/env";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -28,8 +20,8 @@ export default defineConfig({
     env: {
       NODE_ENV: "production",
       ASSAY_E2E: "1",
-      E2E_ADMIN_DATABASE_URL: ADMIN,
-      DATABASE_URL: dbUrl.toString(),
+      E2E_ADMIN_DATABASE_URL: ADMIN_DATABASE_URL,
+      DATABASE_URL: APP_DATABASE_URL,
       BETTER_AUTH_URL: BASE_URL,
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789",
       EMAIL_TRANSPORT: "outbox",
@@ -43,6 +35,7 @@ export default defineConfig({
       ASSAY_AWS_FAKE: "1",
       ASSAY_AWS_TEMPLATE_URL: "https://assay-e2e.s3.amazonaws.com/aws-role.yaml",
       ASSAY_AWS_PRINCIPAL_ARN: "arn:aws:iam::000000000000:role/assay-worker",
+      ASSAY_OPS_EMAILS: OPS_EMAIL,
     },
   },
 });
