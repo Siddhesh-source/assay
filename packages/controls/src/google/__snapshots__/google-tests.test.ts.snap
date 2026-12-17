@@ -1,0 +1,49 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Google Workspace control tests > GW-01 > is pure, never shows an address, and explains every result in one sentence 1`] = `
+[
+  "pass user:1906bc7c801f: user:1906bc7c801f signs in with 2-step verification.",
+  "pass user:3d099d0f13df: user:3d099d0f13df signs in with 2-step verification.",
+  "pass user:3d30f595070e: user:3d30f595070e signs in with 2-step verification.",
+  "not_applicable user:e7834034bd05: user:e7834034bd05 is suspended, so it can't sign in.",
+  "fail user:1906bc7c801f: user:1906bc7c801f can sign in to Google Workspace with a password alone.",
+  "pass user:232554cace01: user:232554cace01 signs in with 2-step verification.",
+  "pass user:254ac4523be5: user:254ac4523be5 signs in with 2-step verification.",
+  "pass user:3d099d0f13df: user:3d099d0f13df signs in with 2-step verification.",
+  "pass user:3d30f595070e: user:3d30f595070e signs in with 2-step verification.",
+  "pass user:70f368c31301: user:70f368c31301 signs in with 2-step verification.",
+  "pass user:92beaa3938dc: user:92beaa3938dc signs in with 2-step verification.",
+]
+`;
+
+exports[`Google Workspace control tests > GW-02 > is pure, never shows an address, and explains every result in one sentence 1`] = `
+[
+  "pass departed:e7834034bd05: departed:e7834034bd05 has no active Google Workspace account.",
+  "pass departed:85262adf7451: departed:85262adf7451 has no active Google Workspace account.",
+  "fail user:254ac4523be5: user:254ac4523be5 belongs to someone marked as departed and can still sign in.",
+  "pass departed:ae8f5080a348: departed:ae8f5080a348 has no active Google Workspace account.",
+]
+`;
+
+exports[`Google Workspace control tests > GW-03 > is pure, never shows an address, and explains every result in one sentence 1`] = `
+[
+  "pass google:customer/C0abc: 2 active accounts hold an admin role.",
+  "fail google:customer/C0abc: 4 active accounts hold an admin role; keep it to 3 or fewer.",
+]
+`;
+
+exports[`Google Workspace control tests > GW-04 > is pure, never shows an address, and explains every result in one sentence 1`] = `
+[
+  "pass user:1906bc7c801f: user:1906bc7c801f signed in within the last 90 days.",
+  "pass user:3d099d0f13df: user:3d099d0f13df signed in within the last 90 days.",
+  "pass user:3d30f595070e: user:3d30f595070e signed in within the last 90 days.",
+  "not_applicable user:e7834034bd05: user:e7834034bd05 is suspended, so it can't sign in.",
+  "pass user:1906bc7c801f: user:1906bc7c801f signed in within the last 90 days.",
+  "fail user:232554cace01: user:232554cace01 was created 199 days ago and has never signed in.",
+  "pass user:254ac4523be5: user:254ac4523be5 signed in within the last 90 days.",
+  "pass user:3d099d0f13df: user:3d099d0f13df signed in within the last 90 days.",
+  "pass user:3d30f595070e: user:3d30f595070e signed in within the last 90 days.",
+  "fail user:70f368c31301: user:70f368c31301 hasn't signed in for 138 days but is still active; suspend it if it's no longer needed.",
+  "pass user:92beaa3938dc: user:92beaa3938dc signed in within the last 90 days.",
+]
+`;
