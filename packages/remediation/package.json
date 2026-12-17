@@ -5,7 +5,10 @@
   "type": "module",
   "description": "Fix requests and, from T11, drafted fixes and their review.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./diff": "./src/diff.ts",
+    "./guardrails": "./src/guardrails.ts",
+    "./terraform": "./src/terraform.ts"
   },
   "scripts": {
     "lint": "eslint .",
