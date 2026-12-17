@@ -192,6 +192,7 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
                     >
                       {f.headline}
                     </Link>
+                    {f.explained ? null : <span className="text-dense text-ink-muted">Explaining… · {f.testId}</span>}
                   </TableCell>
                   <TableCell className="max-w-72 truncate font-mono text-mono text-ink-muted">{f.resourceRef}</TableCell>
                   <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{formatDate(f.firstSeenAt)}</TableCell>

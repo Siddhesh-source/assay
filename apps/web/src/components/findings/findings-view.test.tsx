@@ -116,7 +116,13 @@ describe("FindingsView states", () => {
     expect(within(r).getByText("arn:aws:s3:::bucket-1")).toBeTruthy();
     expect(within(r).getByText("10 Dec 2026")).toBeTruthy();
     expect(within(r).getByText("Fix proposed")).toBeTruthy();
+    expect(within(r).queryByText(/Explaining/)).toBeNull();
     expect(screen.getByText("Showing the 1 most severe. Narrow the filters to see the rest.")).toBeTruthy();
+  });
+
+  it("marks findings still waiting for an explanation", () => {
+    view({ findings: [row(1, { explained: false, headline: "S3 buckets block public access" })] });
+    expect(within(screen.getByTestId(`finding-${id(1)}`)).getByText("Explaining… · AWS-05")).toBeTruthy();
   });
 
   it("says nothing needs attention when the default view is empty", () => {
@@ -143,6 +149,7 @@ describe("finding drawer", () => {
     expect(within(drawer).getByText("false")).toBeTruthy();
     expect(within(drawer).getByText(/Latest run · #42/)).toBeTruthy();
     expect(within(drawer).getByText("Failed")).toBeTruthy();
+    expect(within(drawer).getByText("A few minutes")).toBeTruthy();
     await act(async () => void fireEvent.click(within(drawer).getByRole("button", { name: /Draft fix/ })));
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

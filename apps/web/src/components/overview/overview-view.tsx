@@ -108,7 +108,7 @@ function Empty({ title, body, action }: { title: string; body: string; action: {
       <h1 className="font-display text-display">{title}</h1>
       <p className="max-w-xl text-body text-ink-muted">{body}</p>
       {action ? (
-        <Button asChild>
+        <Button asChild variant="primary">
           <Link href={action.href}>{action.label}</Link>
         </Button>
       ) : null}

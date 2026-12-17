@@ -9,6 +9,7 @@ export type FixState = { kind: "idle" } | { kind: "sending" } | { kind: "error";
 type Props = { detail: FindingDetail | null; canFix: boolean; fixState: FixState; onDraftFix: () => void };
 
 const RUN_LABEL = { first: "First seen", latest: "Latest run", resolved: "Resolved by" } as const;
+const EFFORT = { minutes: "A few minutes", hours: "A few hours", days: "A few days" } as const;
 const RUN_STATUS = { pass: "Passed", fail: "Failed", error: "Couldn't run", not_applicable: "Not applicable" } as const;
 
 /** Observed values as plain text: strings as they are, everything else as JSON. */
@@ -40,7 +41,7 @@ export function FindingDrawer({ detail, canFix, fixState, onDraftFix }: Props) {
               <Item term="Why it matters">{detail.explanation.why_it_matters}</Item>
               <Item term="What we saw">{detail.explanation.what_we_saw}</Item>
               <Item term="What an auditor looks for">{detail.explanation.auditor_angle}</Item>
-              <Item term="Effort to fix">{`About ${detail.explanation.effort}`}</Item>
+              <Item term="Effort to fix">{EFFORT[detail.explanation.effort]}</Item>
             </dl>
           ) : (
             <p className="text-ink-muted" role="status">
@@ -132,9 +133,9 @@ function FixAction({ detail, canFix, state, onDraftFix }: { detail: FindingDetai
           {state.message}
         </Alert>
       ) : null}
-      <Button onClick={onDraftFix} disabled={state.kind === "sending"}>
+      <Button variant="primary" onClick={onDraftFix} disabled={state.kind === "sending"}>
         {state.kind === "sending" ? "Requesting…" : "Draft fix"}
-        <Kbd className="ml-2">f</Kbd>
+        <Kbd className="ml-2 border-on-accent/40 bg-transparent text-on-accent">f</Kbd>
       </Button>
     </div>
   );
