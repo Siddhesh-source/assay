@@ -11,6 +11,7 @@ export const ERROR_STATUS = {
   slug_taken: 409,
   already_member: 409,
   last_owner: 409,
+  integration_claimed: 409,
   invite_used: 410,
   invite_expired: 410,
   internal: 500,

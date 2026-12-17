@@ -28,6 +28,11 @@ const schema = z
       .string()
       .default("")
       .transform((s) => s.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)),
+    /** Our GitHub App (infra/github-app/manifest.json). All optional; the GitHub card says when unset. */
+    GITHUB_APP_SLUG: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    GITHUB_APP_CLIENT_ID: optional,
+    GITHUB_APP_CLIENT_SECRET: optional,
+    GITHUB_APP_WEBHOOK_SECRET: z.string().min(20, "GITHUB_APP_WEBHOOK_SECRET must be at least 20 characters.").optional(),
     /** e2e only: a fake STS (account 999999999999 refuses, any other account accepts). */
     ASSAY_AWS_FAKE: z.enum(["0", "1"]).default("0"),
   })
@@ -40,6 +45,10 @@ const schema = z
     }
     if (env.ASSAY_AWS_FAKE === "1" && env.ASSAY_E2E !== "1") {
       ctx.addIssue({ code: "custom", message: "ASSAY_AWS_FAKE is for the e2e run only (needs ASSAY_E2E=1)." });
+    }
+    const app = [env.GITHUB_APP_SLUG, env.GITHUB_APP_CLIENT_ID, env.GITHUB_APP_CLIENT_SECRET];
+    if (app.some(Boolean) && !app.every(Boolean)) {
+      ctx.addIssue({ code: "custom", message: "Set GITHUB_APP_SLUG, GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET together, or none." });
     }
     for (const p of ["GOOGLE", "GITHUB"] as const) {
       if (Boolean(env[`${p}_CLIENT_ID`]) !== Boolean(env[`${p}_CLIENT_SECRET`])) {
