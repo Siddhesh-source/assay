@@ -60,6 +60,8 @@ export const QUEUES = {
   }),
   "notify.drift": queue({ payload: z.strictObject({ orgId, findingIds: z.array(z.uuid()).min(1) }), policy: "standard", retryLimit: 5, concurrency: 4 }),
   "notify.digest": queue({ payload: z.strictObject({ orgId, findingIds: z.array(z.uuid()) }), policy: "standard", retryLimit: 5, concurrency: 4 }),
+  /** Daily fan-out at 00:05 UTC: one ledger.publish-head per org for the day before. */
+  "ledger.daily": queue({ payload: z.strictObject({}), policy: "exclusive", retryLimit: 2, concurrency: 1 }),
   "ledger.publish-head": queue({
     payload: z.strictObject({ orgId, date: z.iso.date() }),
     policy: "stately",

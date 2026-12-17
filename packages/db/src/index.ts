@@ -2,5 +2,6 @@
 export type { Db, DbOrTx, Tx } from "./client";
 export { newId } from "./ids";
 export * from "./schema";
+export { listOrgIds } from "./orgs";
 export { listSweepTargets, type SweepTarget } from "./sweep";
 export { closeTenantPool, withTenant } from "./tenant";
