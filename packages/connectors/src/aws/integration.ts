@@ -18,6 +18,8 @@ export type IntegrationView = {
   id: string;
   kind: "aws" | "github" | "google";
   accountId: string;
+  /** GitHub: the org or user the app is installed on. */
+  accountLogin: string | null;
   status: "pending" | "active" | "error" | "revoked";
   externalId: string | null;
   roleArn: string | null;
@@ -33,11 +35,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Row = typeof integrations.$inferSelect;
 
 function view(row: Row): IntegrationView {
-  const config = row.config as Partial<AwsConfig>;
+  const config = row.config as Partial<AwsConfig> & { accountLogin?: string };
   return {
     id: row.id,
     kind: row.kind,
     accountId: row.externalRef,
+    accountLogin: config.accountLogin ?? null,
     status: row.status,
     externalId: config.externalId ?? null,
     roleArn: config.roleArn ?? null,

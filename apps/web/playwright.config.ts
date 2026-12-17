@@ -36,6 +36,10 @@ export default defineConfig({
       ASSAY_AWS_TEMPLATE_URL: "https://assay-e2e.s3.amazonaws.com/aws-role.yaml",
       ASSAY_AWS_PRINCIPAL_ARN: "arn:aws:iam::000000000000:role/assay-worker",
       ASSAY_OPS_EMAILS: OPS_EMAIL,
+      // Placeholder GitHub App: the install link points at it; the e2e never leaves Assay.
+      GITHUB_APP_SLUG: "assay-e2e",
+      GITHUB_APP_CLIENT_ID: "Iv1.e2e",
+      GITHUB_APP_CLIENT_SECRET: "e2e-github-app",
     },
   },
 });

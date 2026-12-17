@@ -1,12 +1,13 @@
 "use client";
 
 import { Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { formatDate } from "../../lib/format";
 import { AwsConnect } from "./aws-connect";
 import type { IntegrationRow } from "./types";
 
-type Props = { orgSlug: string; canConnect: boolean; integrations: IntegrationRow[] };
+/** `children`: the other providers' sections, rendered on the server. */
+type Props = { orgSlug: string; canConnect: boolean; integrations: IntegrationRow[]; children?: ReactNode };
 
 const STATUS: Record<IntegrationRow["status"], { label: string; tone: BadgeTone }> = {
   pending: { label: "Waiting for verify", tone: "neutral" },
@@ -15,7 +16,7 @@ const STATUS: Record<IntegrationRow["status"], { label: string; tone: BadgeTone 
   revoked: { label: "Disconnected", tone: "neutral" },
 };
 
-export function IntegrationsView({ orgSlug, canConnect, integrations }: Props) {
+export function IntegrationsView({ orgSlug, canConnect, integrations, children }: Props) {
   // Which flow is open: a new account, or finishing a pending/broken one.
   const [open, setOpen] = useState<{ resume: IntegrationRow | null } | null>(
     canConnect && integrations.length === 0 ? { resume: null } : null,
@@ -88,6 +89,7 @@ export function IntegrationsView({ orgSlug, canConnect, integrations }: Props) {
           </Card>
         )}
       </section>
+      {children}
     </div>
   );
 }
