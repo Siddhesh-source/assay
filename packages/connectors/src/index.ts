@@ -1,3 +1,3 @@
-// @assay/connectors: aws/, github/, google/: typed read-only clients. Built in T4 and T7-T8.
-// Intentionally empty in T1; the scaffold fixes the package boundary.
-export {};
+export { createAwsSts, type AwsCredentials, type AwsSts } from "./aws/sts";
+export { AWS_VERIFY_TIMEOUT_MS, verifyAws, type AwsTarget } from "./aws/verify";
+export type { VerifyErrorCode, VerifyResult } from "./types";

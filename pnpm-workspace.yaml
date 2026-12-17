@@ -4,6 +4,7 @@ packages:
 
 # One version of each tool across the repo. Rationale in docs/decisions/0001-stack.md.
 catalog:
+  "@aws-sdk/client-sts": 3.1192.0
   "@eslint/js": 9.39.5
   "@playwright/test": 1.66.0
   "@tailwindcss/postcss": 4.3.5
