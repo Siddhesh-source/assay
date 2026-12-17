@@ -1,30 +1,37 @@
-import { AwsSnapshot } from "@assay/connectors";
-import { AWS_TESTS, overallStatus, type ControlTest, type ResourceResult } from "@assay/controls";
-import { findings, newId, testRuns, withTenant, type Tx } from "@assay/db";
+import { AwsSnapshot, GitHubSnapshot } from "@assay/connectors";
+import { AWS_TESTS, GITHUB_TESTS, overallStatus, type ControlTest, type ResourceResult } from "@assay/controls";
+import { findings, integrations, newId, testRuns, withTenant, type Tx } from "@assay/db";
 import { sendJob } from "@assay/db/queue";
 import { appendEvidence, type ObjectStorage } from "@assay/ledger";
 import { and, eq, inArray } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
-import { snapshotKey } from "./aws-sync";
+import type { z } from "zod";
+import { snapshotKey } from "./sync";
+
+/** Test suites by connector; tests may swap one in (for a test that throws, say). */
+export type Suites = { aws: readonly ControlTest<AwsSnapshot>[]; github: readonly ControlTest<GitHubSnapshot>[] };
 
 export type TestRunDeps = {
   boss: PgBoss;
   storage: ObjectStorage;
-  tests?: readonly ControlTest<AwsSnapshot>[];
+  tests?: Partial<Suites>;
   now?: () => Date;
 };
 
-type Outcome = { test: ControlTest<AwsSnapshot>; results: ResourceResult[]; error: string | null };
+type TestMeta = Pick<ControlTest<unknown>, "id" | "version" | "severity">;
+type Outcome = { test: TestMeta; results: ResourceResult[]; error: string | null };
 
-/** Runs every test; one that throws is recorded as `error` and the others still run. */
-function runAll(tests: readonly ControlTest<AwsSnapshot>[], snapshot: AwsSnapshot): Outcome[] {
-  return tests.map((test) => {
+/** Parses the stored snapshot with its connector's schema and runs every test; one that throws is `error`. */
+function runSuite<S extends { takenAt: string }>(schema: z.ZodType<S>, tests: readonly ControlTest<S>[], raw: unknown) {
+  const snapshot = schema.parse(raw);
+  const outcomes: Outcome[] = tests.map((test) => {
     try {
       return { test, results: test.run(snapshot), error: null };
     } catch (error) {
       return { test, results: [], error: error instanceof Error ? error.message : String(error) };
     }
   });
+  return { takenAt: snapshot.takenAt, outcomes };
 }
 
 /**
@@ -72,12 +79,20 @@ async function reconcile(tx: Tx, orgId: string, runId: string, outcome: Outcome)
  * failure rolls all of it back, so a retry never leaves half a run.
  */
 export async function runTests(deps: TestRunDeps, job: { orgId: string; integrationId: string; snapshotId: string }) {
+  const [integration] = await withTenant(job.orgId, (tx) => tx.select({ kind: integrations.kind }).from(integrations).where(eq(integrations.id, job.integrationId)));
+  if (!integration) throw new Error(`Integration ${job.integrationId} doesn't exist in this org.`);
   const bytes = await deps.storage.get(snapshotKey(job.orgId, job.snapshotId));
   if (!bytes) throw new Error(`Snapshot ${job.snapshotId} is missing from storage.`);
-  const snapshot = AwsSnapshot.parse(JSON.parse(Buffer.from(bytes).toString("utf8")));
+  const raw: unknown = JSON.parse(Buffer.from(bytes).toString("utf8"));
 
   const startedAt = deps.now?.() ?? new Date();
-  const outcomes = runAll(deps.tests ?? AWS_TESTS, snapshot);
+  const kind = integration.kind;
+  if (kind === "google") throw new Error("Google Workspace tests aren't registered yet.");
+  const snapshot =
+    kind === "aws"
+      ? runSuite(AwsSnapshot, deps.tests?.aws ?? AWS_TESTS, raw)
+      : runSuite(GitHubSnapshot, deps.tests?.github ?? GITHUB_TESTS, raw);
+  const { outcomes } = snapshot;
   const finishedAt = deps.now?.() ?? new Date();
 
   const { opened, changed, statuses } = await withTenant(job.orgId, async (tx) => {
@@ -108,7 +123,7 @@ export async function runTests(deps: TestRunDeps, job: { orgId: string; integrat
           orgId: job.orgId,
           testRunId: runId,
           recordedAt: finishedAt,
-          payload: { test: outcome.test.id, version: outcome.test.version, snapshotId: job.snapshotId, takenAt: snapshot.takenAt, status, error: outcome.error, results: outcome.results },
+          payload: { test: outcome.test.id, version: outcome.test.version, connector: kind, snapshotId: job.snapshotId, takenAt: snapshot.takenAt, status, error: outcome.error, results: outcome.results },
         },
         deps.storage,
       );

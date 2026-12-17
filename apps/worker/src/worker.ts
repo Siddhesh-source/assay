@@ -2,6 +2,7 @@ import { closeTenantPool } from "@assay/db";
 import { createBoss, ensureQueues, parseJob, QUEUES } from "@assay/db/queue";
 import { publishChainHead } from "@assay/ledger";
 import { syncAws, type SyncDeps } from "./aws-sync";
+import { syncGitHub, type GitHubSyncDeps } from "./github-sync";
 import { fanOutChainHeads } from "./ledger";
 import { log } from "./log";
 import { runSweep } from "./sweep";
@@ -14,7 +15,7 @@ export const LEDGER_DAILY_CRON = "5 0 * * *";
 
 export type Worker = { stop: () => Promise<void> };
 /** What the jobs reach outside Postgres; injected so tests run without AWS. */
-export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss">;
+export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss"> & Omit<GitHubSyncDeps, "boss" | "storage">;
 
 /**
  * Starts pg-boss as the queue owner, ensures every queue, schedules the sweep and registers the
@@ -39,6 +40,13 @@ export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promis
     const data = parseJob("sync.aws", job?.data);
     const result = await syncAws({ ...deps, boss }, data);
     log("info", "aws sync finished", { ...data, ...result });
+    return result;
+  });
+
+  await boss.work("sync.github", { localConcurrency: QUEUES["sync.github"].concurrency }, async ([job]) => {
+    const data = parseJob("sync.github", job?.data);
+    const result = await syncGitHub({ ...deps, boss }, data);
+    log("info", "github sync finished", { ...data, ...result });
     return result;
   });
 

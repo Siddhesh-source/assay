@@ -64,7 +64,7 @@ async function syncAndRun(job: { orgId: string; integrationId: string }, snapsho
   const queued = await boss.findJobs("test.run", { key: job.integrationId, queued: true });
   expect(queued.map((j) => j.data)).toContainEqual({ ...job, snapshotId: synced.snapshotId });
   await boss.deleteJob("test.run", queued.map((j) => j.id));
-  return runTests({ boss, storage, tests }, { ...job, snapshotId: synced.snapshotId });
+  return runTests({ boss, storage, tests: tests ? { aws: tests } : undefined }, { ...job, snapshotId: synced.snapshotId });
 }
 
 const noncompliant = AwsSnapshot.parse(noncompliantJson);
