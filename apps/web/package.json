@@ -14,16 +14,18 @@
   },
   "dependencies": {
     "@assay/auth": "workspace:*",
+    "@assay/connectors": "workspace:*",
     "@assay/db": "workspace:*",
+    "@assay/ledger": "workspace:*",
     "@assay/ui": "workspace:*",
+    "@assay/views": "workspace:*",
     "better-auth": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
+    "pg-boss": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "zod": "catalog:",
-    "@assay/connectors": "workspace:*",
-    "pg-boss": "catalog:"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@assay/config": "workspace:*",

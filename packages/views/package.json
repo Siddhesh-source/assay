@@ -1,0 +1,31 @@
+{
+  "name": "@assay/views",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read models for the app's screens and read API: readiness, controls and findings.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@assay/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@assay/ai": "workspace:*",
+    "@assay/controls": "workspace:*",
+    "@assay/db": "workspace:*",
+    "@assay/ledger": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
+  }
+}

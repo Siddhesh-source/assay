@@ -39,6 +39,12 @@ const schema = z
     /** KMS key that seals customer tokens (decision 0007). */
     ASSAY_KMS_KEY_ID: optional,
     ASSAY_KMS_REGION: z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/).default("ap-south-1"),
+    /** The evidence store, read-only here: the drawer shows a finding's observed values from it. */
+    ASSAY_S3_BUCKET: optional,
+    ASSAY_S3_ENDPOINT: optional.pipe(z.url().optional()),
+    ASSAY_S3_REGION: z.string().default("auto"),
+    ASSAY_S3_ACCESS_KEY_ID: optional,
+    ASSAY_S3_SECRET_ACCESS_KEY: optional,
     /** e2e only: a fake STS (account 999999999999 refuses, any other account accepts). */
     ASSAY_AWS_FAKE: z.enum(["0", "1"]).default("0"),
   })
@@ -55,6 +61,9 @@ const schema = z
     const app = [env.GITHUB_APP_SLUG, env.GITHUB_APP_CLIENT_ID, env.GITHUB_APP_CLIENT_SECRET];
     if (app.some(Boolean) && !app.every(Boolean)) {
       ctx.addIssue({ code: "custom", message: "Set GITHUB_APP_SLUG, GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET together, or none." });
+    }
+    if (Boolean(env.ASSAY_S3_ACCESS_KEY_ID) !== Boolean(env.ASSAY_S3_SECRET_ACCESS_KEY)) {
+      ctx.addIssue({ code: "custom", message: "Set both ASSAY_S3_ACCESS_KEY_ID and ASSAY_S3_SECRET_ACCESS_KEY, or neither." });
     }
     if (Boolean(env.ASSAY_GOOGLE_WORKSPACE_CLIENT_ID) !== Boolean(env.ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET)) {
       ctx.addIssue({ code: "custom", message: "Set both ASSAY_GOOGLE_WORKSPACE_CLIENT_ID and ASSAY_GOOGLE_WORKSPACE_CLIENT_SECRET, or neither." });

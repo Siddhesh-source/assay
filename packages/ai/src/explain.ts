@@ -1,6 +1,9 @@
 import { z } from "zod";
 import type { AgentSpec } from "./generate";
+import { Explanation } from "./explanation";
 import { loadPrompt, renderTemplate } from "./prompt-file";
+
+export { Explanation };
 
 export const ExplainInput = z.object({
   test: z.object({ id: z.string().min(1), title: z.string().min(1), criteria: z.array(z.string()).min(1) }),
@@ -8,14 +11,6 @@ export const ExplainInput = z.object({
 });
 export type ExplainInput = z.infer<typeof ExplainInput>;
 
-export const Explanation = z.object({
-  headline: z.string().min(1).max(70),
-  why_it_matters: z.string().min(1).max(600),
-  what_we_saw: z.string().min(1).max(600),
-  auditor_angle: z.string().min(1).max(600),
-  effort: z.enum(["minutes", "hours", "days"]),
-});
-export type Explanation = z.infer<typeof Explanation>;
 
 type Observed = { keys: Set<string>; terms: string[] };
 
