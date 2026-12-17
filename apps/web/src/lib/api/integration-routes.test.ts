@@ -61,6 +61,13 @@ describe("AWS settings", () => {
     expect(parseEnv({ ...base, ASSAY_AWS_FAKE: "1", ASSAY_E2E: "1" }).ASSAY_AWS_FAKE).toBe("1");
   });
 
+  it("keeps the folder evidence store out of production", () => {
+    const prod = { ...base, NODE_ENV: "production", EMAIL_TRANSPORT: "resend", RESEND_API_KEY: "re_x", EMAIL_FROM: "a@example.com" };
+    expect(() => parseEnv({ ...prod, ASSAY_EVIDENCE_DIR: "/tmp/evidence" })).toThrow(/ASSAY_EVIDENCE_DIR/);
+    expect(parseEnv({ ...base, ASSAY_EVIDENCE_DIR: "/tmp/evidence" }).ASSAY_EVIDENCE_DIR).toBe("/tmp/evidence");
+    expect(parseEnv({ ...prod, ASSAY_EVIDENCE_DIR: "/tmp/evidence", ASSAY_E2E: "1" }).ASSAY_EVIDENCE_DIR).toBe("/tmp/evidence");
+  });
+
   it("only accepts an IAM role ARN as our principal", () => {
     expect(() => parseEnv({ ...base, ASSAY_AWS_PRINCIPAL_ARN: "*" })).toThrow(/ASSAY_AWS_PRINCIPAL_ARN/);
     expect(parseEnv({ ...base, ASSAY_AWS_PRINCIPAL_ARN: "arn:aws:iam::123456789012:role/assay-worker" })).toMatchObject({

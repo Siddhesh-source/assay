@@ -22,7 +22,7 @@ describe("HashChip", () => {
 
   it("renders the truncated hash and exposes the full value", () => {
     render(<HashChip hash={HASH} label="evidence hash" />);
-    const button = screen.getByRole("button", { name: `Copy evidence hash ${HASH}` });
+    const button = screen.getByRole("button", { name: "9f2c…b3c4, copy evidence hash" });
     expect(button.textContent).toContain("9f2c…b3c4");
     expect(button.getAttribute("title")).toBe(HASH);
   });

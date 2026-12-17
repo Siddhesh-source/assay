@@ -3,6 +3,8 @@ import { join } from "node:path";
 export const E2E_PORT = Number(process.env.E2E_PORT ?? 3419);
 export const BASE_URL = `http://localhost:${E2E_PORT}`;
 export const OUTBOX_DIR = join(import.meta.dirname, "..", ".outbox", "e2e");
+/** The evidence store the e2e server and the specs share (ASSAY_EVIDENCE_DIR): there is no S3 here. */
+export const EVIDENCE_DIR = join(import.meta.dirname, "..", ".evidence", "e2e");
 /** The only /ops user in the e2e run (ASSAY_OPS_EMAILS). */
 export const OPS_EMAIL = "ops-staff@example.com";
 

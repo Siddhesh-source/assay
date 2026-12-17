@@ -70,7 +70,7 @@ test("triage from the keyboard: overview pins the worst finding, the drawer open
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`f=${high}$`));
   const guardDuty = page.getByRole("dialog", { name: "GuardDuty is off in ap-south-1" });
-  await expect(guardDuty).toContainText("The evidence store isn't configured on this server.");
+  await expect(guardDuty).toContainText("This run has no evidence record.");
   await page.keyboard.press("f");
   await expect(guardDuty).toContainText("Fix requested. Assay is drafting it.");
 

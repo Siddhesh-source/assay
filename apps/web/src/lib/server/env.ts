@@ -41,6 +41,8 @@ const schema = z
     ASSAY_KMS_REGION: z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/).default("ap-south-1"),
     /** The evidence store, read-only here: the drawer shows a finding's observed values from it. */
     ASSAY_S3_BUCKET: optional,
+    /** A local folder as the evidence store: development and the e2e run only. */
+    ASSAY_EVIDENCE_DIR: optional,
     ASSAY_S3_ENDPOINT: optional.pipe(z.url().optional()),
     ASSAY_S3_REGION: z.string().default("auto"),
     ASSAY_S3_ACCESS_KEY_ID: optional,
@@ -54,6 +56,9 @@ const schema = z
     }
     if (env.NODE_ENV === "production" && env.EMAIL_TRANSPORT === "outbox" && env.ASSAY_E2E !== "1") {
       ctx.addIssue({ code: "custom", message: "The file outbox is for development and tests; set EMAIL_TRANSPORT=resend." });
+    }
+    if (env.ASSAY_EVIDENCE_DIR && env.NODE_ENV === "production" && env.ASSAY_E2E !== "1") {
+      ctx.addIssue({ code: "custom", message: "ASSAY_EVIDENCE_DIR is for development and tests; set ASSAY_S3_BUCKET." });
     }
     if (env.ASSAY_AWS_FAKE === "1" && env.ASSAY_E2E !== "1") {
       ctx.addIssue({ code: "custom", message: "ASSAY_AWS_FAKE is for the e2e run only (needs ASSAY_E2E=1)." });

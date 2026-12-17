@@ -116,7 +116,7 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
                     </Link>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{formatDateTime(r.recordedAt)}</TableCell>
-                  <TableCell className="max-w-80">
+                  <TableCell className="max-w-56">
                     <span className="block truncate">
                       <span className="font-mono text-mono">{r.testId}</span> <span className="text-ink-muted">{r.testTitle}</span>
                     </span>

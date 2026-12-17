@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { ADMIN_DATABASE_URL, APP_DATABASE_URL, BASE_URL, E2E_PORT as PORT, OPS_EMAIL, OUTBOX_DIR } from "./e2e/env";
+import { ADMIN_DATABASE_URL, APP_DATABASE_URL, BASE_URL, E2E_PORT as PORT, EVIDENCE_DIR, OPS_EMAIL, OUTBOX_DIR } from "./e2e/env";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -26,6 +26,7 @@ export default defineConfig({
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789",
       EMAIL_TRANSPORT: "outbox",
       EMAIL_OUTBOX_DIR: OUTBOX_DIR,
+      ASSAY_EVIDENCE_DIR: EVIDENCE_DIR,
       // Placeholder OAuth apps so the sign-in screen shows its real layout. The e2e never clicks them.
       GOOGLE_CLIENT_ID: "e2e-google",
       GOOGLE_CLIENT_SECRET: "e2e-google",
