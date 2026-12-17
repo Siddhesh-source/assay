@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Model gateway, prompts/, output schemas, evals/.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./explanation": "./src/explanation.ts"
   },
   "scripts": {
     "lint": "eslint .",
