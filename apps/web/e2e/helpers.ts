@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { OUTBOX_DIR } from "./env";
 
@@ -38,4 +38,18 @@ export async function signInHere(page: Page, email: string) {
 export async function signIn(page: Page, email: string) {
   await page.goto("/sign-in");
   await signInHere(page, email);
+}
+
+// Screens for review, both themes (the OS preference drives the theme).
+const SCREENS = join(import.meta.dirname, "..", "test-results", "screens");
+
+export async function shoot(page: Page, name: string) {
+  await mkdir(SCREENS, { recursive: true });
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    // Let colour transitions triggered by the theme switch finish before capturing.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    await page.screenshot({ path: join(SCREENS, `${name}-${scheme}.png`), fullPage: true });
+  }
+  await page.emulateMedia({ colorScheme: "light" });
 }

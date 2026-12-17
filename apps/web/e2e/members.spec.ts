@@ -1,21 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
-import { emailedLink, signIn, signInHere } from "./helpers";
-
-// Screens for review, both themes (the OS preference drives the theme).
-const SCREENS = join(import.meta.dirname, "..", "test-results", "screens");
-
-async function shoot(page: Page, name: string) {
-  await mkdir(SCREENS, { recursive: true });
-  for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-    // Let colour transitions triggered by the theme switch finish before capturing.
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-    await page.screenshot({ path: join(SCREENS, `${name}-${scheme}.png`), fullPage: true });
-  }
-  await page.emulateMedia({ colorScheme: "light" });
-}
+import { expect, test, type Browser } from "@playwright/test";
+import { emailedLink, shoot, signIn, signInHere } from "./helpers";
 
 async function newPage(browser: Browser) {
   const context = await browser.newContext();
