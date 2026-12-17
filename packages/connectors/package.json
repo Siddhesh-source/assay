@@ -15,6 +15,7 @@
   "devDependencies": {
     "@assay/config": "workspace:*",
     "@types/node": "catalog:",
+    "aws-sdk-client-mock": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
@@ -22,9 +23,13 @@
     "yaml": "catalog:"
   },
   "dependencies": {
-    "@aws-sdk/client-sts": "catalog:",
     "@assay/auth": "workspace:*",
     "@assay/db": "workspace:*",
-    "drizzle-orm": "catalog:"
+    "@aws-sdk/client-iam": "catalog:",
+    "@aws-sdk/client-s3": "catalog:",
+    "@aws-sdk/client-s3-control": "catalog:",
+    "@aws-sdk/client-sts": "catalog:",
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
   }
 }
