@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "takenAt": "2026-12-17T08:00:00.000Z",
+  "account": { "login": "acme", "type": "Organization" },
+  "org": { "twoFactorRequired": false, "membersWithout2fa": ["amy", "zed"] },
+  "repos": [
+    {
+      "fullName": "acme/api",
+      "archived": false,
+      "private": true,
+      "defaultBranch": "main",
+      "protection": { "requiredApprovals": 0, "allowsForcePushes": true },
+      "rules": { "requiredApprovals": null, "blocksForcePushes": false },
+      "dependabotAlerts": true,
+      "openCriticalAlerts": [{ "number": 4, "createdAt": "2026-11-02T08:00:00.000Z" }],
+      "secretScanning": "disabled",
+      "mergedPulls": {
+        "since": "2026-09-18T08:00:00.000Z",
+        "truncated": false,
+        "items": [
+          { "number": 31, "author": "amy", "mergedAt": "2026-12-10T08:00:00.000Z", "approvedBy": ["amy"] },
+          { "number": 30, "author": "bo", "mergedAt": "2026-12-09T08:00:00.000Z", "approvedBy": ["amy"] }
+        ]
+      }
+    },
+    {
+      "fullName": "acme/web",
+      "archived": false,
+      "private": false,
+      "defaultBranch": "main",
+      "protection": null,
+      "rules": { "requiredApprovals": null, "blocksForcePushes": false },
+      "dependabotAlerts": false,
+      "openCriticalAlerts": null,
+      "secretScanning": null,
+      "mergedPulls": {
+        "since": "2026-09-18T08:00:00.000Z",
+        "truncated": false,
+        "items": [{ "number": 12, "author": "bo", "mergedAt": "2026-12-01T08:00:00.000Z", "approvedBy": [] }]
+      }
+    }
+  ],
+  "unreadable": [{ "scope": "acme/web:protection", "status": 403 }]
+}
