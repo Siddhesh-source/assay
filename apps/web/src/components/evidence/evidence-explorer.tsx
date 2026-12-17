@@ -1,0 +1,161 @@
+"use client";
+
+import { Badge, Button, Card, Drawer, Field, HashChip, Input, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import type { EvidenceRecord } from "@assay/views";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { startTransition, useOptimistic, type ReactNode } from "react";
+import { evidenceHref, isFiltered, type EvidenceParams } from "../../lib/evidence-href";
+import { formatDateTime } from "../../lib/format";
+import { PayloadDrawer } from "./payload-drawer";
+import { RUN_STATUS } from "./status";
+
+type Props = {
+  orgSlug: string;
+  /** /<org>/evidence in the app, /audit/<org>/evidence in the portal. */
+  basePath: string;
+  records: EvidenceRecord[];
+  next: string | null;
+  params: EvidenceParams;
+  criteria: readonly string[];
+  tests: readonly { id: string; title: string }[];
+  /** Export buttons and the like, shown beside the filters. */
+  actions?: ReactNode;
+};
+
+/**
+ * The evidence explorer (TDD T12): every ledger record, newest first, filtered by control, test
+ * and date range, with both hashes. Filters, the page and the open record live in the URL.
+ */
+export function EvidenceExplorer({ orgSlug, basePath, records, next, params, criteria, tests, actions }: Props) {
+  const router = useRouter();
+  const [openId, setOpenId] = useOptimistic(params.r);
+  const href = (p: Partial<EvidenceParams>) => evidenceHref(basePath, { ...params, ...p });
+  const go = (p: Partial<EvidenceParams>, mode: "push" | "replace" = "replace") =>
+    startTransition(() => {
+      if (p.r !== undefined) setOpenId(p.r);
+      router[mode](href(p), { scroll: false });
+    });
+  // A new filter starts from the newest record again.
+  const filter = (p: Partial<EvidenceParams>) => go({ ...p, before: null, r: null });
+  const filtered = isFiltered(params);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end gap-3">
+        <Field id="evidence-criterion" label="Control" className="w-36">
+          <Select id="evidence-criterion" value={params.criterion ?? ""} onChange={(e) => filter({ criterion: e.target.value || null })}>
+            <option value="">Any control</option>
+            {criteria.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field id="evidence-test" label="Test" className="w-72">
+          <Select id="evidence-test" value={params.test ?? ""} onChange={(e) => filter({ test: e.target.value || null })}>
+            <option value="">Any test</option>
+            {tests.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.id} · {t.title}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field id="evidence-from" label="From" className="w-40">
+          <Input id="evidence-from" type="date" value={params.from ?? ""} max={params.to ?? undefined} onChange={(e) => filter({ from: e.target.value || null })} />
+        </Field>
+        <Field id="evidence-to" label="To" className="w-40">
+          <Input id="evidence-to" type="date" value={params.to ?? ""} min={params.from ?? undefined} onChange={(e) => filter({ to: e.target.value || null })} />
+        </Field>
+        {actions ? <div className="ml-auto flex gap-2">{actions}</div> : null}
+      </div>
+
+      {records.length === 0 ? (
+        <Card className="flex flex-col items-start gap-3 px-6 py-8">
+          <p className="text-body font-medium">{filtered ? "No records match these filters." : params.before ? "No older records." : "No evidence yet."}</p>
+          <p className="text-body text-ink-muted">
+            {filtered ? "Try another control, test or a wider date range." : "Each test run adds a hash-chained record here. Connect an integration and the first run writes one."}
+          </p>
+          {filtered || params.before ? (
+            <Button asChild variant="secondary" size="sm">
+              <Link href={evidenceHref(basePath, { criterion: null, test: null, from: null, to: null, before: null, r: null })}>Show all records</Link>
+            </Button>
+          ) : null}
+        </Card>
+      ) : (
+        <Card>
+          <Table aria-label="Evidence records">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-20">Seq</TableHead>
+                <TableHead>Recorded</TableHead>
+                <TableHead>Test</TableHead>
+                <TableHead>Result</TableHead>
+                <TableHead>Hash</TableHead>
+                <TableHead>Previous hash</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {records.map((r) => (
+                <TableRow key={r.id} data-testid={`record-${r.seq}`}>
+                  <TableCell className="font-mono text-mono tabular-nums">
+                    <Link
+                      href={href({ r: r.id })}
+                      scroll={false}
+                      aria-label={`Open record ${r.seq}`}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                        e.preventDefault();
+                        go({ r: r.id }, "push");
+                      }}
+                      className="hover:underline"
+                    >
+                      #{r.seq}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{formatDateTime(r.recordedAt)}</TableCell>
+                  <TableCell className="max-w-80">
+                    <span className="block truncate">
+                      <span className="font-mono text-mono">{r.testId}</span> <span className="text-ink-muted">{r.testTitle}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge tone={RUN_STATUS[r.status].tone}>{RUN_STATUS[r.status].label}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <HashChip hash={r.hash} label={`Record ${r.seq} hash`} />
+                  </TableCell>
+                  <TableCell>
+                    <HashChip hash={r.prevHash} label={`Record ${r.seq} previous hash`} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {next || params.before ? (
+            <nav aria-label="Evidence pages" className="flex justify-between border-t border-line px-3 py-2 text-dense">
+              {params.before ? (
+                <Link className="text-accent hover:underline" href={href({ before: null, r: null })}>
+                  Newest records
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next ? (
+                <Link className="text-accent hover:underline" href={href({ before: next, r: null })}>
+                  Older records
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </Card>
+      )}
+
+      <Drawer open={openId !== null} onOpenChange={(open) => (open ? null : go({ r: null }))} modal={false}>
+        {openId ? <PayloadDrawer key={openId} orgSlug={orgSlug} recordId={openId} /> : null}
+      </Drawer>
+    </div>
+  );
+}
