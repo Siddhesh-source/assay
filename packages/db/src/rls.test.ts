@@ -11,6 +11,8 @@ import * as s from "./schema";
 import { closeTenantPool, withTenant } from "./tenant";
 
 const APPEND_ONLY = ["evidence", "audit_log", "chain_heads"];
+/** Records that may be deleted (retention) but never rewritten. */
+const NO_UPDATE = ["agent_runs"];
 const PERMISSION_DENIED = "42501"; // also the code for an RLS WITH CHECK violation
 
 type Fixture = { orgId: string; userId: string; integrationId: string; testRunId: string; findingId: string };
@@ -26,6 +28,7 @@ const factories: [PgTable, (f: Fixture) => Record<string, unknown>][] = [
   [s.findings, (f) => ({ id: f.findingId, orgId: f.orgId, testId: "GH-01", resourceRef: newId(), severity: "high", firstSeenRun: f.testRunId, lastSeenRun: f.testRunId })],
   [s.remediations, (f) => ({ id: newId(), orgId: f.orgId, findingId: f.findingId })],
   [s.documents, (f) => ({ id: newId(), orgId: f.orgId, kind: "policy", title: "Access control", version: 1, body: "…" })],
+  [s.agentRuns, (f) => ({ id: newId(), orgId: f.orgId, agent: "agent.explain", promptVersion: "1", provider: "fake", model: "m", inputSha256: "0".repeat(64), output: {}, valid: true, tokensIn: 0, tokensOut: 0, latencyMs: 0 })],
   [s.chainHeads, (f) => ({ id: newId(), orgId: f.orgId, date: `20${Math.floor(10 + Math.random() * 89)}-01-01`, seq: 1n, hash: Buffer.alloc(32) })],
 ];
 const factoryByName = new Map(factories.map(([table, make]) => [getTableName(table), { table, make }]));
@@ -107,7 +110,8 @@ describe("row-level security", () => {
     expect(await asA(sql`select 1 from ${t}`)).toEqual({ rows: 1 });
 
     const writeDenied = APPEND_ONLY.includes(name) ? { code: PERMISSION_DENIED } : { rows: 0 };
-    expect(await asA(sql`update ${t} set org_id = org_id where org_id = ${b.orgId}`)).toEqual(writeDenied);
+    const updateDenied = NO_UPDATE.includes(name) ? { code: PERMISSION_DENIED } : writeDenied;
+    expect(await asA(sql`update ${t} set org_id = org_id where org_id = ${b.orgId}`)).toEqual(updateDenied);
     expect(await asA(sql`delete from ${t} where org_id = ${b.orgId}`)).toEqual(writeDenied);
 
     const factory = factoryByName.get(name);
