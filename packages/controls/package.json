@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Control tests, one file per test, plus the registry.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./fixtures/*": "./src/aws/fixtures/*"
   },
   "scripts": {
     "lint": "eslint .",

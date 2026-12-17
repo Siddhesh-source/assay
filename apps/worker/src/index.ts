@@ -1,10 +1,22 @@
 // Assay worker: runs connectors, control tests and agents (docs/tdd.md "Jobs, scheduling and retries").
-import { z } from "zod";
+import { createAwsSts, snapshotAws } from "@assay/connectors";
+import { createS3Storage } from "@assay/ledger";
+import { parseEnv } from "./env";
 import { log } from "./log";
 import { startWorker } from "./worker";
 
-const env = z.object({ DATABASE_URL: z.url() }).parse(process.env);
-const worker = await startWorker(env.DATABASE_URL);
+const env = parseEnv(process.env);
+const storage = createS3Storage({
+  bucket: env.ASSAY_S3_BUCKET,
+  endpoint: env.ASSAY_S3_ENDPOINT,
+  region: env.ASSAY_S3_REGION,
+  forcePathStyle: Boolean(env.ASSAY_S3_ENDPOINT),
+  credentials:
+    env.ASSAY_S3_ACCESS_KEY_ID && env.ASSAY_S3_SECRET_ACCESS_KEY
+      ? { accessKeyId: env.ASSAY_S3_ACCESS_KEY_ID, secretAccessKey: env.ASSAY_S3_SECRET_ACCESS_KEY }
+      : undefined,
+});
+const worker = await startWorker(env.DATABASE_URL, { storage, sts: createAwsSts(env.ASSAY_AWS_REGION), snapshotAws });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
