@@ -1,4 +1,4 @@
-import type { FindingDetail, FindingRow } from "@assay/views";
+import type { FindingDetail, FindingRow, FixDetail } from "@assay/views";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FindingsParams } from "../../lib/findings-params";
@@ -31,6 +31,21 @@ const detail = (n: number, over: Partial<FindingDetail> = {}): FindingDetail => 
   observed: { status: "ok", values: { blockPublicAcls: false, bucket: "bucket-1" } },
   evidence: [{ id: "e1", seq: "42", hash: "ab".repeat(32), recordedAt: "2026-12-17T10:00:00Z", run: "latest" }],
   history: [{ id: "r1", status: "fail", finishedAt: "2026-12-17T10:00:00Z" }],
+  ...over,
+});
+
+const fixOf = (over: Partial<FixDetail> = {}): FixDetail => ({
+  id: "0190f4c0-0000-7000-8000-0000000000f1",
+  status: "proposed",
+  reason: null,
+  risk: "low",
+  repository: "acme/infra",
+  baseBranch: "main",
+  prTitle: "fix(security): block public access to bucket-1",
+  prBody: "## What\nBlocks public access.",
+  prUrl: null,
+  checks: [{ name: "guardrails", status: "pass", detail: "6 changed lines." }, { name: "validate", status: "skipped", detail: "No provider mirror." }],
+  files: [{ path: "infra/s3.tf", created: false, added: 1, removed: 1, rows: [{ kind: "row", left: { no: 2, text: "acl = public-read", kind: "del" }, right: { no: 2, text: "acl = private", kind: "add" } }] }],
   ...over,
 });
 
@@ -164,7 +179,7 @@ describe("finding drawer", () => {
     const { rerender } = view({ params: { ...base, f: id(1) }, detail: null });
     expect(screen.getByRole("dialog", { name: "Loading finding…" })).toBeTruthy();
     const props = { orgSlug: "acme", findings: rows, more: false, params: { ...base, f: id(1) }, canFix: true };
-    rerender(<FindingsView {...props} detail={detail(1, { explanation: null, observed: { status: "unavailable", reason: "The evidence object is missing from the store." }, fix: { id: "x", status: "requested" } })} />);
+    rerender(<FindingsView {...props} detail={detail(1, { explanation: null, observed: { status: "unavailable", reason: "The evidence object is missing from the store." }, fix: fixOf({ status: "requested", files: [], checks: [], prTitle: null }) })} />);
     expect(screen.getByText(/^Explaining…/)).toBeTruthy();
     expect(screen.getByText("The evidence object is missing from the store.")).toBeTruthy();
     expect(screen.getByText("Fix requested. Assay is drafting it.")).toBeTruthy();
@@ -173,6 +188,38 @@ describe("finding drawer", () => {
     expect(screen.getByText("This one needs a change outside your code.")).toBeTruthy();
     rerender(<FindingsView {...props} canFix={false} detail={detail(1)} />);
     expect(screen.getByText("Ask an engineer or admin to draft a fix.")).toBeTruthy();
+  });
+
+  it("reviews a proposed fix in its tab and approves it", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ id: fixOf().id, status: "approved", prUrl: null }));
+    vi.stubGlobal("fetch", fetchMock);
+    view({ params: { ...base, f: id(1) }, detail: detail(1, { status: "fix_proposed", fix: fixOf() }) });
+    const drawer = screen.getByRole("dialog", { name: "Bucket 1 is public" });
+    await act(async () => void fireEvent.mouseDown(within(drawer).getByRole("tab", { name: "Proposed fix" }), { button: 0 }));
+    const panel = within(drawer).getByRole("tabpanel");
+    expect(within(panel).getByRole("table", { name: "Changes to infra/s3.tf" })).toBeTruthy();
+    expect(within(panel).getByText("Low risk")).toBeTruthy();
+    expect(within(panel).getByText("fix(security): block public access to bucket-1")).toBeTruthy();
+    expect(within(panel).getByText("Skipped")).toBeTruthy();
+    await act(async () => void fireEvent.click(within(drawer).getByRole("button", { name: "Approve and open PR" })));
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/v1/orgs/acme/remediations/${fixOf().id}/approve`);
+    expect(router.refresh).toHaveBeenCalled();
+    expect(screen.getByText("Fix approved. Assay is opening the pull request.")).toBeTruthy();
+  });
+
+  it("explains a fix that needs a person, and shows other fix states without actions", async () => {
+    const props = { orgSlug: "acme", findings: rows, more: false, params: { ...base, f: id(1) }, canFix: true };
+    const reason = "No Terraform in your connected GitHub accounts defines \"bucket-1\" (aws_s3_bucket).";
+    const { rerender } = render(<FindingsView {...props} detail={detail(1, { fix: fixOf({ status: "needs_human", reason, files: [], checks: [], prTitle: null }) })} />);
+    await act(async () => void fireEvent.mouseDown(screen.getByRole("tab", { name: "Proposed fix" }), { button: 0 }));
+    expect(screen.getByText(reason)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Draft again/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Discard" })).toBeTruthy();
+    rerender(<FindingsView {...props} detail={detail(1, { fix: fixOf({ status: "approved", prUrl: "https://github.com/acme/infra/pull/9" }) })} />);
+    expect(screen.getByText("Pull request opened.")).toBeTruthy();
+    rerender(<FindingsView {...props} canFix={false} detail={detail(1, { fix: fixOf() })} />);
+    expect(screen.getByText("A drafted fix is waiting for an engineer or admin to review.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Approve/ })).toBeNull();
   });
 
   it("shows why a fix request failed", async () => {

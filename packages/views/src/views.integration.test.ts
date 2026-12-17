@@ -1,6 +1,7 @@
 import { closeTenantPool, findings, integrations, newId, orgs, remediations, testRuns, withTenant } from "@assay/db";
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import { appendEvidence, createMemoryStorage } from "@assay/ledger";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getFinding, listFindings } from "./findings";
 import { evidenceStreak, getReadiness } from "./readiness";
@@ -174,7 +175,31 @@ describe("getFinding", () => {
 
     const fixId = newId();
     await withTenant(orgId, (tx) => tx.insert(remediations).values({ id: fixId, orgId, findingId: id, status: "requested" }));
-    expect((await getFinding(orgId, id, storage))?.fix).toEqual({ id: fixId, status: "requested" });
+    expect((await getFinding(orgId, id, storage))?.fix).toMatchObject({ id: fixId, status: "requested", files: [], checks: [], prTitle: null });
+
+    // A drafted fix comes with its split diff and checks; a later discarded one is skipped.
+    const before = 'resource "aws_s3_bucket" "b" {\n  bucket = "logs"\n}';
+    const after = `${before}\n\nresource "aws_s3_bucket_versioning" "b" {\n  bucket = aws_s3_bucket.b.id\n}`;
+    await withTenant(orgId, async (tx) => {
+      await tx
+        .update(remediations)
+        .set({
+          status: "proposed",
+          risk: "low",
+          repository: "acme/infra",
+          baseBranch: "main",
+          prTitle: "fix(security): version the logs bucket",
+          prBody: "## What",
+          changes: [{ path: "infra/s3.tf", before, after, created: false, blobSha: "b1" }],
+          checks: [{ name: "fmt", status: "pass", detail: "Formatted." }],
+        })
+        .where(eq(remediations.id, fixId));
+      await tx.insert(remediations).values({ id: newId(), orgId, findingId: id, status: "rejected", createdAt: new Date(Date.now() + 60_000) });
+    });
+    const fix = (await getFinding(orgId, id, storage))?.fix;
+    expect(fix).toMatchObject({ id: fixId, status: "proposed", risk: "low", repository: "acme/infra", prTitle: "fix(security): version the logs bucket", checks: [{ name: "fmt", status: "pass" }] });
+    expect(fix?.files).toMatchObject([{ path: "infra/s3.tf", created: false, added: 4, removed: 0 }]);
+    expect(fix?.files[0]?.rows.at(-1)).toEqual({ kind: "row", left: null, right: { no: 7, text: "}", kind: "add" } });
 
     expect((await getFinding(orgId, id, null))?.observed).toEqual({ status: "unavailable", reason: "The evidence store isn't configured on this server." });
     expect(await getFinding(await org(), id, storage)).toBeNull();

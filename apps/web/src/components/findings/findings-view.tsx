@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Card, Drawer, Field, Kbd, Select, SeverityDot, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
-import type { FindingDetail, FindingRow } from "@assay/views";
+import type { FindingDetail, FindingRow, FixDetail } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect, useOptimistic, useState } from "react";
@@ -67,7 +67,7 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
   const draftFix = useCallback(
     async (finding: Pick<FindingRow, "id" | "headline" | "fixable" | "status">) => {
       if (!canFix || !finding.fixable || finding.status === "resolved" || finding.status === "accepted_risk") return;
-      setFixState({ kind: "sending" });
+      setFixState({ kind: "sending", action: "draft" });
       try {
         await api(`/api/v1/orgs/${encodeURIComponent(orgSlug)}/findings/${finding.id}/remediations`, { method: "POST", body: {} });
         setFixState({ kind: "idle" });
@@ -80,6 +80,23 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
       }
     },
     [canFix, orgSlug, router],
+  );
+
+  const decideFix = useCallback(
+    async (fix: FixDetail, decision: "approve" | "discard") => {
+      setFixState({ kind: "sending", action: decision });
+      try {
+        await api(`/api/v1/orgs/${encodeURIComponent(orgSlug)}/remediations/${fix.id}/${decision}`, { method: "POST", body: {} });
+        setFixState({ kind: "idle" });
+        setAnnouncement(decision === "approve" ? "Fix approved. Assay is opening the pull request." : "Fix discarded.");
+        router.refresh();
+      } catch (error) {
+        const message = error instanceof ApiError ? error.message : `Couldn't ${decision} the fix. Try again.`;
+        setFixState({ kind: "error", message });
+        setAnnouncement(message);
+      }
+    },
+    [orgSlug, router],
   );
 
   useEffect(() => {
@@ -217,7 +234,7 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
           if (!isOpen) navigate({ f: null }, "replace");
         }}
       >
-        {openId !== null ? <FindingDrawer detail={detail?.id === openId ? detail : null} canFix={canFix} fixState={fixState} onDraftFix={() => detail && void draftFix(detail)} /> : null}
+        {openId !== null ? <FindingDrawer detail={detail?.id === openId ? detail : null} canFix={canFix} fixState={fixState} onDraftFix={() => detail && void draftFix(detail)} onDecide={(fix, decision) => void decideFix(fix, decision)} /> : null}
       </Drawer>
     </div>
   );
