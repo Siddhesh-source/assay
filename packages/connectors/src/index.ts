@@ -18,3 +18,6 @@ export { createKmsKeyService, createMemoryKeyService, openSecret, sealSecret, ty
 export { appJwt, getInstallation, GitHubError, GitHubRateLimitedError, installationToken, type Fetch, type Installation } from "./github/client";
 export { GitHubRepo, GitHubSnapshot } from "./github/snapshot-schema";
 export { MERGED_PR_WINDOW_DAYS, snapshotGitHub } from "./github/snapshot";
+export { readState, signState, type ConnectState } from "./state";
+export { exchangeUserCode, userInstallations, type UserInstallation } from "./github/oauth";
+export { completeGitHubInstall, GitHubConfig, registerGitHubInstallation, revokeGitHubInstallation, verifyWebhookSignature, webhookAction, type WebhookAction } from "./github/integration";

@@ -89,6 +89,7 @@ export const AUDIT_ACTIONS = [
   "integration.registered",
   "integration.verified",
   "integration.verify_failed",
+  "integration.revoked",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
