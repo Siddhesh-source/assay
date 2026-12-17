@@ -22,6 +22,8 @@ export type Readiness = {
   controls: { passing: number; total: number };
   /** Open or fix-proposed findings of critical or high severity. */
   urgentOpen: number;
+  /** All open or fix-proposed findings. */
+  openFindings: number;
   /** Consecutive UTC days, up to today (or yesterday before today's first run), with evidence recorded. */
   evidenceDays: number;
   families: FamilySummary[];
@@ -89,6 +91,7 @@ export async function getReadiness(orgId: string, now: Date = new Date()): Promi
       .select({ n: count() })
       .from(findings)
       .where(and(inArray(findings.status, ["open", "fix_proposed"]), inArray(findings.severity, ["critical", "high"])));
+    const [open] = await tx.select({ n: count() }).from(findings).where(inArray(findings.status, ["open", "fix_proposed"]));
 
     const [mostUrgent] = await tx
       .select()
@@ -118,6 +121,7 @@ export async function getReadiness(orgId: string, now: Date = new Date()): Promi
       lastRunAt: known.reduce<Date | null>((max, r) => (max && max > r.finished_at ? max : new Date(r.finished_at)), null)?.toISOString() ?? null,
       controls: share(known.map((r) => r.status)),
       urgentOpen: urgent?.n ?? 0,
+      openFindings: open?.n ?? 0,
       evidenceDays: evidenceStreak(evidenceDays.rows.map((r) => r.d), now),
       families,
       pinned: mostUrgent ? toRow(mostUrgent) : null,

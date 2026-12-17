@@ -82,6 +82,7 @@ describe("getReadiness", () => {
 
     const r = await getReadiness(orgId, now);
     expect(r.urgentOpen).toBe(3);
+    expect(r.openFindings).toBe(4);
     expect(r.pinned).toMatchObject({ id: oldCritical, severity: "critical", headline: "Root account has MFA and no access keys", explained: false });
   });
 
@@ -92,6 +93,7 @@ describe("getReadiness", () => {
       lastRunAt: null,
       controls: { passing: 0, total: 0 },
       urgentOpen: 0,
+      openFindings: 0,
       evidenceDays: 0,
       families: [
         { id: "CC6", name: "Access", passing: 0, total: 0, trend: Array<null>(14).fill(null) },
