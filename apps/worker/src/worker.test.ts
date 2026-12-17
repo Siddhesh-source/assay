@@ -4,7 +4,8 @@ import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import type { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runSweep } from "./sweep";
-import { startWorker, SWEEP_CRON } from "./worker";
+import { fanOutChainHeads, previousUtcDate } from "./ledger";
+import { LEDGER_DAILY_CRON, startWorker, SWEEP_CRON } from "./worker";
 
 let testDb: TestDatabase;
 let boss: PgBoss;
@@ -57,6 +58,24 @@ describe("hourly sweep", () => {
   });
 });
 
+describe("daily chain heads", () => {
+  it("publishes for the UTC day before", () => {
+    expect(previousUtcDate(new Date("2026-12-17T00:05:00Z"))).toBe("2026-12-16");
+    expect(previousUtcDate(new Date("2027-01-01T00:05:00Z"))).toBe("2026-12-31");
+    expect(previousUtcDate(new Date("2028-03-01T23:59:00+05:30"))).toBe("2028-02-29");
+  });
+
+  it("enqueues one publish job per org, and a re-run adds none", async () => {
+    const now = new Date("2026-12-17T00:05:00Z");
+    const first = await fanOutChainHeads(boss, now);
+    expect(first.date).toBe("2026-12-16");
+    const queued = await boss.findJobs("ledger.publish-head", { data: { date: "2026-12-16" }, queued: true });
+    expect(queued).toHaveLength(first.orgs);
+    await fanOutChainHeads(boss, now);
+    expect(await boss.findJobs("ledger.publish-head", { data: { date: "2026-12-16" }, queued: true })).toHaveLength(first.orgs);
+  });
+});
+
 describe("worker", () => {
   it("boots on a fresh database, schedules the sweep at minute 7 and stops cleanly", async () => {
     const fresh = await startTestDatabase();
@@ -64,8 +83,8 @@ describe("worker", () => {
       const worker = await startWorker(fresh.appUrl);
       const probe = createBoss(fresh.appUrl, "client");
       await probe.start();
-      const schedules = await probe.getSchedules("sweep.hourly");
-      expect(schedules).toEqual([expect.objectContaining({ name: "sweep.hourly", cron: SWEEP_CRON, timezone: "UTC" })]);
+      expect(await probe.getSchedules("sweep.hourly")).toEqual([expect.objectContaining({ cron: SWEEP_CRON, timezone: "UTC" })]);
+      expect(await probe.getSchedules("ledger.daily")).toEqual([expect.objectContaining({ cron: LEDGER_DAILY_CRON, timezone: "UTC" })]);
       await probe.stop({ graceful: false });
       await worker.stop();
     } finally {
