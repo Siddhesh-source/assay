@@ -29,4 +29,15 @@ export {
   type EvidenceRecord,
 } from "./evidence";
 export { getControlMatrix, type ControlRow, type ControlTest, type TestStanding } from "./controls";
+export {
+  getPolicy,
+  getProfile,
+  listPolicies,
+  type CompanyProfile,
+  type PolicyDetail,
+  type PolicyDocument,
+  type PolicyRow,
+  type PolicyStatus,
+  type PolicyVersion,
+} from "./policies";
 export { evidenceStreak, getReadiness, TREND_DAYS, type FamilySummary, type Readiness } from "./readiness";

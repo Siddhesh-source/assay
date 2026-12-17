@@ -27,7 +27,8 @@ const factories: [PgTable, (f: Fixture) => Record<string, unknown>][] = [
   [s.evidence, (f) => ({ seq: BigInt(Date.now()), orgId: f.orgId, id: newId(), testRunId: f.testRunId, payloadKey: "k", payloadSha256: Buffer.alloc(32), prevHash: Buffer.alloc(32), hash: Buffer.alloc(32), recordedAt: new Date() })],
   [s.findings, (f) => ({ id: f.findingId, orgId: f.orgId, testId: "GH-01", resourceRef: newId(), severity: "high", firstSeenRun: f.testRunId, lastSeenRun: f.testRunId })],
   [s.remediations, (f) => ({ id: newId(), orgId: f.orgId, findingId: f.findingId })],
-  [s.documents, (f) => ({ id: newId(), orgId: f.orgId, kind: "policy", title: "Access control", version: 1, body: "…" })],
+  [s.documents, (f) => ({ id: newId(), orgId: f.orgId, kind: "policy", policyKey: "access-control", title: "Access control", version: 1, body: "…" })],
+  [s.orgProfiles, (f) => ({ orgId: f.orgId, headcount: 20, stack: ["AWS"] })],
   [s.agentRuns, (f) => ({ id: newId(), orgId: f.orgId, agent: "agent.explain", promptVersion: "1", provider: "fake", model: "m", inputSha256: "0".repeat(64), output: {}, valid: true, tokensIn: 0, tokensOut: 0, latencyMs: 0 })],
   [s.chainHeads, (f) => ({ id: newId(), orgId: f.orgId, date: `20${Math.floor(10 + Math.random() * 89)}-01-01`, seq: 1n, hash: Buffer.alloc(32) })],
 ];

@@ -101,6 +101,10 @@ export const AUDIT_ACTIONS = [
   "evidence.viewed",
   "evidence.exported",
   "ledger.verified",
+  "policy.draft_requested",
+  "policy.edited",
+  "policy.approved",
+  "profile.updated",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

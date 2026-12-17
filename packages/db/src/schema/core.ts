@@ -169,7 +169,14 @@ export const remediations = pgTable(
   ],
 );
 
-/** Versioned: a new version is a new row. */
+export const DOCUMENT_STATUSES = ["drafting", "draft", "failed", "approved"] as const;
+export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
+
+/**
+ * Versioned: a new version is a new row. A policy version is drafted by the agent (drafting, then
+ * draft or failed) or saved by a person (draft); a person approves it. Only status, the agent's
+ * output on a drafting row, and the approval fields change after insert.
+ */
 export const documents = pgTable(
   "documents",
   {
@@ -180,10 +187,39 @@ export const documents = pgTable(
     version: integer("version").notNull(),
     body: text("body").notNull(),
     citations: jsonb("citations").$type<unknown[]>().notNull().default([]),
+    /** Which of the standard policies this is (policies only). */
+    policyKey: text("policy_key"),
+    status: text("status").$type<DocumentStatus>().notNull().default("draft"),
+    /** [{ heading, body_md }] for policies. */
+    sections: jsonb("sections").$type<{ heading: string; body_md: string }[]>().notNull().default([]),
+    openQuestions: jsonb("open_questions").$type<string[]>().notNull().default([]),
+    author: text("author").$type<"agent" | "human">().notNull().default("human"),
+    createdBy: uuid("created_by").references(() => users.id),
+    approvedBy: uuid("approved_by").references(() => users.id),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    /** Why the agent couldn't draft it, in plain words. */
+    error: text("error"),
     createdAt: createdAt(),
   },
-  (t) => [check("documents_kind", sql`${t.kind} in ('policy', 'questionnaire_answer')`)],
+  (t) => [
+    check("documents_kind", sql`${t.kind} in ('policy', 'questionnaire_answer')`),
+    check("documents_status", sql`${t.status} in ('drafting', 'draft', 'failed', 'approved')`),
+    check("documents_author", sql`${t.author} in ('agent', 'human')`),
+    check("documents_policy_key", sql`(${t.kind} = 'policy') = (${t.policyKey} is not null)`),
+    unique("documents_policy_version").on(t.orgId, t.policyKey, t.version),
+  ],
 );
+
+/** What the policy agent knows about the company beyond its integrations. One row per org. */
+export const orgProfiles = pgTable("org_profiles", {
+  orgId: uuid("org_id")
+    .primaryKey()
+    .references(() => orgs.id),
+  headcount: integer("headcount"),
+  stack: jsonb("stack").$type<string[]>().notNull().default([]),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 /** Daily published head of each org's evidence chain. Insert-only for app_user. */
 export const chainHeads = pgTable(
