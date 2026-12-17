@@ -16,7 +16,7 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
   await expect(page.getByText("No AWS accounts yet.")).toBeVisible();
 
   // An account where the stack was never deployed: verify fails with the reason, the row stays pending.
-  await page.getByLabel("Account ID").fill("9999 9999 9999");
+  await page.getByLabel("Account ID", { exact: true }).fill("9999 9999 9999");
   await page.getByRole("button", { name: "Continue" }).click();
   const externalId = page.locator("code").filter({ hasText: /^[0-9a-f]{64}$/ });
   await expect(externalId).toBeVisible();
@@ -29,7 +29,7 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
 
   // A deployed account verifies.
   await page.getByRole("button", { name: "Connect AWS account" }).click();
-  await page.getByLabel("Account ID").fill("123456789012");
+  await page.getByLabel("Account ID", { exact: true }).fill("123456789012");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Verify connection" }).click();
   await expect(page.getByText("Connected. Assay can read account 123456789012.")).toBeVisible();
