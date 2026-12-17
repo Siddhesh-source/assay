@@ -18,3 +18,6 @@ are narrow and named here so a reviewer can find them.
 
 `orgs` has no `org_id` and no RLS; app code reads it by slug before it knows the
 tenant. Membership is always checked inside `withTenant` afterwards.
+
+**Since T5:** a third definer function, `sweep_targets()`, lists active
+integrations for the hourly sweep. See 0006.

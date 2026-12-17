@@ -33,6 +33,7 @@
   "dependencies": {
     "drizzle-orm": "catalog:",
     "pg": "catalog:",
-    "uuid": "catalog:"
+    "uuid": "catalog:",
+    "zod": "catalog:"
   }
 }
