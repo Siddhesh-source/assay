@@ -20,5 +20,8 @@
     "vite": "catalog:",
     "vitest": "catalog:",
     "yaml": "catalog:"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sts": "catalog:"
   }
 }
