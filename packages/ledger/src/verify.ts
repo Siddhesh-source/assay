@@ -1,5 +1,5 @@
 import { evidence, withTenant } from "@assay/db";
-import { and, asc, eq, gte } from "drizzle-orm";
+import { and, asc, eq, gte, max } from "drizzle-orm";
 import { genesisHash, payloadKey, recordHash, sha256 } from "./hash";
 import type { ObjectStorage } from "./storage";
 
@@ -13,7 +13,7 @@ const DOWNLOADS_AT_ONCE = 25;
  * Walks the org's chain in pages of 1,000 from `fromSeq` (default 1) and re-downloads every payload,
  * so a swapped file in storage is caught as well as an edited row. Returns the first broken record.
  */
-export async function verifyChain(orgId: string, options: { storage: ObjectStorage; fromSeq?: bigint }): Promise<VerifyResult> {
+export async function verifyChain(orgId: string, options: { storage: ObjectStorage; fromSeq?: bigint; /** Called after each record checks out. */ onProgress?: (seq: bigint) => void }): Promise<VerifyResult> {
   const { storage } = options;
   let expected = options.fromSeq ?? 1n;
   let prev: Buffer = genesisHash(orgId);
@@ -44,6 +44,7 @@ export async function verifyChain(orgId: string, options: { storage: ObjectStora
       if (!recordHash(prev, r.payloadSha256, r).equals(r.hash)) return broken(r.seq, "Its hash doesn't match its contents, so the record was edited.");
       prev = r.hash;
       head = { seq: r.seq, hash: r.hash };
+      options.onProgress?.(r.seq);
       expected += 1n;
     }
   }
@@ -64,4 +65,10 @@ async function download(storage: ObjectStorage, keys: string[]): Promise<Map<str
     });
   }
   return found;
+}
+
+/** The last seq in the org's chain (0 when empty): how far a full verify has to go. */
+export async function chainLength(orgId: string): Promise<bigint> {
+  const [row] = await withTenant(orgId, (tx) => tx.select({ last: max(evidence.seq) }).from(evidence).where(eq(evidence.orgId, orgId)));
+  return row?.last ?? 0n;
 }

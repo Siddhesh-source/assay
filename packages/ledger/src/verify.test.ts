@@ -5,7 +5,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appendEvidence } from "./append";
 import { createMemoryStorage } from "./storage";
-import { verifyChain } from "./verify";
+import { chainLength, verifyChain } from "./verify";
 
 let testDb: TestDatabase;
 
@@ -59,6 +59,20 @@ describe("verifyChain", () => {
     const result = await verifyChain(orgId, { storage });
     expect(result).toMatchObject({ ok: true, head: { seq: 2345n } });
   }, 120_000);
+
+  it("reports progress record by record, in order, up to the break", async () => {
+    const { orgId, storage, keys } = await chainOf(12);
+    expect(await chainLength(orgId)).toBe(12n);
+    const seen: bigint[] = [];
+    await verifyChain(orgId, { storage, onProgress: (seq) => seen.push(seq) });
+    expect(seen).toEqual(Array.from({ length: 12 }, (_, i) => BigInt(i + 1)));
+
+    const key = keys[7] ?? "";
+    storage.objects.set(key, Buffer.from('{"i":0}'));
+    const upToBreak: bigint[] = [];
+    expect(await verifyChain(orgId, { storage, onProgress: (seq) => upToBreak.push(seq) })).toMatchObject({ ok: false, brokenAt: 8n });
+    expect(upToBreak.at(-1)).toBe(7n);
+  });
 
   it("verifies an empty chain", async () => {
     expect(await verifyChain(newId(), { storage: createMemoryStorage() })).toEqual({ ok: true, head: null });
