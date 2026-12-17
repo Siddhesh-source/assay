@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { explainAgent, explainProblems, type ExplainInput, type Explanation } from "./explain";
-import { parsePromptFile, renderTemplate } from "./prompt-file";
+import { composePrompt, parsePromptFile, parseSkillFile, renderTemplate } from "./prompt-file";
 
 const input: ExplainInput = {
   test: { id: "AWS-05", title: "S3 buckets block public access and encrypt by default", criteria: ["CC6.1", "CC6.6"] },
@@ -72,5 +72,18 @@ describe("explainProblems", () => {
   it("doesn't count an array index as an invented number", () => {
     const keys: ExplainInput = { ...input, result: { resourceRef: "arn:aws:iam::1:user/bob", observed: { activeKeys: [{ ageDays: 346 }], maxAgeDays: 90 } } };
     expect(explainProblems(keys, { ...good, headline: "Access key is 346 days old", what_we_saw: "activeKeys[0] shows ageDays = 346 while maxAgeDays is 90." })).toEqual([]);
+  });
+});
+
+describe("skills", () => {
+  it("composes skill modules into the system prompt and the version", () => {
+    const prompt = parsePromptFile("---\nagent: agent.x\nversion: 2\nskills: a, b\n---\n# SYSTEM\nDo the thing.\n# USER\n{{x}}");
+    expect(prompt.skills).toEqual(["a", "b"]);
+    const skill = (name: string) => parseSkillFile(`---\nskill: ${name}\nversion: 1\n---\nRules of ${name}.`);
+    const composed = composePrompt(prompt, [skill("a"), skill("b")]);
+    expect(composed.version).toBe("2+a@1+b@1");
+    expect(composed.system).toBe("Do the thing.\n\n## Skill: a\nRules of a.\n\n## Skill: b\nRules of b.");
+    expect(composePrompt({ ...prompt, skills: [] }, [])).toEqual({ ...prompt, skills: [] });
+    expect(() => parseSkillFile("no front matter")).toThrow("front matter");
   });
 });

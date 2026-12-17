@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { AgentSpec } from "./generate";
-import { citedIds, CONFIRM_MARKER, PolicyCitation, PolicySection, type PolicyTemplate } from "./policies";
+import { PolicyCitation, PolicySection, type PolicyTemplate } from "./policies";
+import { PolicyClaims } from "./policy-claims";
+import { structuralProblems } from "./policy-verify";
 import { loadPrompt, renderTemplate } from "./prompt-file";
-
-export const MAX_POLICY_WORDS = 900;
 
 export const PolicyInput = z.object({
   policy: z.object({ key: z.string(), title: z.string(), purpose: z.string(), criteria: z.array(z.string()), outline: z.array(z.string()).min(1) }),
@@ -12,6 +12,7 @@ export const PolicyInput = z.object({
 });
 export type PolicyInput = z.infer<typeof PolicyInput>;
 
+/** The rendered draft the worker stores: what people read and edit. */
 export const PolicyDraft = z.object({
   title: z.string().min(1).max(120),
   sections: z.array(PolicySection).min(1).max(12),
@@ -72,93 +73,25 @@ export function policyEvidence(input: {
   return items.map((item, i) => ({ id: `E${i + 1}`, ...item }));
 }
 
-// Names a policy may only use when cited evidence contains them. The profile's stack is added per input.
-const TOOLS = [
-  "AWS", "GitHub", "Google Workspace", "Google Cloud", "GCP", "Azure", "S3", "RDS", "IAM", "KMS", "CloudTrail", "GuardDuty",
-  "Dependabot", "Okta", "Slack", "Jira", "Linear", "Terraform", "1Password", "Datadog", "Sentry", "PagerDuty", "Kubernetes",
-  "Docker", "Cloudflare", "Vercel", "Heroku", "Notion", "Snyk", "Jamf", "Kandji", "Auth0", "Vault", "Splunk", "Opsgenie",
-];
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const sentences = (md: string) =>
-  md
-    .split(/\n+/)
-    .flatMap((line) => line.replace(/^\s*[-*]\s+/, "").split(/(?<=[.!?])\s+(?=[A-Z[])/))
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-// Whole tokens that would otherwise split into numbers: dates and test ids.
-const DATE = /\b\d{4}-\d{2}-\d{2}\b/g;
-const TEST_ID = /\b(?:AWS|GH|GW)-\d{2}\b/g;
-
-/** What a sentence states that must come from cited evidence: test ids, dates, tool names, numbers and settings. */
-export function claimsIn(sentence: string, stack: readonly string[]): string[] {
-  let text = sentence
-    .replace(CONFIRM_MARKER, " ")
-    .replace(/\[E\d+(?:\s*,\s*E\d+)*\]/g, " ")
-    .replace(/\bSOC\s*2\b/gi, " ")
-    .replace(/\b(?:CC|PI|A|C|P)\d+\.\d+\b/g, " ");
-  const ids = [...text.matchAll(TEST_ID)].map((m) => m[0]);
-  const dates = [...text.matchAll(DATE)].map((m) => m[0]);
-  text = text.replace(TEST_ID, " ").replace(DATE, " ");
-  const tools = [...new Set([...TOOLS, ...stack])].filter((t) => new RegExp(`(?<!\\w)${escape(t)}(?!\\w)`, "i").test(text));
-  const numbers = [...text.matchAll(NUMBER)].map((m) => m[0]);
-  const settings = [...text.matchAll(/`([^`]+)`|\b[a-z]+(?:[A-Z][a-z0-9]*)+\b/g)].map((m) => m[1] ?? m[0]);
-  return [...new Set([...ids, ...dates, ...tools, ...numbers, ...settings])];
-}
-
-const NUMBER = /(?<![\w.])\d+(?:\.\d+)?(?![\w.]*[a-z])/gi;
-
-/** Does the cited text back this claim? Numbers as whole tokens, names and settings as whole words. */
-function backs(cited: string, claim: string): boolean {
-  if (/^\d+(?:\.\d+)?$/.test(claim)) return [...cited.replace(DATE, " ").replace(TEST_ID, " ").matchAll(/\d+(?:\.\d+)?/g)].some((m) => m[0] === claim);
-  return new RegExp(`(?<!\\w)${escape(claim)}(?!\\w)`, "i").test(cited);
-}
-
-/**
- * The TDD's post-check: every citation exists, and a sentence that names a tool, number or setting
- * cites evidence that contains it. Also the outline, the length and no compliance verdicts.
- */
-export function policyProblems(input: PolicyInput, out: PolicyDraft): string[] {
-  const problems: string[] = [];
-  const byId = new Map(input.evidence.map((e) => [e.id, e.summary]));
-  const headings = out.sections.map((s) => s.heading.trim().toLowerCase());
-  const missing = input.policy.outline.filter((h) => !headings.includes(h.toLowerCase()));
-  if (missing.length) problems.push(`Use exactly the OUTLINE headings; missing: ${missing.join(", ")}.`);
-  const words = out.sections.reduce((n, s) => n + s.body_md.split(/\s+/).filter(Boolean).length, 0);
-  if (words > MAX_POLICY_WORDS) problems.push(`The draft has ${words} words; keep it under ${MAX_POLICY_WORDS}.`);
-  for (const section of out.sections) {
-    if (/<[a-z/][^>]*>|^#|\]\(/im.test(section.body_md)) problems.push(`"${section.heading}" uses headings, links or HTML; use paragraphs and "- " lists only.`);
-    for (const sentence of sentences(section.body_md)) {
-      const ids = citedIds(sentence);
-      const unknown = ids.filter((id) => !byId.has(id));
-      if (unknown.length) problems.push(`${unknown.join(", ")} isn't in the EVIDENCE list: "${sentence.slice(0, 120)}"`);
-      const cited = ids.map((id) => byId.get(id) ?? "").join(" ");
-      const unsupported = claimsIn(sentence, input.company.stack).filter((c) => !backs(cited, c));
-      if (unsupported.length) {
-        problems.push(
-          ids.length
-            ? `"${unsupported.join('", "')}" isn't in the evidence cited by: "${sentence.slice(0, 120)}". Cite the item that contains it or use an OWNER TO CONFIRM marker.`
-            : `Uncited "${unsupported.join('", "')}" in: "${sentence.slice(0, 120)}". Cite evidence that contains it or use an OWNER TO CONFIRM marker.`,
-        );
-      }
-    }
-  }
-  const all = out.sections.map((s) => s.body_md).join(" ");
-  if (/\b(?:is|are|we're|becomes?|be)\s+(?:fully\s+)?SOC\s*2\s+compliant\b/i.test(all)) problems.push('Don\'t say the company is "SOC 2 compliant"; only an auditor decides that.');
-  return problems;
-}
-
 const prompt = loadPrompt("policy");
 
-/** Agent 3 (docs/tdd.md): drafts one policy, citing evidence for every fact about the company. */
-export const policyAgent: AgentSpec<PolicyInput, PolicyDraft> = {
+/**
+ * Agent 3 (docs/tdd.md), the writer in the policy pipeline (policy-pipeline.ts): drafts one policy
+ * as structured sentences. Its own check is structural only (headings, length); each sentence is
+ * then verified by code and judged by a second agent, and only failing sentences are repaired.
+ */
+export const policyAgent: AgentSpec<PolicyInput, PolicyClaims> = {
   id: prompt.agent,
   promptVersion: prompt.version,
   tier: "careful",
-  temperature: 0.5,
+  // A cited document needs thought and little variety: a low-effort first pass was the main cause
+  // of rejected drafts in the first live eval.
+  temperature: 0.2,
+  reasoningEffort: "high",
+  // Reasoning tokens count toward this, and Groq reserves it against tokens-per-minute (8K on small tiers).
   maxTokens: 6000,
   input: PolicyInput,
-  output: PolicyDraft,
+  output: PolicyClaims,
   render: (input) => ({
     system: prompt.system,
     user: renderTemplate(prompt.user, {
@@ -168,5 +101,5 @@ export const policyAgent: AgentSpec<PolicyInput, PolicyDraft> = {
       evidence: input.evidence,
     }),
   }),
-  check: policyProblems,
+  check: structuralProblems,
 };

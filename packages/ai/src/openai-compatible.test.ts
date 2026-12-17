@@ -35,6 +35,13 @@ describe("OpenAI-compatible provider", () => {
     });
   });
 
+  it("lets a request's reasoning effort override the configured default", async () => {
+    const { fn, calls } = fakeFetch(() => ok("{}"));
+    const p = createOpenAICompatibleProvider({ baseUrl: "https://x.test/v1", model: "m", reasoningEffort: "low", fetch: fn });
+    await p.complete({ ...req, reasoningEffort: "high" });
+    expect(JSON.parse(String(calls[0]?.init.body))).toMatchObject({ reasoning_effort: "high" });
+  });
+
   it("sends no auth header or extras when not configured (Ollama)", async () => {
     const { fn, calls } = fakeFetch(() => ok(null));
     const p = createOpenAICompatibleProvider({ baseUrl: "http://localhost:11434/v1", model: "llama3.2", fetch: fn });
@@ -76,8 +83,16 @@ describe("providersFromEnv", () => {
     const route = providersFromEnv(AiEnv.parse({ AI_BASE_URL: "https://api.groq.com/openai/v1", AI_API_KEY: "k", AI_MODEL_FAST: "openai/gpt-oss-120b" }));
     expect(route?.("fast").model).toBe("openai/gpt-oss-120b");
     expect(route?.("careful")).toBe(route?.("fast"));
+    expect(route?.("check")).toBe(route?.("fast"));
     const split = providersFromEnv(AiEnv.parse({ AI_BASE_URL: "https://x.test/v1", AI_MODEL_FAST: "small", AI_MODEL_CAREFUL: "big" }));
     expect(split?.("careful").model).toBe("big");
+  });
+
+  it("routes the check tier to its own model, sharing a provider when models repeat", () => {
+    const route = providersFromEnv(AiEnv.parse({ AI_BASE_URL: "https://x.test/v1", AI_MODEL_FAST: "small", AI_MODEL_CAREFUL: "big", AI_MODEL_CHECK: "other-family" }));
+    expect(route?.("check").model).toBe("other-family");
+    const same = providersFromEnv(AiEnv.parse({ AI_BASE_URL: "https://x.test/v1", AI_MODEL_FAST: "m", AI_MODEL_CAREFUL: "m", AI_MODEL_CHECK: "m" }));
+    expect(same?.("check")).toBe(same?.("careful"));
   });
 
   it("refuses half a configuration", () => {

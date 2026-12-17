@@ -33,7 +33,8 @@ export function createOpenAICompatibleProvider(config: OpenAICompatibleConfig): 
       max_tokens: req.maxTokens,
       temperature: req.temperature,
       ...(req.json ? { response_format: { type: "json_object" } } : {}),
-      ...(config.reasoningEffort ? { reasoning_effort: config.reasoningEffort } : {}),
+      // Each agent sets its own effort: a one-paragraph explanation and a cited policy need different amounts of thought.
+      ...((req.reasoningEffort ?? config.reasoningEffort) ? { reasoning_effort: req.reasoningEffort ?? config.reasoningEffort } : {}),
     };
     let res: Response;
     try {

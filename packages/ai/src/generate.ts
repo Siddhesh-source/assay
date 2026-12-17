@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import type { z } from "zod";
-import type { Msg, ModelProvider, Usage } from "./provider";
+import type { Msg, ModelProvider, ReasoningEffort, Usage } from "./provider";
 import { assertNoSecrets } from "./secrets";
 
-export type Tier = "fast" | "careful";
+/** fast: short, cheap tasks. careful: the writing that matters. check: judging another agent's output. */
+export type Tier = "fast" | "careful" | "check";
 
 /** One agent: its prompt, its input and output schemas, and how hot it runs. */
 export type AgentSpec<I, O> = {
@@ -12,6 +13,8 @@ export type AgentSpec<I, O> = {
   tier: Tier;
   temperature: number;
   maxTokens: number;
+  /** For reasoning models; unset uses the provider's default (AI_REASONING_EFFORT). */
+  reasoningEffort?: ReasoningEffort;
   input: z.ZodType<I>;
   output: z.ZodType<O>;
   render(input: I): { system: string; user: string };
@@ -84,7 +87,7 @@ export async function generate<I, O>(agent: AgentSpec<I, O>, input: unknown, ctx
   let problems: string[] = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     const started = performance.now();
-    const res = await provider.complete({ system: prompt.system, messages, maxTokens: agent.maxTokens, temperature: agent.temperature, json: true });
+    const res = await provider.complete({ system: prompt.system, messages, maxTokens: agent.maxTokens, temperature: agent.temperature, reasoningEffort: agent.reasoningEffort, json: true });
     const latencyMs = Math.round(performance.now() - started);
     const result = await problemsOf(agent, typed, res.text);
     problems = result.problems;

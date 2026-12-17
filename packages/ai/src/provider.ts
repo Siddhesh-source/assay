@@ -1,6 +1,8 @@
 export type Msg = { role: "user" | "assistant"; content: string };
 export type Usage = { tokensIn: number; tokensOut: number };
-export type CompletionRequest = { system: string; messages: Msg[]; maxTokens: number; temperature: number; json?: boolean };
+export type ReasoningEffort = "low" | "medium" | "high";
+/** `reasoningEffort` overrides the provider's default for this call (reasoning models only). */
+export type CompletionRequest = { system: string; messages: Msg[]; maxTokens: number; temperature: number; json?: boolean; reasoningEffort?: ReasoningEffort };
 export type Completion = { text: string; usage: Usage };
 
 /** One model behind one API. Every model call in Assay goes through generate(), never straight here. */
