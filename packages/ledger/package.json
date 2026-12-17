@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Append and verify for the evidence hash chain. Built in T6.",
+  "description": "Append and verify for the evidence hash chain.",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -16,8 +16,15 @@
     "@assay/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
+    "testcontainers": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@assay/db": "workspace:*",
+    "@aws-sdk/client-s3": "catalog:",
+    "canonicalize": "catalog:",
+    "drizzle-orm": "catalog:"
   }
 }
