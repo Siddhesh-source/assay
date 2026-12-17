@@ -1,7 +1,9 @@
+import { can } from "@assay/auth";
 import { CRITERIA, listEvidence } from "@assay/views";
 import type { Metadata } from "next";
+import { ChainView } from "../../../components/evidence/chain-view";
 import { EvidenceExplorer } from "../../../components/evidence/evidence-explorer";
-import { filtersOf, parseEvidenceParams, TEST_OPTIONS } from "../../../lib/evidence-params";
+import { chainBlocks, filtersOf, parseEvidenceParams, TEST_OPTIONS } from "../../../lib/evidence-params";
 import { getSessionContext } from "../../../lib/server/session";
 
 export const metadata: Metadata = { title: "Evidence" };
@@ -12,14 +14,19 @@ export default async function EvidencePage({ params, searchParams }: Props) {
   const { org } = await params;
   const ctx = await getSessionContext(org);
   const p = parseEvidenceParams(await searchParams);
-  const page = await listEvidence(ctx.org.id, filtersOf(p));
+  const [page, blocks] = await Promise.all([listEvidence(ctx.org.id, filtersOf(p)), chainBlocks(ctx.org.id)]);
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-h1 font-semibold">Evidence</h1>
         <p className="text-dense text-ink-muted">Every test run, recorded in a hash chain. Open a record to see exactly what was checked.</p>
       </header>
-      <EvidenceExplorer orgSlug={ctx.org.slug} basePath={`/${ctx.org.slug}/evidence`} records={page.records} next={page.next} params={p} criteria={CRITERIA} tests={TEST_OPTIONS} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <EvidenceExplorer orgSlug={ctx.org.slug} basePath={`/${ctx.org.slug}/evidence`} records={page.records} next={page.next} params={p} criteria={CRITERIA} tests={TEST_OPTIONS} />
+        <aside aria-label="Evidence chain" className="lg:sticky lg:top-6">
+          <ChainView orgSlug={ctx.org.slug} blocks={blocks} canVerify={can(ctx.role, "ledger:verify")} />
+        </aside>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { CATALOGUE, EvidenceFilters } from "@assay/views";
+import { CATALOGUE, EvidenceFilters, listEvidence } from "@assay/views";
+import type { ChainBlock } from "../components/evidence/chain-view";
 import type { EvidenceParams } from "./evidence-href";
 
 // Server side of the explorer's URL state (it validates with @assay/views). The client uses
@@ -31,3 +32,12 @@ export const filtersOf = (p: EvidenceParams): EvidenceFilters => ({
 
 /** Tests in id order, for the explorer's test filter. */
 export const TEST_OPTIONS = [...CATALOGUE.values()].map((t) => ({ id: t.id, title: t.title })).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+
+/** How many of the newest records the chain view draws. */
+export const CHAIN_BLOCKS = 8;
+
+/** The newest records, oldest of them first: the order Verify sweeps in. */
+export async function chainBlocks(orgId: string): Promise<ChainBlock[]> {
+  const { records } = await listEvidence(orgId, {}, CHAIN_BLOCKS);
+  return records.map((r) => ({ seq: r.seq, hash: r.hash, testId: r.testId })).reverse();
+}
