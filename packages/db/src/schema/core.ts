@@ -125,6 +125,10 @@ export const findings = pgTable(
   ],
 );
 
+export type RemediationStatus = "requested" | "proposed" | "needs_human" | "approved" | "rejected" | "merged";
+export type RemediationChange = { path: string; before: string; after: string; created: boolean; blobSha: string | null };
+export type RemediationCheckResult = { name: string; status: "pass" | "fail" | "skipped"; detail: string };
+
 export const remediations = pgTable(
   "remediations",
   {
@@ -133,15 +137,36 @@ export const remediations = pgTable(
     findingId: uuid("finding_id")
       .notNull()
       .references(() => findings.id),
-    /** requested: asked for, not drafted yet (agent.remediate fills it in). */
-    status: text("status").$type<"requested" | "proposed" | "approved" | "rejected" | "merged">().notNull().default("proposed"),
+    /**
+     * requested: asked for, not drafted yet. agent.remediate leaves it proposed (a diff to review)
+     * or needs_human (reason says why). Approving opens the PR; rejected is "discarded" in the UI.
+     */
+    status: text("status").$type<RemediationStatus>().notNull().default("proposed"),
     requestedBy: uuid("requested_by").references(() => users.id),
+    /** The GitHub integration, repository and commit the proposal was drafted against. */
+    integrationId: uuid("integration_id").references(() => integrations.id),
+    repository: text("repository"),
+    baseBranch: text("base_branch"),
+    baseSha: text("base_sha"),
+    /** Whole files before and after, with each original blob sha, so approval can refuse a moved file. */
+    changes: jsonb("changes").$type<RemediationChange[]>(),
+    /** Guardrail and Terraform results the reviewer sees. */
+    checks: jsonb("checks").$type<RemediationCheckResult[]>(),
+    prTitle: text("pr_title"),
+    prBody: text("pr_body"),
+    risk: text("risk").$type<"low" | "medium" | "high">(),
+    reason: text("reason"),
+    branch: text("branch"),
+    prNumber: integer("pr_number"),
     prUrl: text("pr_url"),
     approvedBy: uuid("approved_by").references(() => users.id),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [check("remediations_status", sql`${t.status} in ('requested', 'proposed', 'approved', 'rejected', 'merged')`)],
+  (t) => [
+    check("remediations_status", sql`${t.status} in ('requested', 'proposed', 'needs_human', 'approved', 'rejected', 'merged')`),
+    check("remediations_risk", sql`${t.risk} is null or ${t.risk} in ('low', 'medium', 'high')`),
+  ],
 );
 
 /** Versioned: a new version is a new row. */

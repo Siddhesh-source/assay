@@ -50,6 +50,13 @@
       "when": 1797660000000,
       "tag": "0006_fix_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797670000000,
+      "tag": "0007_remediation_proposals",
+      "breakpoints": true
     }
   ]
 }
