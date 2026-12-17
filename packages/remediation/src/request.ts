@@ -5,13 +5,13 @@ import { sendJob } from "@assay/db/queue";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
 
-export type FixRequest = { id: string; findingId: string; status: "requested" | "proposed"; created: boolean };
+export type FixRequest = { id: string; findingId: string; status: (typeof OPEN)[number]; created: boolean };
 
 /** Tests whose failures the remediation agent can draft a change for (the registry's `fixable`). */
 const FIXABLE = new Set([...AWS_TESTS, ...GITHUB_TESTS, ...GOOGLE_TESTS].filter((t) => t.fixable).map((t) => t.id));
 
-/** A request or a drafted fix still waiting on someone: asking again returns it. */
-const OPEN = ["requested", "proposed"] as const;
+/** A fix in one of these states stands: asking again returns it. needs_human, rejected and merged don't. */
+const OPEN = ["requested", "proposed", "approved"] as const;
 
 /**
  * Asks the remediation agent for a fix (TDD "Draft fix"). Records a `requested` remediation and an

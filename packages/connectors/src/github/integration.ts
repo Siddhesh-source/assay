@@ -84,12 +84,22 @@ export function verifyWebhookSignature(secret: string, rawBody: string, header: 
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-const Event = z.object({ action: z.string().optional(), installation: z.object({ id: z.number().int() }).optional(), pull_request: z.object({ merged: z.boolean().optional() }).optional() });
+const Event = z.object({
+  action: z.string().optional(),
+  installation: z.object({ id: z.number().int() }).optional(),
+  repository: z.object({ full_name: z.string() }).optional(),
+  pull_request: z.object({ merged: z.boolean().optional(), html_url: z.string().optional(), head: z.object({ ref: z.string() }).optional() }).optional(),
+});
 
 /** Events that change what our tests see; a webhook only ever leads to a re-sync or a revoke. */
 const RESYNC = new Set(["installation_repositories", "repository", "branch_protection_rule", "repository_ruleset", "member", "organization"]);
 
-export type WebhookAction = { kind: "revoke"; installationId: number; reason: string } | { kind: "resync"; installationId: number } | { kind: "ignore" };
+/** One of our fix branches merged: the fix is recorded as merged and its finding's source re-synced. */
+export type MergedFix = { repository: string; branch: string; url: string };
+export type WebhookAction =
+  | { kind: "revoke"; installationId: number; reason: string }
+  | { kind: "resync"; installationId: number; mergedFix?: MergedFix }
+  | { kind: "ignore" };
 
 export function webhookAction(event: string | null, payload: unknown): WebhookAction {
   const parsed = Event.safeParse(payload);
@@ -97,6 +107,12 @@ export function webhookAction(event: string | null, payload: unknown): WebhookAc
   if (!event || id === undefined || !parsed.success) return { kind: "ignore" };
   if (event === "installation" && (parsed.data.action === "deleted" || parsed.data.action === "suspend")) return { kind: "revoke", installationId: id, reason: `installation.${parsed.data.action}` };
   if (RESYNC.has(event)) return { kind: "resync", installationId: id };
-  if (event === "pull_request" && parsed.data.action === "closed" && parsed.data.pull_request?.merged) return { kind: "resync", installationId: id };
+  if (event === "pull_request" && parsed.data.action === "closed" && parsed.data.pull_request?.merged) {
+    const pr = parsed.data.pull_request;
+    const branch = pr.head?.ref;
+    const repository = parsed.data.repository?.full_name;
+    if (branch?.startsWith("assay/fix-") && repository) return { kind: "resync", installationId: id, mergedFix: { repository, branch, url: pr.html_url ?? "" } };
+    return { kind: "resync", installationId: id };
+  }
   return { kind: "ignore" };
 }

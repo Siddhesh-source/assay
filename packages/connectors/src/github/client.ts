@@ -35,12 +35,11 @@ export function appJwt(appId: string, privateKeyPem: string, now: Date): string 
 export type GitHubResponse = { status: number; body: unknown; next: string | null };
 
 /** One request. 2xx, 204 and the statuses in `answers` come back; everything else throws. */
-export async function gh(fetchFn: Fetch, token: string, pathOrUrl: string, init: { method?: string; answers?: number[] } = {}): Promise<GitHubResponse> {
+export async function gh(fetchFn: Fetch, token: string, pathOrUrl: string, init: { method?: string; answers?: number[]; body?: unknown } = {}): Promise<GitHubResponse> {
   const url = pathOrUrl.startsWith("https://") ? pathOrUrl : `${API}${pathOrUrl}`;
-  const res = await fetchFn(url, {
-    method: init.method ?? "GET",
-    headers: { accept: "application/vnd.github+json", authorization: `Bearer ${token}`, "x-github-api-version": "2022-11-28", "user-agent": "assay" },
-  });
+  const headers: Record<string, string> = { accept: "application/vnd.github+json", authorization: `Bearer ${token}`, "x-github-api-version": "2022-11-28", "user-agent": "assay" };
+  if (init.body !== undefined) headers["content-type"] = "application/json";
+  const res = await fetchFn(url, { method: init.method ?? "GET", headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
   const limited = res.status === 429 || (res.status === 403 && (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.has("retry-after")));
   if (limited) throw new GitHubRateLimitedError(new URL(url).pathname);
   if (!res.ok && !(init.answers ?? []).includes(res.status)) throw new GitHubError(res.status, new URL(url).pathname);

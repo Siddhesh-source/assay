@@ -1,5 +1,6 @@
 // @assay/remediation: fix requests and the post-model guardrails.
 export { requestFix, type FixRequest } from "./request";
+export { approveFix, discardFix, recordMerge, type Actor, type ReviewState } from "./review";
 export { changedLineCount, diffLines, MAX_DIFF_LINES, type DiffLine } from "./diff";
 export {
   applyEdits,

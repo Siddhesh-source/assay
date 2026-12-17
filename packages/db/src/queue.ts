@@ -44,6 +44,14 @@ export const QUEUES = {
     concurrency: 2,
     key: (p) => p.findingId,
   }),
+  /** A person approved a drafted fix: the worker, which holds the GitHub App key, opens the PR. */
+  "remediation.open-pr": queue({
+    payload: z.strictObject({ orgId, remediationId: z.uuid() }),
+    policy: "stately",
+    retryLimit: 2,
+    concurrency: 2,
+    key: (p) => p.remediationId,
+  }),
   "agent.policy": queue({
     payload: z.strictObject({ orgId, documentId: z.uuid() }),
     policy: "stately",

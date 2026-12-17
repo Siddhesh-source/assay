@@ -1,7 +1,7 @@
 {
   "name": "Assay",
   "url": "https://BASE_URL",
-  "description": "Read-only SOC 2 checks: branch protection, reviews, 2FA, Dependabot and secret scanning.",
+  "description": "SOC 2 checks: branch protection, reviews, 2FA, Dependabot and secret scanning. Writes only pull requests a person approved.",
   "public": false,
   "hook_attributes": { "url": "https://BASE_URL/api/webhooks/github", "active": true },
   "callback_urls": ["https://BASE_URL/api/v1/integrations/github/callback"],
@@ -9,10 +9,11 @@
   "setup_on_update": true,
   "default_permissions": {
     "metadata": "read",
+    "contents": "write",
     "administration": "read",
     "organization_administration": "read",
     "members": "read",
-    "pull_requests": "read",
+    "pull_requests": "write",
     "vulnerability_alerts": "read",
     "secret_scanning_alerts": "read"
   },

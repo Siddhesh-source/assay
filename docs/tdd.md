@@ -32,7 +32,7 @@ The web app enqueues jobs and reads results; the worker runs connectors, tests a
 **Monorepo layout** (pnpm workspaces and Turborepo):
 
 ```text
-tripwire/
+assay/
   apps/
     web/                 Next.js App Router: UI, route handlers, auth
     worker/              Node service: pg-boss consumers
@@ -1005,7 +1005,7 @@ and the remediation flow diagram.
   IAM-diff check. One repair round on failure.
 - UI: drawer tab "Proposed fix" showing a split diff (mono, line numbers), the
   risk label, the PR body preview, and Approve / Discard. Approve writes audit_log
-  and opens the PR via the GitHub App on branch tripwire/fix-<test>-<short-id>.
+  and opens the PR via the GitHub App on branch assay/fix-<test>-<short-id>.
 - When the PR merges (webhook), enqueue sync + test.run for that integration.
 Add evals/remediate with 10 starter fixtures incl. 2 adversarial ones.
 ```

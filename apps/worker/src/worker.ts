@@ -6,6 +6,7 @@ import { syncGitHub, type GitHubSyncDeps } from "./github-sync";
 import { syncGoogle, type GoogleSyncDeps } from "./google-sync";
 import { explainFinding, type ExplainDeps } from "./explain";
 import { fanOutChainHeads } from "./ledger";
+import { openPullRequest } from "./open-pr";
 import { giveUp, remediateFinding, type RemediateDeps } from "./remediate";
 import { log } from "./log";
 import { runSweep } from "./sweep";
@@ -86,6 +87,13 @@ export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promis
       if ((job?.retryCount ?? 0) >= QUEUES["agent.remediate"].retryLimit) await giveUp(data, error instanceof Error ? error.message : String(error));
       throw error;
     }
+  });
+
+  await boss.work("remediation.open-pr", { localConcurrency: QUEUES["remediation.open-pr"].concurrency }, async ([job]) => {
+    const data = parseJob("remediation.open-pr", job?.data);
+    const result = await openPullRequest(deps, data);
+    log("info", "fix pull request", { ...data, ...result });
+    return result;
   });
 
   await boss.work("ledger.daily", { localConcurrency: QUEUES["ledger.daily"].concurrency }, async ([job]) => {
