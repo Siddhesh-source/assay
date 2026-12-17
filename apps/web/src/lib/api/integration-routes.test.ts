@@ -5,6 +5,7 @@ import * as list from "../../app/api/v1/orgs/[org]/integrations/route";
 import * as register from "../../app/api/v1/orgs/[org]/integrations/aws/route";
 import * as verify from "../../app/api/v1/orgs/[org]/integrations/[id]/verify/route";
 import * as githubInstall from "../../app/api/v1/orgs/[org]/integrations/github/install/route";
+import * as departed from "../../app/api/v1/orgs/[org]/integrations/[id]/departed/route";
 import * as githubCallback from "../../app/api/v1/integrations/github/callback/route";
 import { parseEnv } from "../server/env";
 import { ROUTE_ACCESS, type RouteAccess } from "./define-route";
@@ -18,6 +19,7 @@ describe("integration routes follow the permission map", () => {
     ["POST integrations/aws", register.POST, "integration:create"],
     ["POST integrations/:id/verify", verify.POST, "integration:verify"],
     ["GET integrations/github/install", githubInstall.GET, "integration:create"],
+    ["PUT integrations/:id/departed", departed.PUT, "integration:create"],
   ] as const)("%s", (_name, handler, action) => {
     expect([...(rolesOf(handler) as readonly string[])].sort()).toEqual(allowed(action).sort());
   });

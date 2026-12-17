@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "takenAt": "2026-12-17T08:00:00.000Z",
+  "customerId": "C0abc",
+  "unreadable": [],
+  "users": [
+    {
+      "ref": "user:1906bc7c801f",
+      "emailHashes": [
+        "1906bc7c801f03c41551b06e2fd406e8f471787c51357e8731ec61dd599f04c8"
+      ],
+      "isAdmin": true,
+      "isDelegatedAdmin": false,
+      "suspended": false,
+      "archived": false,
+      "enrolledIn2Sv": true,
+      "enforcedIn2Sv": true,
+      "lastLoginAt": "2026-12-10T00:00:00.000Z",
+      "createdAt": "2025-01-01T00:00:00.000Z"
+    },
+    {
+      "ref": "user:3d099d0f13df",
+      "emailHashes": [
+        "3d099d0f13df9d0bb4427a6ce99d61b988861761e286d6e34b17d6371b46b13f"
+      ],
+      "isAdmin": false,
+      "isDelegatedAdmin": true,
+      "suspended": false,
+      "archived": false,
+      "enrolledIn2Sv": true,
+      "enforcedIn2Sv": true,
+      "lastLoginAt": "2026-12-10T00:00:00.000Z",
+      "createdAt": "2025-01-01T00:00:00.000Z"
+    },
+    {
+      "ref": "user:3d30f595070e",
+      "emailHashes": [
+        "3d30f595070e858a9573e432377bea27a7fb1a19aa298943e414d3c839d34783"
+      ],
+      "isAdmin": false,
+      "isDelegatedAdmin": false,
+      "suspended": false,
+      "archived": false,
+      "enrolledIn2Sv": true,
+      "enforcedIn2Sv": true,
+      "lastLoginAt": "2026-12-10T00:00:00.000Z",
+      "createdAt": "2025-01-01T00:00:00.000Z"
+    },
+    {
+      "ref": "user:e7834034bd05",
+      "emailHashes": [
+        "e7834034bd059ecf00b0661f88f1e7242450bf1951c1e76803e80ce4182e2e9c"
+      ],
+      "isAdmin": false,
+      "isDelegatedAdmin": false,
+      "suspended": true,
+      "archived": false,
+      "enrolledIn2Sv": false,
+      "enforcedIn2Sv": true,
+      "lastLoginAt": null,
+      "createdAt": "2025-01-01T00:00:00.000Z"
+    }
+  ],
+  "departed": [
+    "e7834034bd059ecf00b0661f88f1e7242450bf1951c1e76803e80ce4182e2e9c",
+    "85262adf74518bbb70c7cb94cd6159d91669e5a81edf1efebd543eadbda9fa2b"
+  ]
+}
