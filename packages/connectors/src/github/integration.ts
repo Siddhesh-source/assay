@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { AppError, can, writeAudit, type Actor } from "@assay/auth";
 import { findIntegrationsByRef, integrations, newId, withTenant } from "@assay/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Fetch } from "./client";
 import { exchangeUserCode, userInstallations, type UserInstallation } from "./oauth";
@@ -14,6 +14,41 @@ export const GitHubConfig = z.object({
   iacFolders: z.record(z.string(), z.array(z.string().max(200)).max(20)).optional(),
 });
 export type GitHubConfig = z.infer<typeof GitHubConfig>;
+
+export const MAX_IAC_REPOS = 50;
+const REPO = /^[\w.-]+\/[\w.-]+$/;
+/** A folder inside the repository: relative, no "..", no leading slash. "" is the repository root. */
+const Folder = z
+  .string()
+  .max(200)
+  .transform((f) => f.trim().replace(/^\.?\/+|\/+$/g, ""))
+  .refine((f) => !f.split("/").some((part) => part === ".." || part === "."), "Folders can't contain . or .. segments.");
+export const IacFolders = z
+  .record(z.string(), z.array(Folder).min(1, "List at least one folder, or leave the repository out.").max(20))
+  .refine((r) => Object.keys(r).every((repo) => REPO.test(repo)), "Use owner/repository.")
+  .refine((r) => Object.keys(r).length <= MAX_IAC_REPOS, `At most ${MAX_IAC_REPOS} repositories.`);
+
+/**
+ * Replaces the per-repository folders a drafted fix may change (the guardrails' path allowlist).
+ * A repository left out uses the defaults. Owners and admins only; audited.
+ */
+export async function setIacFolders(input: { actor: Actor; orgId: string; integrationId: string; folders: Record<string, string[]> }): Promise<{ repositories: number }> {
+  if (!can(input.actor.role, "integration:create")) throw new AppError("forbidden", "You can't change integrations here.");
+  const parsed = IacFolders.safeParse(input.folders);
+  if (!parsed.success) throw new AppError("invalid_input", parsed.error.issues[0]?.message ?? "Those folders aren't valid.");
+  const folders = Object.fromEntries(Object.entries(parsed.data).map(([repo, list]) => [repo.toLowerCase(), [...new Set(list)]]));
+  return withTenant(input.orgId, async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(integrations)
+      .where(and(eq(integrations.id, input.integrationId), eq(integrations.kind, "github")));
+    if (!row) throw new AppError("not_found", "That GitHub integration doesn't exist.");
+    const config: GitHubConfig = { ...GitHubConfig.parse(row.config), iacFolders: folders };
+    await tx.update(integrations).set({ config }).where(eq(integrations.id, row.id));
+    await writeAudit(tx, { orgId: input.orgId, actorUserId: input.actor.userId, action: "integration.iac_folders_updated", targetType: "integration", targetId: row.id, details: { folders } });
+    return { repositories: Object.keys(folders).length };
+  });
+}
 
 /**
  * Links an installation the signed-in user can access to the org. An installation belongs to at most
@@ -30,7 +65,8 @@ export async function registerGitHubInstallation(input: { actor: Actor; orgId: s
     const [row] = await tx
       .insert(integrations)
       .values({ id: newId(), orgId: input.orgId, kind: "github", externalRef: ref, status: "active", config })
-      .onConflictDoUpdate({ target: [integrations.orgId, integrations.kind, integrations.externalRef], set: { status: "active", config } })
+      // Reinstalling refreshes who it's installed on and keeps the org's settings (fix folders).
+      .onConflictDoUpdate({ target: [integrations.orgId, integrations.kind, integrations.externalRef], set: { status: "active", config: sql`${integrations.config} || ${JSON.stringify(config)}::jsonb` } })
       .returning({ id: integrations.id });
     if (!row) throw new Error("upsert returned no row");
     await writeAudit(tx, {

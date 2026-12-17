@@ -1,8 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { closeTenantPool, findings, integrations, newId, testRuns, withTenant } from "@assay/db";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { APP_DATABASE_URL } from "./env";
-import { shoot, signIn } from "./helpers";
+import { expectAccessible, shoot, signIn } from "./helpers";
 
 const run = Date.now().toString(36);
 const owner = `triage-${run}@example.com`;
@@ -34,16 +33,6 @@ async function seed(orgId: string) {
     }
   });
   return ids;
-}
-
-/** WCAG 2.1 AA in light and dark (the OS preference drives the theme). */
-async function expectAccessible(page: Page, name: string) {
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-    const summary = violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
-    expect(summary, `${name} in ${colorScheme}`).toEqual([]);
-  }
 }
 
 test("triage from the keyboard: overview pins the worst finding, the drawer opens from the url, f requests a fix", async ({ browser }) => {

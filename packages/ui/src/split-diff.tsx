@@ -1,4 +1,5 @@
 import { cn } from "./cn";
+import { focusRing } from "./focus";
 
 export type SplitDiffCell = { no: number; text: string; kind: "same" | "add" | "del" } | null;
 export type SplitDiffRow = { kind: "row"; left: SplitDiffCell; right: SplitDiffCell } | { kind: "gap"; lines: number };
@@ -12,7 +13,8 @@ const SPOKEN = { add: "Added: ", del: "Removed: ", same: "" } as const;
  */
 export function SplitDiff({ rows, label, className }: SplitDiffProps) {
   return (
-    <div className={cn("overflow-x-auto rounded-card border border-line", className)}>
+    // Long lines scroll sideways, so the region takes focus: keyboard users scroll it with the arrows.
+    <div role="region" aria-label={label} tabIndex={0} className={cn("overflow-x-auto rounded-card border border-line", focusRing, className)}>
       <table className="w-full border-collapse font-mono text-mono">
         <caption className="sr-only">{label}</caption>
         <thead className="sr-only">

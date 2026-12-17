@@ -1,6 +1,7 @@
 import { Alert, Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
+import { IacFoldersEditor } from "./iac-folders-editor";
 
-export type GitHubInstall = { id: string; account: string; status: "pending" | "active" | "error" | "revoked" };
+export type GitHubInstall = { id: string; account: string; status: "pending" | "active" | "error" | "revoked"; iacFolders: Record<string, string[]> };
 export type GitHubNotice = { kind: "connected" | "requested" } | { kind: "error"; code: string } | null;
 
 type Props = { orgSlug: string; canConnect: boolean; configured: boolean; installs: GitHubInstall[]; notice: GitHubNotice };
@@ -46,7 +47,7 @@ export function GitHubSection({ orgSlug, canConnect, configured, installs, notic
             {!configured
               ? "GitHub isn't set up on this Assay server yet."
               : canConnect
-                ? "Install the Assay GitHub App on your organisation to test branch protection, reviews, 2FA and alerts. It reads settings and history; it never pushes code."
+                ? "Install the Assay GitHub App on your organisation to test branch protection, reviews, 2FA and alerts. It reads settings and history, and only opens a pull request when someone here approves a fix."
                 : "No GitHub organisation yet. An owner or admin can install the GitHub App."}
           </p>
           {install}
@@ -73,6 +74,18 @@ export function GitHubSection({ orgSlug, canConnect, configured, installs, notic
           </Table>
         </Card>
       )}
+      {canConnect
+        ? installs
+            .filter((i) => i.status === "active")
+            .map((i) => (
+              <Card key={i.id} className="flex flex-col gap-2 p-4">
+                <h3 className="text-dense font-medium">
+                  Fix folders · <span className="font-mono text-mono">{i.account}</span>
+                </h3>
+                <IacFoldersEditor orgSlug={orgSlug} integrationId={i.id} folders={i.iacFolders} />
+              </Card>
+            ))
+        : null}
     </section>
   );
 }
