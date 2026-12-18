@@ -114,6 +114,13 @@ describe("runPolicyPipeline", () => {
     expect(out.sections.find((s) => s.heading === "Backups")?.body_md).toBe('[OWNER TO CONFIRM: What should the "Backups" section say?]');
   });
 
+  it("lets the judge overrule a rule only by contradiction: code already checked its details", async () => {
+    const scope = { kind: "rule", text: "This policy covers our AWS account", cites: ["E1"] };
+    const { result } = run([draft([good, scope]), verdicts({ "s0.0": "supported", "s1.0": "supported", "s1.1": "unsupported" })]);
+    const { report } = await result;
+    expect(report).toMatchObject({ firstPass: {}, rounds: 0, fallbacks: 0, requests: 2 });
+  });
+
   it("can run without a judge", async () => {
     const { result } = run([draft([good])], { judge: false });
     expect((await result).report).toMatchObject({ judged: false, requests: 1 });

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AgentOutputError, type Tier } from "../../src/generate";
+import { ProviderError } from "../../src/provider";
 import { policyByKey } from "../../src/policies";
 import { PolicyInput, policyEvidence, type PolicyDraft } from "../../src/policy";
 import { policyAgent } from "../../src/policy";
@@ -75,7 +76,7 @@ export type EvalReport = {
 /** At most this share of sentences may end as fallback questions; more means the writer is guessing. */
 export const MAX_FALLBACK_RATE = 0.15;
 
-type Options = { betweenCases?: () => Promise<void>; progress?: (line: string) => void; trace?: (caseId: string, event: TraceEvent | { stage: "call"; tier: Tier; model: string; reply: string }) => void };
+type Options = { betweenCases?: () => Promise<void>; progress?: (line: string) => void; trace?: (caseId: string, event: TraceEvent | { stage: "call"; tier: Tier; model: string; reply: string } | { stage: "attempt"; agent: string; valid: boolean; problems?: unknown; tokensIn: number; tokensOut: number; latencyMs: number }) => void };
 
 /** Runs every case through the policy pipeline and scores it against the T13 bar. */
 /** `providerFor` gets each case and tier; all replies of a case are recorded in call order, which replay depends on. */
@@ -112,10 +113,18 @@ export async function runPolicyEval(cases: EvalCase[], providerFor: (c: EvalCase
     let output: PolicyDraft | null = null;
     let error: string | null = null;
     try {
-      ({ report, draft: output } = await runPolicyPipeline(input, { orgId: "eval", providerFor: recording, log: async () => {} }, { trace: (e) => opts.trace?.(c.id, e) }));
+      ({ report, draft: output } = await runPolicyPipeline(input, {
+          orgId: "eval",
+          providerFor: recording,
+          // Every attempt, with why it was rejected: the trace is where prompt problems show up.
+          log: async (r) =>
+            opts.trace?.(c.id, { stage: "attempt", agent: r.agent, valid: r.valid, problems: r.valid ? undefined : (r.output as { invalid?: unknown }).invalid, tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, latencyMs: r.latencyMs }),
+        }, { trace: (e) => opts.trace?.(c.id, e) }));
     } catch (e) {
       // A replay whose recording no longer matches runs out of replies: that's a failed case.
-      if (!(e instanceof AgentOutputError) && !(e instanceof Error && e.message.includes("ran out of scripted replies"))) throw e;
+      // A provider error fails this case only; a used-up daily quota stops the run (every case would fail).
+      const caseOnly = e instanceof AgentOutputError || (e instanceof ProviderError && e.scope !== "day") || (e instanceof Error && e.message.includes("ran out of scripted replies"));
+      if (!caseOnly) throw e;
       error = e.message;
     }
     const text = output?.sections.map((s) => s.body_md).join("\n") ?? "";

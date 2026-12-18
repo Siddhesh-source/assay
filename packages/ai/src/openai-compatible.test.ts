@@ -66,6 +66,54 @@ describe("OpenAI-compatible provider", () => {
     expect((error as Error).message).not.toContain("PROMPT-TEXT");
   });
 
+  it("tells a daily limit from a per-minute one, keeps the reset time, hides the org id, and reports limit headers", async () => {
+    const seen: unknown[] = [];
+    const daily = fakeFetch(() =>
+      Response.json(
+        { error: { message: "Rate limit reached for model `m` in organization `org_secret123` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s." } },
+        { status: 429, headers: { "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "14m24s" } },
+      ),
+    );
+    const p = createOpenAICompatibleProvider({ baseUrl: "https://x.test/v1", model: "m", fetch: daily.fn, now: () => 0, onLimits: (l) => void seen.push(l) });
+    const error = (await p.complete(req).catch((e: unknown) => e)) as ProviderError;
+    expect(error).toMatchObject({ status: 429, scope: "day", retryAfterMs: 864_000 });
+    expect(error.message).not.toContain("org_secret123");
+    expect(seen).toEqual([{ remainingRequests: 0, requestsResetAt: 864_000 }]);
+    const minute = fakeFetch(() => Response.json({ error: { message: "Rate limit reached on tokens per minute (TPM)" } }, { status: 429, headers: { "retry-after": "7" } }));
+    await expect(createOpenAICompatibleProvider({ baseUrl: "https://x.test/v1", model: "m", fetch: minute.fn }).complete(req)).rejects.toMatchObject({ scope: "minute", retryAfterMs: 7000 });
+  });
+
+  it("asks for strict structured output when given a schema, and drops to JSON mode for good if refused", async () => {
+    const formats: unknown[] = [];
+    let n = 0;
+    const { fn } = fakeFetch((call) => {
+      formats.push((JSON.parse(String(call.init.body)) as { response_format?: unknown }).response_format);
+      return n++ === 0 ? Response.json({ error: { message: "response_format json_schema is not supported" } }, { status: 400 }) : ok("{}");
+    });
+    const p = createOpenAICompatibleProvider({ baseUrl: "https://x.test/v1", model: "m", fetch: fn });
+    const schema = { name: "agent_x", schema: { type: "object", properties: {}, required: [], additionalProperties: false } };
+    expect((await p.complete({ ...req, json: true, schema })).text).toBe("{}");
+    await p.complete({ ...req, json: true, schema });
+    expect(formats).toEqual([{ type: "json_schema", json_schema: { name: "agent_x", strict: true, schema: schema.schema } }, { type: "json_object" }, { type: "json_object" }]);
+  });
+
+  it("hands back a reply Groq refused as invalid JSON, so generate() can repair it", async () => {
+    const { fn } = fakeFetch(() => Response.json({ error: { message: "Failed to generate JSON.", code: "json_validate_failed", failed_generation: '{"title": "Ac' } }, { status: 400 }));
+    const p = createOpenAICompatibleProvider({ baseUrl: "https://x.test/v1", model: "m", fetch: fn });
+    expect(await p.complete({ ...req, json: true })).toEqual({ text: '{"title": "Ac', usage: { tokensIn: 0, tokensOut: 0 } });
+    await expect(p.complete({ ...req, json: false })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("uses the fallback key when only it is set, and the primary first when both are", async () => {
+    const keys: (string | null)[] = [];
+    const { fn } = fakeFetch((call) => (keys.push(new Headers(call.init.headers).get("authorization")), ok("{}")));
+    const only = providersFromEnv(AiEnv.parse({ AI_BASE_URL: "https://x.test/v1", AI_MODEL_FAST: "m", AI_API_KEY_FALLBACK: "k-second" }), fn);
+    await only?.("fast").complete(req);
+    const both = providersFromEnv(AiEnv.parse({ AI_BASE_URL: "https://x.test/v1", AI_MODEL_FAST: "m", AI_API_KEY: "k-first", AI_API_KEY_FALLBACK: "k-second" }), fn);
+    await both?.("fast").complete(req);
+    expect(keys).toEqual(["Bearer k-second", "Bearer k-first"]);
+  });
+
   it("turns a timeout and an unreadable reply into retryable errors", async () => {
     const slow = fakeFetch(() => Promise.reject(Object.assign(new Error("t"), { name: "TimeoutError" })));
     await expect(createOpenAICompatibleProvider({ baseUrl: "https://x.test/v1", model: "m", fetch: slow.fn }).complete(req)).rejects.toMatchObject({

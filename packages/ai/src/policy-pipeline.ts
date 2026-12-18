@@ -30,6 +30,7 @@ export const policyJudgeAgent: AgentSpec<JudgeInput, JudgeOutput> = {
   id: judgePrompt.agent,
   promptVersion: judgePrompt.version,
   tier: "check",
+  strictSchema: true,
   temperature: 0,
   reasoningEffort: "medium",
   maxTokens: 4000,
@@ -63,6 +64,7 @@ export const policyRepairAgent: AgentSpec<RepairInput, RepairOutput> = {
   id: repairPrompt.agent,
   promptVersion: repairPrompt.version,
   tier: "fast",
+  strictSchema: true,
   temperature: 0.2,
   reasoningEffort: "medium",
   maxTokens: 4000,
@@ -114,8 +116,12 @@ async function judge(input: PolicyInput, claims: PolicyClaims, ids: ReadonlySet<
     .map(({ id, sentence }) => ({ id, kind: sentence.kind, text: sentence.text, quote: sentence.quote ?? "", cited: citedText(input, sentence.cites) }));
   if (asked.length === 0) return [];
   const { verdicts } = await generate(policyJudgeAgent, { claims: asked }, ctx);
+  const kindOf = new Map(asked.map((a) => [a.id, a.kind]));
   return verdicts
     .filter((v) => v.verdict !== "supported")
+    // A rule is a commitment, not a report: code already checked that its details are backed, so
+    // the judge's say on a rule is only whether the evidence contradicts it.
+    .filter((v) => !(v.verdict === "unsupported" && kindOf.get(v.id) === "rule"))
     .map((v) => ({ id: v.id, code: v.verdict === "contradicted" ? ("contradicted" as const) : ("unsupported" as const), message: `A reviewer found this ${v.verdict}: ${v.reason || "the cited evidence doesn't back it"}.` }));
 }
 

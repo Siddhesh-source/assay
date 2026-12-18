@@ -45,13 +45,14 @@ describe("policyEvidence", () => {
 describe("policyAgent", () => {
   const ctx = (replies: string[]): RunCtx => ({ orgId: "o1", providerFor: () => createFakeProvider(replies), log: async () => {} });
 
-  it("runs careful, at high reasoning and low temperature, with its skills in the system prompt", async () => {
-    expect(policyAgent).toMatchObject({ tier: "careful", reasoningEffort: "high", temperature: 0.2 });
+  it("runs careful, at medium reasoning and low temperature, with its skills in the system prompt", async () => {
+    expect(policyAgent).toMatchObject({ tier: "careful", reasoningEffort: "medium", temperature: 0.2 });
     expect(policyAgent.promptVersion).toBe("3+evidence-discipline@1+policy-style@1");
     const provider = createFakeProvider([JSON.stringify(claims())]);
     await generate(policyAgent, input, { orgId: "o1", providerFor: () => provider, log: async () => {} });
     const req = provider.requests[0];
-    expect(req?.reasoningEffort).toBe("high");
+    expect(req?.reasoningEffort).toBe("medium");
+    expect(req?.schema?.name).toBe("agent_policy");
     expect(req?.system).toContain("## Skill: evidence-discipline");
     expect(req?.system).toContain("## Skill: policy-style");
     const user = req?.messages.find((m) => m.role === "user")?.content ?? "";

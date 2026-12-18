@@ -87,7 +87,9 @@ export const policyAgent: AgentSpec<PolicyInput, PolicyClaims> = {
   // A cited document needs thought and little variety: a low-effort first pass was the main cause
   // of rejected drafts in the first live eval.
   temperature: 0.2,
-  reasoningEffort: "high",
+  reasoningEffort: "medium",
+  // Constrained decoding: the first live run returned a reply whose sections were split into loose strings.
+  strictSchema: true,
   // Reasoning tokens count toward this, and Groq reserves it against tokens-per-minute (8K on small tiers).
   maxTokens: 6000,
   input: PolicyInput,

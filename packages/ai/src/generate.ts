@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { z } from "zod";
 import type { Msg, ModelProvider, ReasoningEffort, Usage } from "./provider";
 import { assertNoSecrets } from "./secrets";
+import { strictJsonSchema } from "./strict-schema";
 
 /** fast: short, cheap tasks. careful: the writing that matters. check: judging another agent's output. */
 export type Tier = "fast" | "careful" | "check";
@@ -15,6 +16,8 @@ export type AgentSpec<I, O> = {
   maxTokens: number;
   /** For reasoning models; unset uses the provider's default (AI_REASONING_EFFORT). */
   reasoningEffort?: ReasoningEffort;
+  /** Ask the provider to enforce the output's shape while decoding (strict structured outputs). */
+  strictSchema?: boolean;
   input: z.ZodType<I>;
   output: z.ZodType<O>;
   render(input: I): { system: string; user: string };
@@ -83,13 +86,17 @@ export async function generate<I, O>(agent: AgentSpec<I, O>, input: unknown, ctx
   const inputSha256 = createHash("sha256").update(JSON.stringify(prompt)).digest("hex");
   const provider = ctx.providerFor(agent.tier);
   const messages: Msg[] = [{ role: "user", content: prompt.user }];
+  const schema = agent.strictSchema ? { name: agent.id.replace(/[^a-zA-Z0-9_-]/g, "_"), schema: strictJsonSchema(agent.output) } : undefined;
 
   let problems: string[] = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     const started = performance.now();
-    const res = await provider.complete({ system: prompt.system, messages, maxTokens: agent.maxTokens, temperature: agent.temperature, reasoningEffort: agent.reasoningEffort, json: true });
+    const res = await provider.complete({ system: prompt.system, messages, maxTokens: agent.maxTokens, temperature: agent.temperature, reasoningEffort: agent.reasoningEffort, json: true, ...(schema ? { schema } : {}) });
     const latencyMs = Math.round(performance.now() - started);
-    const result = await problemsOf(agent, typed, res.text);
+    const parsed = await problemsOf(agent, typed, res.text);
+    // A cut-off reply fails for being cut off; its other problems are symptoms, and naming them
+    // would send the retry after the wrong fix.
+    const result = parsed.data === undefined && res.truncated ? { problems: [`The reply was cut off at the length limit (${agent.maxTokens} tokens). Keep the reasoning short and the reply within the limit: fewer, shorter sentences.`] } : parsed;
     problems = result.problems;
     await ctx.log({
       agent: agent.id,

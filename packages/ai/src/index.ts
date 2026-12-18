@@ -22,5 +22,8 @@ export { createOpenAICompatibleProvider, type OpenAICompatibleConfig } from "./o
 export { ProviderError, type Completion, type CompletionRequest, type ModelProvider, type Msg, type ReasoningEffort, type Usage } from "./provider";
 export { composePrompt, loadPrompt, loadSkill, parsePromptFile, parseSkillFile, renderTemplate, type PromptFile, type Skill } from "./prompt-file";
 export { dbRunLogger } from "./run-log";
+export { requestKey, withReplyCache } from "./reply-cache";
+export { strictJsonSchema } from "./strict-schema";
 export { createPacer, paced } from "./pace";
+export { createRateGate, estimateTokens, gated, parseDuration, parseRateHeaders, withFallback, withRetry, type RateGate, type RateLimits } from "./rate-limits";
 export { assertNoSecrets, SecretInPromptError, shannonEntropy } from "./secrets";
