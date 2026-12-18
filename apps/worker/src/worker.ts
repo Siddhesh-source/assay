@@ -7,6 +7,7 @@ import { syncGoogle, type GoogleSyncDeps } from "./google-sync";
 import { explainFinding, type ExplainDeps } from "./explain";
 import { fanOutChainHeads } from "./ledger";
 import { openPullRequest } from "./open-pr";
+import { draftPolicy, failPolicy } from "./policy";
 import { giveUp, remediateFinding, type RemediateDeps } from "./remediate";
 import { log } from "./log";
 import { runSweep } from "./sweep";
@@ -85,6 +86,19 @@ export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promis
     } catch (error) {
       // The queue retries once (TDD); after that the engineer sees why instead of a request stuck drafting.
       if ((job?.retryCount ?? 0) >= QUEUES["agent.remediate"].retryLimit) await giveUp(data, error instanceof Error ? error.message : String(error));
+      throw error;
+    }
+  });
+
+  await boss.work("agent.policy", { localConcurrency: QUEUES["agent.policy"].concurrency }, async ([job]) => {
+    const data = parseJob("agent.policy", job?.data);
+    try {
+      const result = await draftPolicy(deps, data);
+      log("info", "policy draft finished", { ...data, ...result });
+      return result;
+    } catch (error) {
+      // One retry (TDD); after that the owner sees why instead of a version stuck drafting.
+      if ((job?.retryCount ?? 0) >= QUEUES["agent.policy"].retryLimit) await failPolicy(data, "The model couldn't be reached. Try drafting again in a few minutes.");
       throw error;
     }
   });
