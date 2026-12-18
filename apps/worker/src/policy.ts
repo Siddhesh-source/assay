@@ -1,4 +1,4 @@
-import { AgentOutputError, dbRunLogger, generate, policyAgent, policyEvidence, SecretInPromptError, type ModelProvider, type TestFact, type Tier } from "@assay/ai";
+import { AgentOutputError, dbRunLogger, policyEvidence, runPolicyPipeline, SecretInPromptError, type ModelProvider, type TestFact, type Tier } from "@assay/ai";
 import { policyByKey } from "@assay/ai/policies";
 import { AWS_TESTS, GITHUB_TESTS, GOOGLE_TESTS } from "@assay/controls";
 import { documents, evidence, integrations, notifyEvent, orgProfiles, orgs, testRuns, withTenant } from "@assay/db";
@@ -89,17 +89,20 @@ export async function draftPolicy(deps: PolicyDeps, job: { orgId: string; docume
   const company = { name: loaded.orgName, headcount: profile?.headcount ?? null, stack: profile?.stack ?? [] };
   const cited = policyEvidence({ template, profile: company, integrations: active.map((i) => i.kind), tests });
 
+  // The pipeline (packages/ai/src/policy-pipeline.ts): draft, verify, judge, repair what failed,
+  // and turn anything still unsupported into an owner question. Every model call lands in agent_runs.
   let draft;
   try {
-    draft = await generate(
-      policyAgent,
+    const result = await runPolicyPipeline(
       { policy: { key: template.key, title: template.title, purpose: template.purpose, criteria: template.criteria, outline: template.outline }, company, evidence: cited },
       { orgId: job.orgId, providerFor: deps.models, log: dbRunLogger(job.orgId) },
     );
+    draft = result.draft;
+    log("info", "policy drafted", { ...job, ...result.report, firstPass: JSON.stringify(result.report.firstPass) });
   } catch (error) {
     if (error instanceof AgentOutputError) {
-      log("warn", "policy agent gave no valid draft", { ...job, problems: error.problems.length });
-      await failPolicy(job, `The draft kept stating things the evidence doesn't show, so it wasn't saved. First problem: ${error.problems[0] ?? "unknown"}`);
+      log("warn", "policy agent gave no usable draft", { ...job, problems: error.problems.length });
+      await failPolicy(job, `The agent couldn't write a draft with this policy's sections, so nothing was saved. Try drafting again, or write it by hand. First problem: ${error.problems[0] ?? "unknown"}`);
       return { failed: "no valid draft" };
     }
     if (error instanceof SecretInPromptError) {

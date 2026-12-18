@@ -50,6 +50,16 @@ describe("generate", () => {
     expect(runs.every((r) => !r.valid)).toBe(true);
   });
 
+  it("tells the retry a reply was cut off, instead of listing the symptoms of the cut", async () => {
+    const { ctx, provider } = ctxWith(['{"greeting":"Hi', '{"greeting":"Hi Ada"}']);
+    let calls = 0;
+    const cutFirst = { ...provider, complete: async (req: Parameters<typeof provider.complete>[0]) => ({ ...(await provider.complete(req)), ...(calls++ === 0 ? { truncated: true } : {}) }) };
+    expect(await generate(agent, { name: "Ada" }, { ...ctx, providerFor: () => cutFirst })).toEqual({ greeting: "Hi Ada" });
+    const retry = provider.requests[1]?.messages[2]?.content ?? "";
+    expect(retry).toContain("cut off at the length limit (200 tokens)");
+    expect(retry).not.toContain("not valid JSON");
+  });
+
   it("never sends a prompt that carries a secret", async () => {
     const { ctx, provider, runs } = ctxWith(['{"greeting":"x"}']);
     await expect(generate(agent, { name: `${"AKIA"}${"Z".repeat(16)}` }, ctx)).rejects.toBeInstanceOf(SecretInPromptError);

@@ -545,6 +545,8 @@ USER
 
 A post-check rejects any sentence that names a tool, number or setting not present in the cited evidence.
 
+> **Superseded in T13 by [decision 0008](decisions/0008-policy-pipeline.md).** The prompt above is the original sketch. The agent now returns structured sentences (fact, rule or question) with citations and verbatim quotes. Code verifies each sentence, a judge agent checks cited sentences against their evidence, only failing sentences are repaired, and anything still unsupported becomes an owner question. The live prompts are `packages/ai/prompts/policy*.md` and `prompts/skills/`.
+
 ### Agent 4: Questionnaire answerer (`agent.questionnaire`)
 
 ```text

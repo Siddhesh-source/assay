@@ -16,3 +16,7 @@ next-env.d.ts
 .evidence/
 test-results/
 playwright-report/
+
+# Live eval traces (synthetic data, can be large)
+packages/ai/evals/policy/.traces/
+packages/ai/evals/policy/.cache/

@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-export type PromptFile = { agent: string; version: string; system: string; user: string };
+export type PromptFile = { agent: string; version: string; system: string; user: string; skills: string[] };
+/** A skill: a reusable, versioned instruction module (prompts/skills/<name>.md) that agents share. */
+export type Skill = { name: string; version: string; body: string };
 
 const PROMPTS_DIR = fileURLToPath(new URL("../prompts/", import.meta.url));
 
@@ -11,11 +13,42 @@ export function parsePromptFile(text: string): PromptFile {
   if (!m) throw new Error("A prompt file needs front matter, then # SYSTEM and # USER sections.");
   const meta = Object.fromEntries((m[1] ?? "").split(/\r?\n/).map((l) => l.split(/:\s*/, 2) as [string, string]));
   if (!meta.agent || !meta.version) throw new Error("A prompt file's front matter needs agent and version.");
-  return { agent: meta.agent, version: meta.version, system: (m[2] ?? "").trim(), user: (m[3] ?? "").trim() };
+  const skills = (meta.skills ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  return { agent: meta.agent, version: meta.version, system: (m[2] ?? "").trim(), user: (m[3] ?? "").trim(), skills };
+}
+
+/** Reads a skill file: front matter (skill, version), then its instructions. */
+export function parseSkillFile(text: string): Skill {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*?)\s*$/.exec(text);
+  if (!m) throw new Error("A skill file needs front matter, then its instructions.");
+  const meta = Object.fromEntries((m[1] ?? "").split(/\r?\n/).map((l) => l.split(/:\s*/, 2) as [string, string]));
+  if (!meta.skill || !meta.version) throw new Error("A skill file's front matter needs skill and version.");
+  return { name: meta.skill, version: meta.version, body: (m[2] ?? "").trim() };
+}
+
+/**
+ * Composes a prompt with its skills: each skill's instructions follow the agent's own system
+ * prompt, and the version becomes e.g. "3+evidence-discipline@1+policy-style@2", so changing a
+ * skill changes every agent that uses it (and invalidates their recorded evals).
+ */
+export function composePrompt(prompt: PromptFile, skills: readonly Skill[]): PromptFile {
+  if (skills.length === 0) return prompt;
+  return {
+    ...prompt,
+    version: [prompt.version, ...skills.map((k) => `${k.name}@${k.version}`)].join("+"),
+    system: [prompt.system, ...skills.map((k) => `## Skill: ${k.name}\n${k.body}`)].join("\n\n"),
+  };
+}
+
+export function loadSkill(name: string): Skill {
+  const skill = parseSkillFile(readFileSync(`${PROMPTS_DIR}skills/${name}.md`, "utf8"));
+  if (skill.name !== name) throw new Error(`prompts/skills/${name}.md says it is skill "${skill.name}".`);
+  return skill;
 }
 
 export function loadPrompt(name: string): PromptFile {
-  return parsePromptFile(readFileSync(`${PROMPTS_DIR}${name}.md`, "utf8"));
+  const prompt = parsePromptFile(readFileSync(`${PROMPTS_DIR}${name}.md`, "utf8"));
+  return composePrompt(prompt, prompt.skills.map(loadSkill));
 }
 
 /**

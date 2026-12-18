@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createFakeProvider } from "./fake";
 import { AgentOutputError, generate, type RunCtx } from "./generate";
 import { policyByKey } from "./policies";
-import { claimsIn, policyAgent, policyEvidence, policyProblems, type PolicyDraft, type PolicyInput, type TestFact } from "./policy";
+import { policyAgent, policyEvidence, type PolicyInput, type TestFact } from "./policy";
 
 const template = policyByKey("business-continuity");
 if (!template) throw new Error("catalogue changed");
@@ -24,10 +24,9 @@ const input: PolicyInput = {
   company: { name: "Acme", headcount: 18, stack: ["AWS", "GitHub", "Linear"] },
   evidence,
 };
-const draft = (overrides: Partial<Record<string, string>> = {}): PolicyDraft => ({
+const claims = (headings: readonly string[] = template.outline) => ({
   title: template.title,
-  sections: template.outline.map((heading) => ({ heading, body_md: overrides[heading] ?? "This section applies to everyone [OWNER TO CONFIRM: who owns it?]." })),
-  open_questions: ["who owns it?"],
+  sections: headings.map((heading) => ({ heading, sentences: [{ kind: "question", text: "This section applies to everyone", question: "Who owns it?" }] })),
 });
 
 describe("policyEvidence", () => {
@@ -43,64 +42,31 @@ describe("policyEvidence", () => {
   });
 });
 
-describe("policyProblems", () => {
-  it("accepts facts backed by the evidence they cite, and open questions for the rest", () => {
-    const ok = draft({ Backups: "We keep automated RDS backups for 14 days [E4]. We test restores [OWNER TO CONFIRM: how often, and who checks the result?]." });
-    expect(policyProblems(input, ok)).toEqual([]);
-  });
-
-  it("rejects an uncited tool or number, a number the cited item doesn't hold, and unknown ids", () => {
-    const bad = draft({
-      Backups: "We keep backups for 30 days [E4]. Backups are copied to Google Cloud. Restores are tested quarterly [E9].",
-      "Restore testing": "Our team of 18 runs drills.",
-    });
-    const problems = policyProblems(input, bad);
-    expect(problems.some((p) => p.includes('"30" isn\'t in the evidence cited'))).toBe(true);
-    expect(problems.some((p) => p.includes('Uncited "Google Cloud"'))).toBe(true);
-    expect(problems.some((p) => p.startsWith("E9 isn't in the EVIDENCE list"))).toBe(true);
-    expect(problems.some((p) => p.includes('Uncited "18"'))).toBe(true);
-  });
-
-  it("does not let a date's digits back an unrelated number", () => {
-    expect(policyProblems(input, draft({ Backups: "We keep 17 snapshots [E4]." })).some((p) => p.includes('"17"'))).toBe(true);
-  });
-
-  it("checks the outline, the length, markdown and compliance claims", () => {
-    const off: PolicyDraft = { ...draft({ Backups: `We are SOC 2 compliant. ${"word ".repeat(901)}` }), sections: draft().sections.slice(1) };
-    off.sections.push({ heading: "Extra", body_md: "## Heading\n<b>x</b>" });
-    const problems = policyProblems(input, off);
-    expect(problems.some((p) => p.startsWith("Use exactly the OUTLINE headings; missing: Purpose and scope"))).toBe(true);
-    expect(problems.some((p) => p.includes("headings, links or HTML"))).toBe(true);
-    const long = policyProblems(input, draft({ Backups: `We are SOC 2 compliant. ${"word ".repeat(901)}` }));
-    expect(long.some((p) => p.includes("keep it under 900"))).toBe(true);
-    expect(long.some((p) => p.includes("SOC 2 compliant"))).toBe(true);
-  });
-
-  it("ignores SOC 2, criteria ids and numbers inside confirm markers", () => {
-    expect(claimsIn("This supports SOC 2 criteria CC6.1 [OWNER TO CONFIRM: is 90 days right?].", [])).toEqual([]);
-    expect(claimsIn("We use `backupRetentionPeriod` in AWS-08 and Linear.", ["Linear"])).toEqual(["AWS-08", "Linear", "backupRetentionPeriod"]);
-    expect(claimsIn("Checked on 2026-12-17 in AWS.", [])).toEqual(["2026-12-17", "AWS"]);
-  });
-});
-
 describe("policyAgent", () => {
   const ctx = (replies: string[]): RunCtx => ({ orgId: "o1", providerFor: () => createFakeProvider(replies), log: async () => {} });
 
-  it("renders the outline and evidence, and repairs once on a post-check problem", async () => {
-    const bad = JSON.stringify(draft({ Backups: "We keep backups for 30 days [E4]." }));
-    const good = JSON.stringify(draft({ Backups: "We keep backups for 14 days [E4]." }));
-    const provider = createFakeProvider([bad, good]);
-    const out = await generate(policyAgent, input, { orgId: "o1", providerFor: () => provider, log: async () => {} });
-    expect(out.sections.find((s) => s.heading === "Backups")?.body_md).toBe("We keep backups for 14 days [E4].");
-    const user = provider.requests[0]?.messages.find((m) => m.role === "user")?.content ?? "";
+  it("runs careful, at medium reasoning and low temperature, with its skills in the system prompt", async () => {
+    expect(policyAgent).toMatchObject({ tier: "careful", reasoningEffort: "medium", temperature: 0.2 });
+    expect(policyAgent.promptVersion).toBe("3+evidence-discipline@1+policy-style@1");
+    const provider = createFakeProvider([JSON.stringify(claims())]);
+    await generate(policyAgent, input, { orgId: "o1", providerFor: () => provider, log: async () => {} });
+    const req = provider.requests[0];
+    expect(req?.reasoningEffort).toBe("medium");
+    expect(req?.schema?.name).toBe("agent_policy");
+    expect(req?.system).toContain("## Skill: evidence-discipline");
+    expect(req?.system).toContain("## Skill: policy-style");
+    const user = req?.messages.find((m) => m.role === "user")?.content ?? "";
     expect(user).toContain("- Restore testing");
     expect(user).toContain("[E4] AWS check AWS-08");
     expect(user).toContain("<company>Acme, 18 people, stack: AWS, GitHub, Linear</company>");
-    expect(JSON.stringify(provider.requests[1]?.messages)).toContain('\\"30\\" isn\'t in the evidence cited');
   });
 
-  it("gives up after one repair", async () => {
-    const bad = JSON.stringify(draft({ Backups: "Backups go to Google Cloud." }));
-    await expect(generate(policyAgent, input, ctx([bad, bad]))).rejects.toBeInstanceOf(AgentOutputError);
+  it("sends a draft back once for a missing heading, and gives up after that", async () => {
+    const missing = JSON.stringify(claims(template.outline.slice(1)));
+    const provider = createFakeProvider([missing, JSON.stringify(claims())]);
+    const out = await generate(policyAgent, input, { orgId: "o1", providerFor: () => provider, log: async () => {} });
+    expect(out.sections.map((s) => s.heading)).toEqual(template.outline);
+    expect(JSON.stringify(provider.requests[1]?.messages)).toContain("missing: Purpose and scope");
+    await expect(generate(policyAgent, input, ctx([missing, missing]))).rejects.toBeInstanceOf(AgentOutputError);
   });
 });

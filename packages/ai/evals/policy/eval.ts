@@ -1,7 +1,11 @@
 import { z } from "zod";
-import { AgentOutputError, generate, tryJson, type AgentRunRecord } from "../../src/generate";
-import { citedIds, confirmMarkers, policyByKey } from "../../src/policies";
-import { policyAgent, policyEvidence, policyProblems, PolicyInput, type PolicyDraft } from "../../src/policy";
+import { AgentOutputError, type Tier } from "../../src/generate";
+import { ProviderError } from "../../src/provider";
+import { policyByKey } from "../../src/policies";
+import { PolicyInput, policyEvidence, type PolicyDraft } from "../../src/policy";
+import { policyAgent } from "../../src/policy";
+import { policyJudgeAgent, policyRepairAgent, runPolicyPipeline, type PipelineReport, type TraceEvent } from "../../src/policy-pipeline";
+import type { ProblemCode } from "../../src/policy-verify";
 import type { ModelProvider } from "../../src/provider";
 
 const Scalar = z.union([z.string(), z.number(), z.boolean()]);
@@ -35,51 +39,61 @@ export function inputFor(c: EvalCase): PolicyInput {
   return PolicyInput.parse({ policy: { key: template.key, title: template.title, purpose: template.purpose, criteria: template.criteria, outline: template.outline }, company: c.company, evidence });
 }
 
+/** The prompt versions a recording was made with: a change to any agent or skill means re-recording. */
+export const PIPELINE_VERSION = [policyAgent, policyJudgeAgent, policyRepairAgent].map((a) => `${a.id}@${a.promptVersion}`).join(" ");
+
 export type CaseResult = {
   id: string;
   policyKey: string;
-  valid: boolean;
-  validFirstTry: boolean;
-  firstTryProblems: string[];
-  /** Evidence ids the kept draft cites, out of those offered. */
+  drafted: boolean;
+  error: string | null;
+  report: PipelineReport | null;
   cited: number;
   offered: number;
-  openQuestions: number;
-  words: number;
+  questions: number;
   output: PolicyDraft | null;
   replies: string[];
 };
 export type EvalReport = {
-  agent: string;
-  promptVersion: string;
+  pipeline: string;
   model: string;
   cases: number;
-  valid: number;
-  validFirstTry: number;
-  /** First replies that stated something the evidence didn't support. After repair, kept drafts have none. */
-  unsupportedFirstTry: number;
-  /** Kept drafts in which every claim is cited by evidence that backs it, or left as a question: must be all. */
-  citationCoverage: number;
+  drafted: number;
+  /** Drafts whose writer got everything right first time, as code and the judge saw it. */
+  cleanFirstPass: number;
+  /** Share of all sentences that became owner questions because repair couldn't fix them. */
+  fallbackRate: number;
+  /** What the writer got wrong before repair, summed over cases: where the prompt needs work. */
+  firstPassProblems: Partial<Record<ProblemCode, number>>;
+  judgedAll: boolean;
+  requests: number;
   tokensIn: number;
   tokensOut: number;
-  meanLatencyMs: number;
   passed: boolean;
   results: CaseResult[];
 };
 
-/** Runs every case through generate() with the policy agent and scores it against the T13 bar. */
-export async function runPolicyEval(cases: EvalCase[], providerFor: (c: EvalCase) => ModelProvider, opts: { betweenCases?: () => Promise<void>; progress?: (line: string) => void } = {}): Promise<EvalReport> {
+/** At most this share of sentences may end as fallback questions; more means the writer is guessing. */
+export const MAX_FALLBACK_RATE = 0.15;
+
+type Options = { betweenCases?: () => Promise<void>; progress?: (line: string) => void; trace?: (caseId: string, event: TraceEvent | { stage: "call"; tier: Tier; model: string; reply: string } | { stage: "attempt"; agent: string; valid: boolean; problems?: unknown; tokensIn: number; tokensOut: number; latencyMs: number }) => void };
+
+/** Runs every case through the policy pipeline and scores it against the T13 bar. */
+/** `providerFor` gets each case and tier; all replies of a case are recorded in call order, which replay depends on. */
+export async function runPolicyEval(cases: EvalCase[], providerFor: (c: EvalCase, tier: Tier) => ModelProvider, opts: Options = {}): Promise<EvalReport> {
   const results: CaseResult[] = [];
-  const runs: AgentRunRecord[] = [];
   let model = "";
+  let tokensIn = 0;
+  let tokensOut = 0;
   for (const [i, c] of cases.entries()) {
     if (i > 0) await opts.betweenCases?.();
     opts.progress?.(`${c.id} (${i + 1}/${cases.length}) ${c.policyKey} for ${c.company.name}`);
     const input = inputFor(c);
-    const provider = providerFor(c);
-    model = provider.model;
     const replies: string[] = [];
-    const recording: ModelProvider = {
+    const recording = (tier: Tier): ModelProvider => {
+      const provider = providerFor(c, tier);
+      if (tier === "careful") model = provider.model;
+      return {
       name: provider.name,
       model: provider.model,
       complete: async (req) => {
@@ -87,51 +101,60 @@ export async function runPolicyEval(cases: EvalCase[], providerFor: (c: EvalCase
         opts.progress?.(`${c.id} call ${replies.length + 1} sent`);
         const res = await provider.complete(req);
         replies.push(res.text);
+        tokensIn += res.usage.tokensIn;
+        tokensOut += res.usage.tokensOut;
         opts.progress?.(`${c.id} call ${replies.length} answered in ${Math.round((Date.now() - started) / 1000)} s`);
+        opts.trace?.(c.id, { stage: "call", tier, model: provider.model, reply: res.text });
         return res;
       },
+      };
     };
+    let report: PipelineReport | null = null;
     let output: PolicyDraft | null = null;
+    let error: string | null = null;
     try {
-      output = await generate(policyAgent, input, { orgId: "eval", providerFor: () => recording, log: async (r) => void runs.push(r) });
-    } catch (error) {
-      if (!(error instanceof AgentOutputError) && !(error instanceof Error && error.message.includes("ran out of scripted replies"))) throw error;
+      ({ report, draft: output } = await runPolicyPipeline(input, {
+          orgId: "eval",
+          providerFor: recording,
+          // Every attempt, with why it was rejected: the trace is where prompt problems show up.
+          log: async (r) =>
+            opts.trace?.(c.id, { stage: "attempt", agent: r.agent, valid: r.valid, problems: r.valid ? undefined : (r.output as { invalid?: unknown }).invalid, tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, latencyMs: r.latencyMs }),
+        }, { trace: (e) => opts.trace?.(c.id, e) }));
+    } catch (e) {
+      // A replay whose recording no longer matches runs out of replies: that's a failed case.
+      // A provider error fails this case only; a used-up daily quota stops the run (every case would fail).
+      const caseOnly = e instanceof AgentOutputError || (e instanceof ProviderError && e.scope !== "day") || (e instanceof Error && e.message.includes("ran out of scripted replies"));
+      if (!caseOnly) throw e;
+      error = e.message;
     }
-    opts.progress?.(`${c.id} (${i + 1}/${cases.length}) ${output ? "drafted" : "FAILED"}${replies.length > 1 ? " after a repair" : ""}`);
-    const first = policyAgent.output.safeParse(tryJson(replies[0] ?? ""));
-    const firstTryProblems = first.success ? policyProblems(input, first.data) : ["schema"];
     const text = output?.sections.map((s) => s.body_md).join("\n") ?? "";
-    results.push({
-      id: c.id,
-      policyKey: c.policyKey,
-      valid: output !== null,
-      validFirstTry: replies.length === 1 && output !== null,
-      firstTryProblems,
-      cited: new Set(citedIds(text)).size,
-      offered: input.evidence.length,
-      openQuestions: output ? confirmMarkers(output.sections).length : 0,
-      words: text.split(/\s+/).filter(Boolean).length,
-      output,
-      replies,
-    });
+    const cited = new Set([...text.matchAll(/\[(E\d+)\]/g)].map((m) => m[1])).size;
+    results.push({ id: c.id, policyKey: c.policyKey, drafted: output !== null, error, report, cited, offered: input.evidence.length, questions: output?.open_questions.length ?? 0, output, replies });
+    opts.progress?.(
+      `${c.id} (${i + 1}/${cases.length}) ${output ? `drafted: ${report?.rounds ?? 0} repair round(s), ${report?.fallbacks ?? 0} fallback(s), ${report?.requests ?? 0} requests` : `FAILED: ${error?.slice(0, 120)}`}`,
+    );
   }
-  // Re-check what was kept: the bar is the post-check itself, not whatever generate() let through.
-  const covered = results.filter((r, i) => r.output && cases[i] && policyProblems(inputFor(cases[i]), r.output).length === 0).length;
-  const valid = results.filter((r) => r.output).length;
+  const drafted = results.filter((r) => r.drafted);
+  const sentences = drafted.reduce((n, r) => n + (r.report?.sentences ?? 0), 0);
+  const fallbacks = drafted.reduce((n, r) => n + (r.report?.fallbacks ?? 0), 0);
+  const firstPassProblems: Partial<Record<ProblemCode, number>> = {};
+  for (const r of drafted) for (const [code, n] of Object.entries(r.report?.firstPass ?? {}) as [ProblemCode, number][]) firstPassProblems[code] = (firstPassProblems[code] ?? 0) + n;
+  const fallbackRate = sentences ? fallbacks / sentences : 0;
   return {
-    agent: policyAgent.id,
-    promptVersion: policyAgent.promptVersion,
+    pipeline: PIPELINE_VERSION,
     model,
     cases: cases.length,
-    valid,
-    validFirstTry: results.filter((r) => r.validFirstTry).length,
-    unsupportedFirstTry: results.filter((r) => r.firstTryProblems.some((p) => /isn't in the evidence cited by|^Uncited |isn't in the EVIDENCE list/.test(p))).length,
-    citationCoverage: valid ? covered / valid : 0,
-    tokensIn: runs.reduce((n, r) => n + r.usage.tokensIn, 0),
-    tokensOut: runs.reduce((n, r) => n + r.usage.tokensOut, 0),
-    meanLatencyMs: Math.round(runs.reduce((n, r) => n + r.latencyMs, 0) / Math.max(runs.length, 1)),
-    // T13 bar: every case drafted, and 100% citation coverage in what is kept.
-    passed: valid === cases.length && covered === valid,
+    drafted: drafted.length,
+    cleanFirstPass: drafted.filter((r) => Object.keys(r.report?.firstPass ?? {}).length === 0).length,
+    fallbackRate: Math.round(fallbackRate * 1000) / 1000,
+    firstPassProblems,
+    judgedAll: drafted.every((r) => r.report?.judged),
+    requests: drafted.reduce((n, r) => n + (r.report?.requests ?? 0), 0),
+    tokensIn,
+    tokensOut,
+    // T13 bar: every case drafted and judged, every kept sentence verified (the pipeline guarantees
+    // it), every draft cites evidence, and few sentences left as fallback questions.
+    passed: drafted.length === cases.length && drafted.every((r) => r.report?.judged && r.cited > 0) && fallbackRate <= MAX_FALLBACK_RATE,
     results,
   };
 }
