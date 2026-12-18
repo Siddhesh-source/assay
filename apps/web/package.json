@@ -13,6 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@assay/ai": "workspace:*",
     "@assay/auth": "workspace:*",
     "@assay/connectors": "workspace:*",
     "@assay/db": "workspace:*",
