@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "eval:explain": "tsx evals/explain/cli.ts",
+    "eval:policy": "tsx evals/policy/cli.ts",
     "eval:remediate": "tsx evals/remediate/cli.ts"
   },
   "devDependencies": {

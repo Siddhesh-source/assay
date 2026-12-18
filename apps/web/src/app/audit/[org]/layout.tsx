@@ -22,6 +22,7 @@ export default async function PortalLayout({ children, params }: Props) {
         nav={[
           { href: base, label: "Controls" },
           { href: `${base}/evidence`, label: "Evidence" },
+          { href: `${base}/policies`, label: "Policies" },
           { href: `${base}/chain-heads`, label: "Chain heads" },
         ]}
       />

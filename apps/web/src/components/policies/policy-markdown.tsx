@@ -6,7 +6,7 @@ import { Fragment, type ReactNode } from "react";
 
 const INLINE = /(\[E\d+(?:\s*,\s*E\d+)*\])|(\[OWNER TO CONFIRM:\s*[^\]]+\])|(\*\*[^*]+\*\*)|(\*[^*\s][^*]*\*)|(`[^`]+`)/g;
 
-export function CitationChip({ citation, id, orgSlug }: { citation: PolicyCitation | undefined; id: string; orgSlug: string }) {
+export function CitationChip({ citation, id, evidenceBase }: { citation: PolicyCitation | undefined; id: string; evidenceBase: string }) {
   const chip = "mx-0.5 inline-flex items-center rounded-control border px-1 font-mono text-mono leading-5 align-baseline";
   if (!citation) {
     return (
@@ -16,7 +16,7 @@ export function CitationChip({ citation, id, orgSlug }: { citation: PolicyCitati
       </span>
     );
   }
-  const href = citation.source.kind === "test" && citation.source.evidenceId ? `/${orgSlug}/evidence?r=${citation.source.evidenceId}` : `#citation-${id}`;
+  const href = citation.source.kind === "test" && citation.source.evidenceId ? `${evidenceBase}?r=${citation.source.evidenceId}` : `#citation-${id}`;
   return (
     <a href={href} title={citation.summary} aria-label={`${id}: ${citation.summary}`} className={`${chip} border-line text-ink-muted hover:border-ink-muted/40 hover:text-ink`}>
       {id}
@@ -24,7 +24,7 @@ export function CitationChip({ citation, id, orgSlug }: { citation: PolicyCitati
   );
 }
 
-function inline(text: string, citations: Map<string, PolicyCitation>, orgSlug: string): ReactNode[] {
+function inline(text: string, citations: Map<string, PolicyCitation>, evidenceBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(INLINE)) {
@@ -37,7 +37,7 @@ function inline(text: string, citations: Map<string, PolicyCitation>, orgSlug: s
       out.push(
         <Fragment key={key}>
           {ids.map((id) => (
-            <CitationChip key={id} id={id} citation={citations.get(id)} orgSlug={orgSlug} />
+            <CitationChip key={id} id={id} citation={citations.get(id)} evidenceBase={evidenceBase} />
           ))}
         </Fragment>,
       );
@@ -57,8 +57,11 @@ function inline(text: string, citations: Map<string, PolicyCitation>, orgSlug: s
   return out;
 }
 
-/** One section's body: blank lines separate paragraphs; consecutive "- " lines form a list. */
-export function PolicyMarkdown({ text, citations, orgSlug }: { text: string; citations: readonly PolicyCitation[]; orgSlug: string }) {
+/**
+ * One section's body: blank lines separate paragraphs; consecutive "- " lines form a list.
+ * `evidenceBase` is the evidence page chips link into: /acme/evidence in the app, /audit/acme/evidence in the portal.
+ */
+export function PolicyMarkdown({ text, citations, evidenceBase }: { text: string; citations: readonly PolicyCitation[]; evidenceBase: string }) {
   const byId = new Map(citations.map((c) => [c.id, c]));
   const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   return (
@@ -69,12 +72,12 @@ export function PolicyMarkdown({ text, citations, orgSlug }: { text: string; cit
           return (
             <ul key={i} className="flex list-disc flex-col gap-1 pl-5">
               {lines.map((l, j) => (
-                <li key={j}>{inline(l.replace(/^[-*]\s+/, ""), byId, orgSlug)}</li>
+                <li key={j}>{inline(l.replace(/^[-*]\s+/, ""), byId, evidenceBase)}</li>
               ))}
             </ul>
           );
         }
-        return <p key={i}>{inline(lines.join(" "), byId, orgSlug)}</p>;
+        return <p key={i}>{inline(lines.join(" "), byId, evidenceBase)}</p>;
       })}
     </div>
   );
