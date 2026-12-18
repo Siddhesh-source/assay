@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./explanation": "./src/explanation.ts",
+    "./policies": "./src/policies.ts",
     "./remediation": "./src/remediation.ts"
   },
   "scripts": {
