@@ -26,6 +26,7 @@ const MATRIX: Record<Action, [boolean, boolean, boolean, boolean]> = {
   "ledger:verify": [Y, N, N, Y],
   "document:read": [Y, Y, Y, Y],
   "document:create": [Y, Y, N, N],
+  "document:approve": [Y, Y, N, N],
   "audit-log:read": [Y, Y, N, Y],
 };
 

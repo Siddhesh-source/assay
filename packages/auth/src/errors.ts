@@ -15,6 +15,8 @@ export const ERROR_STATUS = {
   finding_closed: 409,
   not_fixable: 409,
   fix_not_open: 409,
+  version_conflict: 409,
+  policy_not_ready: 409,
   invite_used: 410,
   invite_expired: 410,
   internal: 500,

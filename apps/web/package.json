@@ -16,6 +16,7 @@
     "@assay/auth": "workspace:*",
     "@assay/connectors": "workspace:*",
     "@assay/db": "workspace:*",
+    "@assay/documents": "workspace:*",
     "@assay/ledger": "workspace:*",
     "@assay/remediation": "workspace:*",
     "@assay/ui": "workspace:*",
