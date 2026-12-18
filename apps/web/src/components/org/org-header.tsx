@@ -25,6 +25,7 @@ export const appNav = (orgSlug: string): NavItem[] => [
   { href: `/${orgSlug}/overview`, label: "Overview" },
   { href: `/${orgSlug}/findings`, label: "Findings" },
   { href: `/${orgSlug}/evidence`, label: "Evidence" },
+  { href: `/${orgSlug}/policies`, label: "Policies" },
   { href: `/${orgSlug}/settings/members`, label: "Members" },
   { href: `/${orgSlug}/settings/integrations`, label: "Integrations" },
 ];
