@@ -1,12 +1,14 @@
+import { getSlackChannel } from "@assay/alerts";
 import { can } from "@assay/auth";
 import { listIntegrations } from "@assay/connectors";
 import type { Metadata } from "next";
 import { GitHubSection, type GitHubNotice } from "../../../../components/integrations/github-section";
 import { GoogleSection, type GoogleNotice } from "../../../../components/integrations/google-section";
 import { IntegrationsView } from "../../../../components/integrations/integrations-view";
+import { SlackSection } from "../../../../components/integrations/slack-section";
 import { stackLinkFor } from "../../../../lib/server/aws";
 import { githubApp } from "../../../../lib/server/github";
-import { googleWorkspaceClient } from "../../../../lib/server/google";
+import { canSealSecrets, googleWorkspaceClient } from "../../../../lib/server/google";
 import { getSessionContext } from "../../../../lib/server/session";
 
 export const metadata: Metadata = { title: "Integrations" };
@@ -31,7 +33,7 @@ export default async function IntegrationsPage({ params, searchParams }: Props) 
   const { org: slug } = await params;
   const query = await searchParams;
   const ctx = await getSessionContext(slug, `/${slug}/settings/integrations`);
-  const integrations = await listIntegrations(ctx.org.id);
+  const [integrations, channel] = await Promise.all([listIntegrations(ctx.org.id), getSlackChannel(ctx.org.id)]);
   const canConnect = can(ctx.role, "integration:create");
   return (
     <IntegrationsView
@@ -68,6 +70,7 @@ export default async function IntegrationsPage({ params, searchParams }: Props) 
           .filter((i) => i.kind === "google")
           .map((i) => ({ id: i.id, customerId: i.accountId, status: i.status, departedCount: i.departedCount }))}
       />
+      <SlackSection orgSlug={ctx.org.slug} canConnect={canConnect} configured={canSealSecrets()} channel={channel} />
     </IntegrationsView>
   );
 }

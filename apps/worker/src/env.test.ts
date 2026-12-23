@@ -11,6 +11,7 @@ describe("worker env", () => {
       ASSAY_S3_ENDPOINT: undefined,
       ASSAY_S3_ACCESS_KEY_ID: undefined,
     });
+    expect(() => parseEnv({ ...base, ASSAY_APP_URL: "not a url" })).toThrow();
   });
 
   it("needs both storage keys or neither, and a bucket", () => {

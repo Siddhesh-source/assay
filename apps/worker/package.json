@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@assay/ai": "workspace:*",
+    "@assay/alerts": "workspace:*",
     "@assay/auth": "workspace:*",
     "@assay/connectors": "workspace:*",
     "@assay/controls": "workspace:*",
