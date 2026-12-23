@@ -8,8 +8,11 @@ export const ROUTE_ACCESS = Symbol.for("assay.routeAccess");
 export const CSRF_HEADER = "x-assay-request";
 
 export type OrgRoles = readonly [Role, ...Role[]];
-/** Org routes list roles; routes outside an org (create org, accept invite) say "signed-in". */
-export type RouteAccess = OrgRoles | "signed-in";
+/**
+ * Org routes list roles; routes outside an org (create org, accept invite) say "signed-in". "public"
+ * is for strangers: no session is read, and routes.test.ts pins which routes may say it.
+ */
+export type RouteAccess = OrgRoles | "signed-in" | "public";
 
 type Params = Record<string, string>;
 /** Next omits params on routes without dynamic segments. */
@@ -30,13 +33,17 @@ export function defineRoute<S extends z.ZodType>(
   def: { input: S; roles: "signed-in" },
   handler: (args: Args<z.output<S>, SignedIn>) => Promise<unknown>,
 ): RouteHandler;
+export function defineRoute<S extends z.ZodType>(
+  def: { input: S; roles: "public" },
+  handler: (args: Args<z.output<S>, null>) => Promise<unknown>,
+): RouteHandler;
 export function defineRoute(
   def: { input: z.ZodType; roles: RouteAccess },
   handler: (args: Args<unknown, never>) => Promise<unknown>,
 ): RouteHandler {
   const access = def.roles;
-  if (access !== "signed-in" && (!Array.isArray(access) || access.length === 0 || !access.every(isRole))) {
-    throw new Error("defineRoute: roles must be a non-empty list of roles or \"signed-in\".");
+  if (access !== "signed-in" && access !== "public" && (!Array.isArray(access) || access.length === 0 || !access.every(isRole))) {
+    throw new Error("defineRoute: roles must be a non-empty list of roles, \"signed-in\" or \"public\".");
   }
 
   const route = async (request: Request, context: NextContext): Promise<Response> => {
@@ -45,8 +52,10 @@ export function defineRoute(
       if (MUTATING.has(request.method)) assertSameSite(request);
       const params = flatten(await context?.params);
 
-      let ctx: OrgContext | SignedIn;
-      if (access === "signed-in") {
+      let ctx: OrgContext | SignedIn | null = null;
+      if (access === "public") {
+        // Nobody to look up.
+      } else if (access === "signed-in") {
         const signedIn = await readSession(request.headers);
         if (!signedIn) throw new AppError("unauthenticated", "Sign in to continue.");
         ctx = signedIn;

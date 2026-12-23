@@ -1,6 +1,7 @@
 export { cn } from "./cn";
 export { Alert, type AlertProps, type AlertTone } from "./alert";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge";
+export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Card } from "./card";
 export { Field, type FieldProps } from "./field";
 export { Input, type InputProps } from "./input";

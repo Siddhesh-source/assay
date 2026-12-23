@@ -18,5 +18,8 @@ pnpm check        # lint, typecheck, test across every workspace
 | `packages/ui` | `tokens.css` and primitives: Button, Badge, Kbd, Table, Drawer, Tooltip, HashChip, Ring |
 | `packages/config` | Shared tsconfig, ESLint configs, Tailwind preset |
 | `packages/{db,ledger,connectors,controls,ai}` | Package boundaries; built in later tickets |
+| `packages/{documents,views}` | Policies and questionnaires; what the screens read |
+| `packages/alerts` | The Slack channel, its messages and delivery ([setup](docs/setup/slack.md)) |
+| `packages/trust` | The public trust page and report requests |
 | `infra/` | Customer IAM role and platform Terraform |
 | `docs/decisions/` | One file per architecture decision |

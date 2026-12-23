@@ -21,6 +21,7 @@
     "@assay/documents": "workspace:*",
     "@assay/ledger": "workspace:*",
     "@assay/remediation": "workspace:*",
+    "@assay/trust": "workspace:*",
     "@assay/ui": "workspace:*",
     "@assay/views": "workspace:*",
     "better-auth": "catalog:",

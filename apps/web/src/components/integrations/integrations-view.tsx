@@ -27,7 +27,7 @@ export function IntegrationsView({ orgSlug, canConnect, integrations, children }
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <h1 className="text-h1 font-semibold">Integrations</h1>
-          <p className="text-body text-ink-muted">Systems Assay reads to test your controls. Read-only, always.</p>
+          <p className="text-body text-ink-muted">Systems Assay reads to test your controls, always read-only, and the Slack channel it posts alerts to.</p>
         </div>
         {canConnect && !open ? (
           <Button variant="primary" onClick={() => setOpen({ resume: null })}>

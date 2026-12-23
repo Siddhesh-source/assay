@@ -29,6 +29,7 @@ export const appNav = (orgSlug: string): NavItem[] => [
   { href: `/${orgSlug}/questionnaires`, label: "Questionnaires" },
   { href: `/${orgSlug}/settings/members`, label: "Members" },
   { href: `/${orgSlug}/settings/integrations`, label: "Integrations" },
+  { href: `/${orgSlug}/settings/trust`, label: "Trust page" },
 ];
 
 export function OrgHeader({ orgName, orgSlug, userEmail, nav = appNav(orgSlug), homeHref = `/${orgSlug}`, tag, prefetch }: Props) {
@@ -46,26 +47,26 @@ export function OrgHeader({ orgName, orgSlug, userEmail, nav = appNav(orgSlug), 
   return (
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex h-14 w-full max-w-280 items-center justify-between gap-6 px-6">
-        <nav aria-label="Organisation" className="flex items-center gap-6">
-          <Link href={homeHref} prefetch={prefetch} className="text-body font-semibold">
+        <nav aria-label="Organisation" className="flex shrink-0 items-center gap-5">
+          <Link href={homeHref} prefetch={prefetch} title={orgName} className="max-w-40 shrink-0 truncate text-body font-semibold">
             {orgName}
           </Link>
-          {tag ? <span className="-ml-4 rounded-pill border border-line px-2 py-0.5 text-dense text-ink-muted">{tag}</span> : null}
+          {tag ? <span className="-ml-3 whitespace-nowrap rounded-pill border border-line px-2 py-0.5 text-dense text-ink-muted">{tag}</span> : null}
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               prefetch={prefetch}
               aria-current={pathname === item.href ? "page" : undefined}
-              className="text-body text-ink-muted hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
+              className="whitespace-nowrap text-body text-ink-muted hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink"
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <span className="text-dense text-ink-muted">{userEmail}</span>
-          <Button variant="ghost" size="sm" onClick={signOut} disabled={signingOut}>
+        <div className="flex min-w-0 items-center gap-3">
+          <span title={userEmail} className="hidden truncate text-dense text-ink-muted xl:inline">{userEmail}</span>
+          <Button variant="ghost" size="sm" className="shrink-0" onClick={signOut} disabled={signingOut}>
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>
         </div>
