@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
   EXPIRED_TOKEN: "That sign-in link has expired. Request a new one.",
   access_denied: "Sign-in was cancelled. Try again when you're ready.",
 };
+const EMAIL_ERROR = "We couldn't send an email to that address, so there is no link to wait for. Try again, or tell whoever invited you.";
 const DEFAULT_ERROR = "We couldn't sign you in. Try again, or use another method.";
 
 type State =
@@ -55,7 +56,7 @@ export function SignInCard({ next, providers, initialError }: Props) {
     setState({ kind: "sending" });
     const result = await authClient.signIn.magicLink({ email: value, callbackURL: next, errorCallbackURL: errorURL });
     if (result.error) {
-      setError(result.error.status === 429 ? "Too many attempts. Wait a minute, then try again." : DEFAULT_ERROR);
+      setError(result.error.status === 429 ? "Too many attempts. Wait a minute, then try again." : result.error.status >= 500 ? EMAIL_ERROR : DEFAULT_ERROR);
       setState({ kind: "idle" });
       return;
     }
