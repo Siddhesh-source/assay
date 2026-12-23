@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError } from "../../lib/client/api";
@@ -39,6 +40,9 @@ export function OpsView({ queues, dead }: Props) {
       <div className="flex flex-col gap-2">
         <h1 className="text-h1 font-semibold">Ops</h1>
         <p className="text-body text-ink-muted">Queue health and jobs that failed every retry, across all orgs. Ids only.</p>
+        <Link href="/ops/evals" className="text-body underline underline-offset-2">
+          Agent evals
+        </Link>
       </div>
 
       {message ? <Alert tone={message.tone}>{message.text}</Alert> : null}

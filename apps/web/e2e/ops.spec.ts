@@ -37,6 +37,7 @@ test("staff see a dead-lettered job with its error and retry it; nobody else can
   const someone = await (await browser.newContext()).newPage();
   await signIn(someone, `not-staff-${Date.now()}@example.com`);
   expect((await someone.goto("/ops"))?.status()).toBe(404);
+  expect((await someone.goto("/ops/evals"))?.status()).toBe(404);
   const denied = await someone.request.post("/api/v1/ops/jobs/retry", { ...write, data: { queue: "agent.explain", id: deadId } });
   expect(denied.status()).toBe(404);
 
@@ -56,4 +57,9 @@ test("staff see a dead-lettered job with its error and retry it; nobody else can
   await expect(staff.getByText("Sent agent.explain back to its queue.")).toBeVisible();
   await expect(row).toHaveCount(0);
   await expect(staff.getByText("No dead-lettered jobs.")).toBeVisible();
+
+  await staff.getByRole("link", { name: "Agent evals" }).click();
+  await expect(staff.getByRole("heading", { name: "Agent evals" })).toBeVisible();
+  await expect(staff.getByTestId(/^eval-.*-explain$/).first()).toContainText("Valid, nothing invented");
+  await shoot(staff, "ops-evals");
 });

@@ -13,7 +13,8 @@ even when a package it depends on had changed, so CI could have passed on stale
 results. `turbo.json` now has a `transit` task that carries those changes into the
 cache key. The eval step also runs outside the cache.
 
-**Results** go to `evals/results/<date>-<set>.json`.
+**Results** go to `evals/results/<date>-<set>.json`. `/ops/evals` shows them to
+Assay staff with the prompt version, model and score.
 
 **Not covered.** `terraform validate` isn't part of the remediation score, because
 a replay can't rely on Terraform being installed; the worker still runs it on every
