@@ -25,3 +25,21 @@ formula cells neutralised.
 
 **Evals.** 24 synthetic questions, replayed in CI from recorded replies. The bar is
 the TDD's (accuracy 0.90, unknowns 0.95) plus no unsupported "yes" filled in.
+
+## Known miss, to improve later
+
+The live run on 2026-12-23 (prompt v2) scored 0.933 on accuracy and 1.0 on unknowns.
+One question, `q04` (is the database encrypted at rest), came back "partial" where
+the sources support "yes", and it was confident enough to be `ready`. It undersells;
+it doesn't overclaim. The owner accepted it for now.
+
+The gate was first "no wrong answer filled in". It is now "no unsupported yes"
+(`overclaims` is 0), because a false "yes" to a customer is the costly mistake. The
+looser gate is part of what we accepted.
+
+To revisit, in this order:
+
+1. Send a `ready` "partial" or "no" to a person when every check it cites passes.
+   That is code, so it holds for any model.
+2. Teach the prompt when "partial" applies, with a passing and a mixed example.
+3. Add more questions like `q04`, re-record, then restore the stricter gate.
