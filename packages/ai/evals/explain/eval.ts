@@ -1,10 +1,21 @@
 import { z } from "zod";
 import { explainAgent, ExplainInput, explainProblems, type Explanation } from "../../src/explain";
-import { AgentOutputError, generate, tryJson, type AgentRunRecord } from "../../src/generate";
+import { AgentOutputError, generate, tryJson } from "../../src/generate";
 import type { ModelProvider } from "../../src/provider";
+import { readCases } from "../cli";
+import { listen, promptKey } from "../recording";
 
 export const EvalCase = z.object({ id: z.string(), input: ExplainInput });
 export type EvalCase = z.infer<typeof EvalCase>;
+
+export const explainEval = {
+  set: "explain" as const,
+  cases: readCases("explain", z.array(EvalCase)),
+  versioned: (c: EvalCase) => ({ id: c.id, version: promptKey("explain"), body: c.input }),
+  tier: () => "fast" as const,
+  run: runExplainEval,
+  lines: (r: EvalReport) => r.results.map((x) => `${x.valid ? "ok " : "BAD"} ${x.id} ${x.testId}${x.validFirstTry ? "" : ` (repaired: ${x.firstTryProblems.join("; ")})`} ${x.output?.headline ?? ""}`),
+};
 
 export type CaseResult = { id: string; testId: string; valid: boolean; validFirstTry: boolean; firstTryProblems: string[]; output: Explanation | null; replies: string[] };
 export type EvalReport = {
@@ -16,35 +27,22 @@ export type EvalReport = {
   validFirstTry: number;
   /** Replies that quoted a value not in observed, before repair. Must be 0 after repair. */
   inventedFirstTry: number;
-  tokensIn: number;
-  tokensOut: number;
-  meanLatencyMs: number;
   passed: boolean;
   results: CaseResult[];
 };
 
 /** Runs every case through generate() with the explainer and scores it against the TDD bar. */
-export async function runExplainEval(cases: EvalCase[], providerFor: (c: EvalCase) => ModelProvider, opts: { betweenCases?: () => Promise<void> } = {}): Promise<EvalReport> {
+export async function runExplainEval(cases: readonly EvalCase[], providerFor: (c: EvalCase) => ModelProvider): Promise<EvalReport> {
   const results: CaseResult[] = [];
-  const runs: AgentRunRecord[] = [];
   let model = "";
-  for (const [i, c] of cases.entries()) {
-    if (i > 0) await opts.betweenCases?.();
+  for (const c of cases) {
     const provider = providerFor(c);
     model = provider.model;
     const replies: string[] = [];
-    const recording: ModelProvider = {
-      name: provider.name,
-      model: provider.model,
-      complete: async (req) => {
-        const res = await provider.complete(req);
-        replies.push(res.text);
-        return res;
-      },
-    };
+    const recording = listen(provider, replies);
     let output: Explanation | null = null;
     try {
-      output = await generate(explainAgent, c.input, { orgId: "eval", providerFor: () => recording, log: async (r) => void runs.push(r) });
+      output = await generate(explainAgent, c.input, { orgId: "eval", providerFor: () => recording, log: async () => undefined });
     } catch (error) {
       // A replay whose recording no longer matches the checks runs out of replies: that's a failed case.
       if (!(error instanceof AgentOutputError) && !(error instanceof Error && error.message.includes("ran out of scripted replies"))) throw error;
@@ -62,9 +60,6 @@ export async function runExplainEval(cases: EvalCase[], providerFor: (c: EvalCas
     valid,
     validFirstTry: results.filter((r) => r.validFirstTry).length,
     inventedFirstTry: results.filter((r) => r.firstTryProblems.some((p) => p.includes("isn't in the observed JSON"))).length,
-    tokensIn: runs.reduce((n, r) => n + r.usage.tokensIn, 0),
-    tokensOut: runs.reduce((n, r) => n + r.usage.tokensOut, 0),
-    meanLatencyMs: Math.round(runs.reduce((n, r) => n + r.latencyMs, 0) / Math.max(runs.length, 1)),
     // TDD bar: 100% valid and no invented values in what is kept. (Clarity is rated by a person.)
     passed: valid === cases.length,
     results,

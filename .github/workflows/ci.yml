@@ -51,6 +51,11 @@ jobs:
       - name: Audit dependencies
         run: pnpm audit --audit-level=high
 
+      # The eval sets against the real replies recorded for them. Always run, never from the
+      # cache: a changed prompt, case, template or guardrail must meet the bars before it merges.
+      - name: Agent evals
+        run: pnpm --filter @assay/ai evals
+
       - name: Lint, typecheck, test
         run: pnpm check --cache-dir=.turbo/cache
 

@@ -1,38 +1,67 @@
 {
   "model": "openai/gpt-oss-120b",
-  "promptVersion": "1",
   "recordedAt": "2026-12-17T13:23:16.919Z",
-  "replies": {
-    "explain-01": [
-      "{\"headline\":\"Root account missing MFA and has active access key\",\"why_it_matters\":\"An attacker who obtains the root access key can fully control the AWS account without needing a second factor.\",\"what_we_saw\":\"The root user shows \\\"mfaActive\\\": false and \\\"activeAccessKeys\\\": 1.\",\"auditor_angle\":\"SOC 2 CC6.1 requires MFA on privileged accounts and no active root access keys; auditors will ask to see MFA enabled and the root key disabled.\",\"effort\":\"minutes\"}"
-    ],
-    "explain-02": [
-      "{\"headline\":\"IAM user has an access key older than 90 days\",\"why_it_matters\":\"An access key that’s been active for 346 days could be stolen and used to access AWS resources unnoticed.\",\"what_we_saw\":\"activeKeys[0] slot=1 has ageDays=346, which exceeds maxAgeDays=90.\",\"auditor_angle\":\"Under CC6.1 the auditor checks that IAM access keys are rotated at least every 90 days.\",\"effort\":\"minutes\"}"
-    ],
-    "explain-03": [
-      "{\"headline\":\"S3 bucket allows public access and stores data unencrypted\",\"why_it_matters\":\"Anyone on the internet could read or download objects, and the data would be readable if the storage media were compromised.\",\"what_we_saw\":\"effectivePublicAccessBlock.blockPublicPolicy is false, effectivePublicAccessBlock.restrictPublicBuckets is false, and defaultEncryption is null.\",\"auditor_angle\":\"For CC6.1 the auditor checks that public access is blocked, and for CC6.6 they require encryption at rest to be enabled.\",\"effort\":\"hours\"}"
-    ],
-    "explain-04": [
-      "{\"headline\":\"GuardDuty not enabled or inaccessible in eu-west-1\",\"why_it_matters\":\"Without GuardDuty the account lacks automated threat detection, so malicious activity can go unnoticed and damage assets.\",\"what_we_saw\":\"Observed {\\\"region\\\":\\\"eu-west-1\\\",\\\"unreadable\\\":\\\"AccessDeniedException\\\"} indicating GuardDuty data could not be read.\",\"auditor_angle\":\"For CC7.2 an auditor will ask for proof that GuardDuty is enabled and its findings are accessible.\",\"effort\":\"hours\"}",
-      "{\"headline\":\"AccessDeniedException prevents reading GuardDuty in eu-west-1\",\"why_it_matters\":\"If GuardDuty cannot be accessed, you cannot confirm automated threat detection is active, leaving the environment vulnerable to unnoticed attacks.\",\"what_we_saw\":\"Observed {\\\"region\\\":\\\"eu-west-1\\\",\\\"unreadable\\\":\\\"AccessDeniedException\\\"} when trying to read GuardDuty data.\",\"auditor_angle\":\"For CC7.2 an auditor will require evidence that GuardDuty is enabled and its findings are readable.\",\"effort\":\"hours\"}"
-    ],
-    "explain-05": [
-      "{\"headline\":\"Organization members missing two-factor authentication\",\"why_it_matters\":\"If a member’s password is compromised, an attacker can access the codebase and sensitive data because there is no second verification step.\",\"what_we_saw\":\"twoFactorRequired is false and membersWithout2fa lists \\\"amy\\\" and \\\"zed\\\"\",\"auditor_angle\":\"Under CC6.1 an auditor will ask for proof that multi-factor authentication is enforced for every org member\",\"effort\":\"minutes\"}"
-    ],
-    "explain-06": [
-      "{\"headline\":\"Default branch lacks required review protection\",\"why_it_matters\":\"Without a required approving review, changes to the main code line can be merged by anyone, raising the chance of bugs or malicious code reaching production.\",\"what_we_saw\":\"The repository shows defaultBranch=\\\"main\\\", classicApprovals=0, and rulesetApprovals=null.\",\"auditor_angle\":\"CC8.1 – the auditor will verify that the default branch has a protection rule requiring at least one approving review before merge.\",\"effort\":\"minutes\"}"
-    ],
-    "explain-07": [
-      "{\"headline\":\"Merged PR without required approval detected\",\"why_it_matters\":\"A code change was merged without an approved review, raising the chance of bugs or malicious code reaching production.\",\"what_we_saw\":\"Since 2026-09-18 there were 2 merged PRs, but PR 31 is listed as unreviewed, indicating it lacked approval before merge.\",\"auditor_angle\":\"Under CC8.1 the auditor will ask for evidence that every merged change had documented approval and will flag any PR merged without it.\",\"effort\":\"hours\"}"
-    ],
-    "explain-08": [
-      "{\"headline\":\"Critical Dependabot alert open >30 days\",\"why_it_matters\":\"A known vulnerable dependency could be exploited while the critical alert stays unresolved, increasing the attack surface.\",\"what_we_saw\":\"dependabotAlerts is true and staleCriticalAlerts contains alert #4 with openDays=45, exceeding maxOpenDays=30\",\"auditor_angle\":\"Under CC7.1 an auditor will verify that critical vulnerability alerts are remediated within the defined timeframe and will ask for evidence that none remain open past 30 days\",\"effort\":\"hours\"}"
-    ],
-    "explain-09": [
-      "{\"headline\":\"Departed employee still has an active account\",\"why_it_matters\":\"A former staff member could still log in and access company data.\",\"what_we_saw\":\"The user record shows departed='departed:e805b30c25af' with suspended=false and archived=false.\",\"auditor_angle\":\"Auditor will check CC6.2/CC6.3 to confirm that accounts of departed persons are disabled or removed.\",\"effort\":\"minutes\"}"
-    ],
-    "explain-10": [
-      "{\"headline\":\"User account idle for 199 days exceeds 90‑day limit\",\"why_it_matters\":\"An unused account can be hijacked and give an attacker persistent access.\",\"what_we_saw\":\"idleDays is 199, maxIdleDays is 90, and lastLoginAt is null for user:232554cace01.\",\"auditor_angle\":\"CC6.2 requires proof that accounts inactive for over 90 days are disabled or removed; the auditor will ask to see that this account is deactivated.\",\"effort\":\"hours\"}"
-    ]
+  "cases": {
+    "explain-01": {
+      "input": "51971bc44d53d5eb",
+      "replies": [
+        "{\"headline\":\"Root account missing MFA and has active access key\",\"why_it_matters\":\"An attacker who obtains the root access key can fully control the AWS account without needing a second factor.\",\"what_we_saw\":\"The root user shows \\\"mfaActive\\\": false and \\\"activeAccessKeys\\\": 1.\",\"auditor_angle\":\"SOC 2 CC6.1 requires MFA on privileged accounts and no active root access keys; auditors will ask to see MFA enabled and the root key disabled.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-02": {
+      "input": "254b889ef3a64281",
+      "replies": [
+        "{\"headline\":\"IAM user has an access key older than 90 days\",\"why_it_matters\":\"An access key that’s been active for 346 days could be stolen and used to access AWS resources unnoticed.\",\"what_we_saw\":\"activeKeys[0] slot=1 has ageDays=346, which exceeds maxAgeDays=90.\",\"auditor_angle\":\"Under CC6.1 the auditor checks that IAM access keys are rotated at least every 90 days.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-03": {
+      "input": "f0966113baf7d82a",
+      "replies": [
+        "{\"headline\":\"S3 bucket allows public access and stores data unencrypted\",\"why_it_matters\":\"Anyone on the internet could read or download objects, and the data would be readable if the storage media were compromised.\",\"what_we_saw\":\"effectivePublicAccessBlock.blockPublicPolicy is false, effectivePublicAccessBlock.restrictPublicBuckets is false, and defaultEncryption is null.\",\"auditor_angle\":\"For CC6.1 the auditor checks that public access is blocked, and for CC6.6 they require encryption at rest to be enabled.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-04": {
+      "input": "895462c94a09468e",
+      "replies": [
+        "{\"headline\":\"GuardDuty not enabled or inaccessible in eu-west-1\",\"why_it_matters\":\"Without GuardDuty the account lacks automated threat detection, so malicious activity can go unnoticed and damage assets.\",\"what_we_saw\":\"Observed {\\\"region\\\":\\\"eu-west-1\\\",\\\"unreadable\\\":\\\"AccessDeniedException\\\"} indicating GuardDuty data could not be read.\",\"auditor_angle\":\"For CC7.2 an auditor will ask for proof that GuardDuty is enabled and its findings are accessible.\",\"effort\":\"hours\"}",
+        "{\"headline\":\"AccessDeniedException prevents reading GuardDuty in eu-west-1\",\"why_it_matters\":\"If GuardDuty cannot be accessed, you cannot confirm automated threat detection is active, leaving the environment vulnerable to unnoticed attacks.\",\"what_we_saw\":\"Observed {\\\"region\\\":\\\"eu-west-1\\\",\\\"unreadable\\\":\\\"AccessDeniedException\\\"} when trying to read GuardDuty data.\",\"auditor_angle\":\"For CC7.2 an auditor will require evidence that GuardDuty is enabled and its findings are readable.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-05": {
+      "input": "3d6f887e2d0ba895",
+      "replies": [
+        "{\"headline\":\"Organization members missing two-factor authentication\",\"why_it_matters\":\"If a member’s password is compromised, an attacker can access the codebase and sensitive data because there is no second verification step.\",\"what_we_saw\":\"twoFactorRequired is false and membersWithout2fa lists \\\"amy\\\" and \\\"zed\\\"\",\"auditor_angle\":\"Under CC6.1 an auditor will ask for proof that multi-factor authentication is enforced for every org member\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-06": {
+      "input": "098205160e4023b3",
+      "replies": [
+        "{\"headline\":\"Default branch lacks required review protection\",\"why_it_matters\":\"Without a required approving review, changes to the main code line can be merged by anyone, raising the chance of bugs or malicious code reaching production.\",\"what_we_saw\":\"The repository shows defaultBranch=\\\"main\\\", classicApprovals=0, and rulesetApprovals=null.\",\"auditor_angle\":\"CC8.1 – the auditor will verify that the default branch has a protection rule requiring at least one approving review before merge.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-07": {
+      "input": "bf57c239c266856d",
+      "replies": [
+        "{\"headline\":\"Merged PR without required approval detected\",\"why_it_matters\":\"A code change was merged without an approved review, raising the chance of bugs or malicious code reaching production.\",\"what_we_saw\":\"Since 2026-09-18 there were 2 merged PRs, but PR 31 is listed as unreviewed, indicating it lacked approval before merge.\",\"auditor_angle\":\"Under CC8.1 the auditor will ask for evidence that every merged change had documented approval and will flag any PR merged without it.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-08": {
+      "input": "c2c3f5a62215e9bf",
+      "replies": [
+        "{\"headline\":\"Critical Dependabot alert open >30 days\",\"why_it_matters\":\"A known vulnerable dependency could be exploited while the critical alert stays unresolved, increasing the attack surface.\",\"what_we_saw\":\"dependabotAlerts is true and staleCriticalAlerts contains alert #4 with openDays=45, exceeding maxOpenDays=30\",\"auditor_angle\":\"Under CC7.1 an auditor will verify that critical vulnerability alerts are remediated within the defined timeframe and will ask for evidence that none remain open past 30 days\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-09": {
+      "input": "1cb5f64b1c1f5c91",
+      "replies": [
+        "{\"headline\":\"Departed employee still has an active account\",\"why_it_matters\":\"A former staff member could still log in and access company data.\",\"what_we_saw\":\"The user record shows departed='departed:e805b30c25af' with suspended=false and archived=false.\",\"auditor_angle\":\"Auditor will check CC6.2/CC6.3 to confirm that accounts of departed persons are disabled or removed.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-10": {
+      "input": "3874a327a99f34b9",
+      "replies": [
+        "{\"headline\":\"User account idle for 199 days exceeds 90‑day limit\",\"why_it_matters\":\"An unused account can be hijacked and give an attacker persistent access.\",\"what_we_saw\":\"idleDays is 199, maxIdleDays is 90, and lastLoginAt is null for user:232554cace01.\",\"auditor_angle\":\"CC6.2 requires proof that accounts inactive for over 90 days are disabled or removed; the auditor will ask to see that this account is deactivated.\",\"effort\":\"hours\"}"
+      ]
+    }
   }
 }

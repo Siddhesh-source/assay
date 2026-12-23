@@ -10,6 +10,7 @@ pnpm dev          # apps/web on http://localhost:3000, design system at /design
 pnpm worker       # apps/worker
 pnpm seed:demo    # demo organisation; database setup in docs/setup/local-database.md
 pnpm check        # lint, typecheck, test across every workspace
+pnpm --filter @assay/ai evals   # score the agents; re-recording in docs/setup/evals.md
 ```
 
 | Path | What |
