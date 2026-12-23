@@ -34,3 +34,5 @@ settings in `apps/worker/.env.example`), then run the sets that changed:
 - Raise the `version` in the prompt file with every change to it: results and
   logged agent runs are compared by version.
 - Commit `recorded.json`, `results/` and `results-index.json` with the change.
+
+Assay staff can compare runs at `/ops/evals`.
