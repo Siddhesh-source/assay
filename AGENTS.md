@@ -6,8 +6,9 @@ platform. Read docs/tdd.md before large changes.
 ## Non-negotiables
 - Tenant data is only accessed through withTenant(orgId, fn) from packages/db.
 - Never UPDATE or DELETE rows in evidence, audit_log or chain_heads.
-- Connectors are read-only. The only write to a customer system is opening a
-  pull request through the GitHub App, after a human approved it.
+- Connectors are read-only. The only writes to a customer system are opening a
+  pull request through the GitHub App, after a human approved it, and posting
+  alerts to the one Slack channel an owner connected (docs/decisions/0010).
 - Control tests are pure functions: no network, no Date.now(), no model calls.
 - Model calls go only through packages/ai generate(); validate every output with Zod.
 - No secrets in code, logs, prompts or fixtures. Use the scrub script for fixtures.
