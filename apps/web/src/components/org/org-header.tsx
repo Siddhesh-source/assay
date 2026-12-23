@@ -47,7 +47,7 @@ export function OrgHeader({ orgName, orgSlug, userEmail, nav = appNav(orgSlug), 
   return (
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex h-14 w-full max-w-280 items-center justify-between gap-6 px-6">
-        <nav aria-label="Organisation" className="flex min-w-0 items-center gap-5">
+        <nav aria-label="Organisation" className="flex shrink-0 items-center gap-5">
           <Link href={homeHref} prefetch={prefetch} title={orgName} className="max-w-40 shrink-0 truncate text-body font-semibold">
             {orgName}
           </Link>
