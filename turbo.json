@@ -11,9 +11,21 @@
         "dist/**"
       ]
     },
+    "transit": {
+      "dependsOn": [
+        "^transit"
+      ]
+    },
     "lint": {},
-    "typecheck": {},
+    "typecheck": {
+      "dependsOn": [
+        "transit"
+      ]
+    },
     "test": {
+      "dependsOn": [
+        "transit"
+      ],
       "passThroughEnv": [
         "TEST_DATABASE_URL",
         "DOCKER_HOST",
