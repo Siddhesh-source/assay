@@ -33,7 +33,7 @@ describe("POST invites", () => {
     expect(await response.text()).not.toContain("tok");
   });
 
-  it.each([["sender", "sending address isn't verified"], ["recipient", "refused by the mail service"], ["unavailable", "Try again in a minute"]] as const)("says what went wrong: %s", async (reason, text) => {
+  it.each([["sender", "sending address isn't accepted"], ["recipient", "refused by the mail service"], ["unavailable", "Try again in a minute"]] as const)("says what went wrong: %s", async (reason, text) => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     send.mockRejectedValue(new EmailError(reason, "status"));
     const response = await post();

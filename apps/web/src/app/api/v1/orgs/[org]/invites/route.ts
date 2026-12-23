@@ -11,7 +11,7 @@ export const GET = defineRoute(
 );
 
 const NOT_SENT: Record<EmailError["reason"], string> = {
-  sender: "This Assay server can't email other people yet: its sending address isn't verified. Nobody was invited. Whoever runs the server can fix this (docs/setup/email.md).",
+  sender: "This Assay server can't email other people yet: its email account or sending address isn't accepted. Nobody was invited. Whoever runs the server can fix this (docs/setup/email.md).",
   recipient: "That address was refused by the mail service. Nobody was invited. Check it and try again.",
   unavailable: "The invite email didn't go out, so nobody was invited. Try again in a minute.",
 };

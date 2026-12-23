@@ -12,9 +12,14 @@ const schema = z
     GOOGLE_CLIENT_SECRET: optional,
     GITHUB_CLIENT_ID: optional,
     GITHUB_CLIENT_SECRET: optional,
-    EMAIL_TRANSPORT: z.enum(["outbox", "resend"]).default("outbox"),
+    EMAIL_TRANSPORT: z.enum(["outbox", "resend", "smtp"]).default("outbox"),
     EMAIL_OUTBOX_DIR: z.string().default(".outbox"),
     RESEND_API_KEY: optional,
+    /** 465 is encrypted from the start; any other port must upgrade with STARTTLS. */
+    SMTP_HOST: optional,
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+    SMTP_USER: optional,
+    SMTP_PASSWORD: optional,
     EMAIL_FROM: optional,
     /** Lets the Playwright run use the file outbox against a production build. */
     ASSAY_E2E: z.enum(["0", "1"]).default("0"),
@@ -54,8 +59,11 @@ const schema = z
     if (env.EMAIL_TRANSPORT === "resend" && (!env.RESEND_API_KEY || !env.EMAIL_FROM)) {
       ctx.addIssue({ code: "custom", message: "EMAIL_TRANSPORT=resend needs RESEND_API_KEY and EMAIL_FROM." });
     }
+    if (env.EMAIL_TRANSPORT === "smtp" && !(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASSWORD && env.EMAIL_FROM)) {
+      ctx.addIssue({ code: "custom", message: "EMAIL_TRANSPORT=smtp needs SMTP_HOST, SMTP_USER, SMTP_PASSWORD and EMAIL_FROM." });
+    }
     if (env.NODE_ENV === "production" && env.EMAIL_TRANSPORT === "outbox" && env.ASSAY_E2E !== "1") {
-      ctx.addIssue({ code: "custom", message: "The file outbox is for development and tests; set EMAIL_TRANSPORT=resend." });
+      ctx.addIssue({ code: "custom", message: "The file outbox is for development and tests; set EMAIL_TRANSPORT to resend or smtp." });
     }
     if (env.ASSAY_EVIDENCE_DIR && env.NODE_ENV === "production" && env.ASSAY_E2E !== "1") {
       ctx.addIssue({ code: "custom", message: "ASSAY_EVIDENCE_DIR is for development and tests; set ASSAY_S3_BUCKET." });
