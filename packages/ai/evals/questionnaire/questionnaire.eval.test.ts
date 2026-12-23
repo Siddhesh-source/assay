@@ -4,8 +4,8 @@ import { questionnaireEval } from "./eval";
 
 // CI replays the replies recorded from the real model (pnpm --filter @assay/ai eval:questionnaire -- --live).
 describe("questionnaire eval (recorded replies)", () => {
-  it("has 24 questions, recorded with the current prompt", () => {
-    expect(questionnaireEval.cases.flatMap((b) => b.cases)).toHaveLength(24);
+  it("has 35 questions, recorded with the current prompt", () => {
+    expect(questionnaireEval.cases.flatMap((b) => b.cases)).toHaveLength(35);
     expect(staleCases(questionnaireEval), "case or prompt changed: re-record with --live").toEqual([]);
   });
 
