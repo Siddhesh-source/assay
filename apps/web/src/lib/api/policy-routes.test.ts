@@ -20,6 +20,7 @@ const documents = await import("../../app/api/v1/orgs/[org]/documents/route");
 const list = await import("../../app/api/v1/orgs/[org]/policies/route");
 const profile = await import("../../app/api/v1/orgs/[org]/profile/route");
 const versions = await import("../../app/api/v1/orgs/[org]/policies/[key]/versions/route");
+const accept = await import("../../app/api/v1/orgs/[org]/policies/[key]/accept/route");
 const answer = await import("../../app/api/v1/orgs/[org]/questionnaires/[id]/answers/[answerId]/route");
 const exported = await import("../../app/api/v1/orgs/[org]/questionnaires/[id]/export/route");
 const resume = await import("../../app/api/v1/orgs/[org]/questionnaires/[id]/resume/route");
@@ -49,6 +50,7 @@ describe("policy routes", () => {
     ["POST documents", documents.POST, "document:create"],
     ["POST versions", versions.POST, "document:create"],
     ["POST approve", approve.POST, "document:approve"],
+    ["POST accept", accept.POST, "policy:accept"],
     ["GET policies", list.GET, "document:read"],
     ["GET policies/:key", detail.GET, "document:read"],
     ["PUT profile", profile.PUT, "org:update"],

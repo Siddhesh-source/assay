@@ -31,6 +31,8 @@ export {
 export { getControlMatrix, type ControlRow, type ControlTest, type TestStanding } from "./controls";
 export {
   getPolicy,
+  getPolicyAcceptance,
+  type PolicyAcceptance,
   getProfile,
   listPolicies,
   type CompanyProfile,

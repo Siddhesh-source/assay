@@ -27,6 +27,7 @@ const MATRIX: Record<Action, [boolean, boolean, boolean, boolean]> = {
   "document:read": [Y, Y, Y, Y],
   "document:create": [Y, Y, N, N],
   "document:approve": [Y, Y, N, N],
+  "policy:accept": [true, true, true, false],
   "audit-log:read": [Y, Y, N, Y],
 };
 

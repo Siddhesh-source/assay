@@ -20,6 +20,13 @@ afterEach(() => vi.unstubAllGlobals());
 const bodies = () => fetchMock.mock.calls.map((c) => JSON.parse(String((c[1] as RequestInit).body)) as unknown);
 
 describe("PoliciesView", () => {
+  it("counts acceptances and what is waiting for you", () => {
+    const acceptance = { a: { version: 1, accepted: 2, people: 3, mineAt: null }, b: { version: 1, accepted: 3, people: 3, mineAt: "2026-12-20T00:00:00Z" } };
+    render(<PoliciesView orgSlug="acme" policies={[row("a"), row("b")]} acceptance={acceptance} canDraft={false} />);
+    expect(screen.getByTestId("policies-summary").textContent).toContain("1 waiting for you to accept");
+    expect(screen.getByTestId("policy-a").textContent).toContain("Accepted by 2 of 3");
+  });
+
   it("drafts the whole set from the empty state, one request per policy", async () => {
     render(<PoliciesView orgSlug="acme" policies={[row("a"), row("b")]} canDraft />);
     expect(screen.getByText("No policies drafted yet.")).toBeTruthy();

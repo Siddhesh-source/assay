@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
-import type { PolicyRow } from "@assay/views";
+import type { PolicyAcceptance, PolicyRow } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,13 +9,16 @@ import { api, ApiError } from "../../lib/client/api";
 import { formatDate } from "../../lib/format";
 import { POLICY_STATUS } from "./status";
 
-/** The standard policy set: where each stands, and drafting for owners and admins. */
-export function PoliciesView({ orgSlug, policies, canDraft }: { orgSlug: string; policies: PolicyRow[]; canDraft: boolean }) {
+type Props = { orgSlug: string; policies: PolicyRow[]; acceptance?: Record<string, PolicyAcceptance>; canDraft: boolean };
+
+/** The standard policy set: where each stands, who has accepted it, and drafting for owners and admins. */
+export function PoliciesView({ orgSlug, policies, acceptance = {}, canDraft }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const undrafted = policies.filter((p) => p.status === "not_drafted");
   const approved = policies.filter((p) => p.approvedVersion !== null).length;
+  const toAccept = Object.values(acceptance).filter((a) => a.mineAt === null).length;
 
   async function draft(keys: string[]) {
     setBusy(keys.length > 1 ? "all" : (keys[0] ?? null));
@@ -35,6 +38,7 @@ export function PoliciesView({ orgSlug, policies, canDraft }: { orgSlug: string;
       <div className="flex items-center justify-between gap-4">
         <p className="text-dense text-ink-muted tabular-nums" data-testid="policies-summary">
           {approved} of {policies.length} approved
+          {toAccept > 0 ? ` · ${toAccept} waiting for you to accept` : ""}
         </p>
         {canDraft && undrafted.length > 0 ? (
           <Button variant="secondary" size="sm" onClick={() => draft(undrafted.map((p) => p.key))} disabled={busy !== null}>
@@ -69,6 +73,7 @@ export function PoliciesView({ orgSlug, policies, canDraft }: { orgSlug: string;
           <TableBody>
             {policies.map((p) => {
               const status = POLICY_STATUS[p.status];
+              const accepted = acceptance[p.key];
               const newerDraft = p.approvedVersion !== null && p.status !== "approved";
               return (
                 <TableRow key={p.key} data-testid={`policy-${p.key}`}>
@@ -85,6 +90,11 @@ export function PoliciesView({ orgSlug, policies, canDraft }: { orgSlug: string;
                       <span className="mt-0.5 block text-dense text-ink-muted tabular-nums">
                         v{p.latestVersion}
                         {newerDraft ? ` · v${p.approvedVersion} approved` : ""}
+                      </span>
+                    ) : null}
+                    {accepted ? (
+                      <span className="block text-dense text-ink-muted tabular-nums">
+                        Accepted by {accepted.accepted} of {accepted.people}
                       </span>
                     ) : null}
                   </TableCell>

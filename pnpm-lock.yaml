@@ -638,6 +638,9 @@ importers:
       '@assay/config':
         specifier: workspace:*
         version: link:../config
+      '@assay/views':
+        specifier: workspace:*
+        version: link:../views
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
