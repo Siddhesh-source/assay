@@ -13,7 +13,7 @@ export const GH_03: ControlTest<GitHubSnapshot> = {
   run: (snap) =>
     snap.repos.map((r) => {
       if (r.archived) return archived(r);
-      const denied = refused(snap, r, "protection");
+      const denied = refused(snap, r, "protection") ?? refused(snap, r, "rules");
       const blocked = r.rules.blocksForcePushes || (r.protection !== null && !r.protection.allowsForcePushes);
       const observed = { defaultBranch: r.defaultBranch, rulesetBlocks: r.rules.blocksForcePushes, classicAllows: r.protection?.allowsForcePushes ?? null, unreadable: denied?.status ?? null };
       return {
@@ -23,7 +23,7 @@ export const GH_03: ControlTest<GitHubSnapshot> = {
         reason: blocked
           ? `Force pushes to ${r.defaultBranch} on ${r.fullName} are blocked.`
           : denied
-            ? `GitHub didn't let us read ${r.fullName}'s branch protection, and no ruleset blocks force pushes.`
+            ? `GitHub didn't let us read all of ${r.fullName}'s branch settings, and what we could read doesn't block force pushes.`
             : `Anyone with push access can force-push ${r.defaultBranch} on ${r.fullName}, rewriting its history.`,
       };
     }),

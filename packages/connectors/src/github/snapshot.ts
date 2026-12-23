@@ -36,7 +36,9 @@ async function readRepo(fetchFn: Fetch, token: string, repo: RawRepo, since: Dat
     return { requiredApprovals: p.required_pull_request_reviews?.required_approving_review_count ?? 0, allowsForcePushes: p.allow_force_pushes?.enabled ?? false };
   });
 
-  const rules = await paginate<RawRule>(fetchFn, token, `${base}/rules/branches/${branch}?per_page=100`, (b) => b as RawRule[]);
+  // GitHub refuses this for private repositories on free plans; the rest of the sync still counts.
+  const rules =
+    (await optional(`${repo.full_name}:rules`, unreadable, () => paginate<RawRule>(fetchFn, token, `${base}/rules/branches/${branch}?per_page=100`, (b) => b as RawRule[]))) ?? [];
   const approvals = rules.filter((r) => r.type === "pull_request").map((r) => r.parameters?.required_approving_review_count ?? 0);
 
   const dependabotAlerts = await optional(`${repo.full_name}:vulnerability-alerts`, unreadable, async () => {

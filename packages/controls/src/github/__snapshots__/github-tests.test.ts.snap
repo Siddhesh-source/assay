@@ -13,7 +13,7 @@ exports[`GitHub control tests > GH-02 > is pure and explains every result in one
   "not_applicable github:acme/legacy: acme/legacy is archived, so nothing can be pushed to it.",
   "pass github:acme/web: main on acme/web needs 1 approving review before a merge.",
   "fail github:acme/api: main on acme/api can be changed without an approving review.",
-  "fail github:acme/web: GitHub didn't let us read acme/web's branch protection, and no ruleset requires a review.",
+  "fail github:acme/web: GitHub didn't let us read all of acme/web's branch settings, and what we could read doesn't require a review.",
 ]
 `;
 
@@ -23,7 +23,7 @@ exports[`GitHub control tests > GH-03 > is pure and explains every result in one
   "not_applicable github:acme/legacy: acme/legacy is archived, so nothing can be pushed to it.",
   "pass github:acme/web: Force pushes to main on acme/web are blocked.",
   "fail github:acme/api: Anyone with push access can force-push main on acme/api, rewriting its history.",
-  "fail github:acme/web: GitHub didn't let us read acme/web's branch protection, and no ruleset blocks force pushes.",
+  "fail github:acme/web: GitHub didn't let us read all of acme/web's branch settings, and what we could read doesn't block force pushes.",
 ]
 `;
 

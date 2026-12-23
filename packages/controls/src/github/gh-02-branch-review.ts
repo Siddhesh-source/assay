@@ -13,7 +13,7 @@ export const GH_02: ControlTest<GitHubSnapshot> = {
   run: (snap) =>
     snap.repos.map((r) => {
       if (r.archived) return archived(r);
-      const denied = refused(snap, r, "protection");
+      const denied = refused(snap, r, "protection") ?? refused(snap, r, "rules");
       // Classic protection and rulesets both apply; the stricter one wins.
       const approvals = Math.max(r.protection?.requiredApprovals ?? 0, r.rules.requiredApprovals ?? 0);
       const observed = { defaultBranch: r.defaultBranch, classicApprovals: r.protection?.requiredApprovals ?? null, rulesetApprovals: r.rules.requiredApprovals, unreadable: denied?.status ?? null };
@@ -25,7 +25,7 @@ export const GH_02: ControlTest<GitHubSnapshot> = {
         status: "fail",
         observed,
         reason: denied
-          ? `GitHub didn't let us read ${r.fullName}'s branch protection, and no ruleset requires a review.`
+          ? `GitHub didn't let us read all of ${r.fullName}'s branch settings, and what we could read doesn't require a review.`
           : `${r.defaultBranch} on ${r.fullName} can be changed without an approving review.`,
       };
     }),

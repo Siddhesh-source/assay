@@ -6,6 +6,7 @@ import compliantJson from "./fixtures/compliant.json";
 import noncompliantJson from "./fixtures/noncompliant.json";
 import { GH_01 } from "./gh-01-org-2fa";
 import { GH_02 } from "./gh-02-branch-review";
+import { GH_03 } from "./gh-03-force-push";
 import { GH_04 } from "./gh-04-merged-pr-approvals";
 
 const compliant = GitHubSnapshot.parse(compliantJson);
@@ -60,6 +61,19 @@ describe("GitHub control tests", () => {
       }
     });
     expect(GH_02.run(both).find((r) => r.resourceRef === "github:acme/web")?.status).toBe("pass");
+  });
+
+  it("GH-02 and GH-03 fail and say so when GitHub refuses the branch rules", () => {
+    const hidden = variant((s) => {
+      const web = s.repos.find((r) => r.fullName === "acme/web");
+      if (web) Object.assign(web, { protection: null, rules: { requiredApprovals: null, blocksForcePushes: false } });
+      s.unreadable.push({ scope: "acme/web:rules", status: 403 });
+    });
+    for (const test of [GH_02, GH_03]) {
+      const result = test.run(hidden).find((r) => r.resourceRef === "github:acme/web");
+      expect(result).toMatchObject({ status: "fail", observed: { unreadable: 403 } });
+      expect(result?.reason).toContain("didn't let us read all of acme/web's branch settings");
+    }
   });
 
   it("GH-01 is not applicable to a personal account, and fails when 2FA can't be read", () => {
