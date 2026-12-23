@@ -1,5 +1,6 @@
 import type { ChainHeadRow, EvidenceRecord } from "@assay/views";
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import { toCsv } from "./csv";
 
 export type ExportInput = {
   orgName: string;
@@ -13,16 +14,10 @@ export type ExportInput = {
 
 const CSV_COLUMNS = ["seq", "recorded_at", "test_id", "test_title", "criteria", "result", "hash", "prev_hash"] as const;
 
-/** One CSV cell: quoted when needed, and never read as a formula by a spreadsheet. */
-function cell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
-
-/** RFC 4180 with a BOM so spreadsheets read it as UTF-8. Oldest record first. */
+/** Oldest record first. */
 export function evidenceCsv(records: EvidenceRecord[]): string {
-  const rows = records.map((r) => [r.seq, r.recordedAt, r.testId, r.testTitle, r.criteria.join(" "), r.status, r.hash, r.prevHash].map(cell).join(","));
-  return `\uFEFF${[CSV_COLUMNS.join(","), ...rows].join("\r\n")}\r\n`;
+  const rows = records.map((r) => [r.seq, r.recordedAt, r.testId, r.testTitle, r.criteria.join(" "), r.status, r.hash, r.prevHash]);
+  return toCsv([CSV_COLUMNS, ...rows]);
 }
 
 // The standard PDF fonts encode WinAnsi only: anything else becomes "?" rather than failing the export.
