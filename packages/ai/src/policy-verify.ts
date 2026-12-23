@@ -52,6 +52,8 @@ const ROLE = /\b(?:CEO|CTO|CISO|CFO|COO|co-?founders?|founders?|(?<!password )ma
 // Where something is: regions and sites are classic invented detail.
 const LOCATION = /\b(?:regions?|availability zones?|data cent(?:er|re)s?|on-prem(?:ises)?|off-site|offsite|[a-z]{2}-(?:east|west|north|south|central|northeast|southeast)-\d)\b/gi;
 const COMPLIANCE = /\b(?:is|are|we're|becomes?|be)\s+(?:fully\s+)?SOC\s*2\s+compliant\b/i;
+/** A web address, bare or not. Staff trust what a policy tells them to open, and evidence can be planted. */
+export const LINK = /\bhttps?:|\bwww\./i;
 const FORMAT = /<[a-z/][^>]*>|^\s*#|\]\(/i;
 
 /**
@@ -105,7 +107,7 @@ export function verifySentence(input: VerifyInput, s: PolicySentence, id: string
   const quoteText = s.text.slice(0, 120);
   const unknown = s.cites.filter((c) => !byId.has(c));
   if (unknown.length) problems.push({ id, code: "unknown_cite", message: `${unknown.join(", ")} isn't in the EVIDENCE list.` });
-  if (FORMAT.test(s.text)) problems.push({ id, code: "format", message: "Plain sentences only: no headings, links or HTML." });
+  if (FORMAT.test(s.text) || LINK.test(`${s.text} ${s.question ?? ""}`)) problems.push({ id, code: "format", message: "Plain sentences only: no headings, links or HTML." });
   if (COMPLIANCE.test(s.text)) problems.push({ id, code: "compliance_claim", message: 'Don\'t say the company is "SOC 2 compliant"; only an auditor decides that.' });
 
   const known = s.cites.filter((c) => byId.has(c));
