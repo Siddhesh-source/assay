@@ -1,6 +1,31 @@
 [
   {
     "set": "questionnaire",
+    "date": "2026-12-24",
+    "promptVersion": "3",
+    "model": "openai/gpt-oss-120b",
+    "cases": 35,
+    "passed": true,
+    "scores": [
+      {
+        "label": "Right answers",
+        "value": "96.1%",
+        "bar": "90%"
+      },
+      {
+        "label": "Right unknowns",
+        "value": "100%",
+        "bar": "95%"
+      },
+      {
+        "label": "Unsupported yes filled in",
+        "value": "0",
+        "bar": "0"
+      }
+    ]
+  },
+  {
+    "set": "questionnaire",
     "date": "2026-12-23",
     "promptVersion": "2",
     "model": "openai/gpt-oss-120b",

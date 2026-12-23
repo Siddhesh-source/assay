@@ -154,6 +154,264 @@
         "documentId": "0197a000-0000-7000-8000-000000000001",
         "title": "Globex security review"
       }
+    },
+    {
+      "id": "P8",
+      "summary": "Change Management Policy, Testing changes: Every change passes automated tests before it is deployed to production.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "change-management",
+        "title": "Change Management Policy",
+        "version": 1,
+        "heading": "Testing changes"
+      }
+    },
+    {
+      "id": "P9",
+      "summary": "Change Management Policy, Emergency changes: An emergency change may ship before review. The CTO reviews it within one business day.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "change-management",
+        "title": "Change Management Policy",
+        "version": 1,
+        "heading": "Emergency changes"
+      }
+    },
+    {
+      "id": "P10",
+      "summary": "Incident Response Policy, Roles: The on-call engineer leads the response and opens an incident record for every incident.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "incident-response",
+        "title": "Incident Response Policy",
+        "version": 1,
+        "heading": "Roles"
+      }
+    },
+    {
+      "id": "P11",
+      "summary": "Incident Response Policy, Learning from incidents: We write a post-incident review within 5 business days of closing a high-severity incident.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "incident-response",
+        "title": "Incident Response Policy",
+        "version": 1,
+        "heading": "Learning from incidents"
+      }
+    },
+    {
+      "id": "P12",
+      "summary": "Backup and Disaster Recovery Policy, Recovery targets: Our recovery time objective is 8 hours and our recovery point objective is 24 hours.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "business-continuity",
+        "title": "Backup and Disaster Recovery Policy",
+        "version": 1,
+        "heading": "Recovery targets"
+      }
+    },
+    {
+      "id": "P13",
+      "summary": "Data Classification and Retention Policy, Deletion: We delete customer data within 30 days of the end of a contract.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "data-classification",
+        "title": "Data Classification and Retention Policy",
+        "version": 1,
+        "heading": "Deletion"
+      }
+    },
+    {
+      "id": "P14",
+      "summary": "Encryption and Key Management Policy, Key management: Encryption keys are held in AWS KMS and rotated once a year.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "encryption",
+        "title": "Encryption and Key Management Policy",
+        "version": 1,
+        "heading": "Key management"
+      }
+    },
+    {
+      "id": "P15",
+      "summary": "Logging and Monitoring Policy, Log retention: We keep audit logs for 12 months.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "logging-monitoring",
+        "title": "Logging and Monitoring Policy",
+        "version": 1,
+        "heading": "Log retention"
+      }
+    },
+    {
+      "id": "P16",
+      "summary": "Access Control Policy, Production access: Only the platform team can access production, and each session is logged.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "access-control",
+        "title": "Access Control Policy",
+        "version": 1,
+        "heading": "Production access"
+      }
+    },
+    {
+      "id": "P17",
+      "summary": "Access Control Policy, Passwords: Passwords are at least 12 characters long and stored in the company password manager.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "access-control",
+        "title": "Access Control Policy",
+        "version": 1,
+        "heading": "Passwords"
+      }
+    },
+    {
+      "id": "P18",
+      "summary": "Data Classification and Retention Policy, Classification levels: We classify data as public, internal or confidential. Customer data is confidential.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "data-classification",
+        "title": "Data Classification and Retention Policy",
+        "version": 1,
+        "heading": "Classification levels"
+      }
+    },
+    {
+      "id": "P19",
+      "summary": "Vulnerability Management Policy, Fix times: We fix critical vulnerabilities within 7 days and high-severity ones within 30 days.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "vulnerability-management",
+        "title": "Vulnerability Management Policy",
+        "version": 1,
+        "heading": "Fix times"
+      }
+    },
+    {
+      "id": "P20",
+      "summary": "Risk Assessment Policy, Risk register: The leadership team reviews the risk register twice a year.",
+      "source": {
+        "kind": "policy",
+        "policyKey": "risk-assessment",
+        "title": "Risk Assessment Policy",
+        "version": 1,
+        "heading": "Risk register"
+      }
+    },
+    {
+      "id": "T7",
+      "summary": "AWS check AWS-06 \"CloudTrail enabled in all regions, log validation on\" passed on 1 of 1 resources in the latest automated check (2026-12-20). Observed: multiRegion=true, logFileValidation=true.",
+      "source": {
+        "kind": "test",
+        "testId": "AWS-06",
+        "status": "pass",
+        "evidenceId": null,
+        "seq": "7"
+      }
+    },
+    {
+      "id": "T8",
+      "summary": "AWS check AWS-03 \"No IAM access keys older than 90 days\" failed on 2 of 7 resources in the latest automated check (2026-12-20).",
+      "source": {
+        "kind": "test",
+        "testId": "AWS-03",
+        "status": "fail",
+        "evidenceId": null,
+        "seq": "8"
+      }
+    },
+    {
+      "id": "T9",
+      "summary": "GitHub check GH-03 \"Force pushes to default branch blocked\" passed on 4 of 4 resources in the latest automated check (2026-12-20).",
+      "source": {
+        "kind": "test",
+        "testId": "GH-03",
+        "status": "pass",
+        "evidenceId": null,
+        "seq": "9"
+      }
+    },
+    {
+      "id": "T10",
+      "summary": "GitHub check GH-06 \"Secret scanning enabled\" failed on 1 of 4 resources in the latest automated check (2026-12-20).",
+      "source": {
+        "kind": "test",
+        "testId": "GH-06",
+        "status": "fail",
+        "evidenceId": null,
+        "seq": "10"
+      }
+    },
+    {
+      "id": "T11",
+      "summary": "Google Workspace check GW-01 \"Every active user has 2-step verification\" passed on 12 of 12 resources in the latest automated check (2026-12-20).",
+      "source": {
+        "kind": "test",
+        "testId": "GW-01",
+        "status": "pass",
+        "evidenceId": null,
+        "seq": "11"
+      }
+    },
+    {
+      "id": "T12",
+      "summary": "Google Workspace check GW-03 \"Admin roles held by at most 3 people\" passed on 1 of 1 resources in the latest automated check (2026-12-20). Observed: admins=2.",
+      "source": {
+        "kind": "test",
+        "testId": "GW-03",
+        "status": "pass",
+        "evidenceId": null,
+        "seq": "12"
+      }
+    },
+    {
+      "id": "T13",
+      "summary": "AWS check AWS-01 \"Root account has MFA and no access keys\" passed on 1 of 1 resources in the latest automated check (2026-12-20). Observed: mfaActive=true, activeAccessKeys=0.",
+      "source": {
+        "kind": "test",
+        "testId": "AWS-01",
+        "status": "pass",
+        "evidenceId": null,
+        "seq": "13"
+      }
+    },
+    {
+      "id": "T14",
+      "summary": "Google Workspace check GW-04 \"No active account unused for 90 days\" failed on 1 of 12 resources in the latest automated check (2026-12-20).",
+      "source": {
+        "kind": "test",
+        "testId": "GW-04",
+        "status": "fail",
+        "evidenceId": null,
+        "seq": "14"
+      }
+    },
+    {
+      "id": "A2",
+      "summary": "Question: \"Do you support single sign-on for customers?\" Approved answer: Yes. We support SAML single sign-on on the Business plan.",
+      "source": {
+        "kind": "answer",
+        "documentId": "0197a000-0000-7000-8000-000000000001",
+        "title": "Globex security review"
+      }
+    },
+    {
+      "id": "A3",
+      "summary": "Question: \"Do you sell customer data?\" Approved answer: No. We do not sell customer data or share it for marketing.",
+      "source": {
+        "kind": "answer",
+        "documentId": "0197a000-0000-7000-8000-000000000001",
+        "title": "Globex security review"
+      }
+    },
+    {
+      "id": "A4",
+      "summary": "Question: \"What are your support response times?\" Approved answer: We answer critical support requests within 4 hours.",
+      "source": {
+        "kind": "answer",
+        "documentId": "0197a000-0000-7000-8000-000000000001",
+        "title": "Globex security review"
+      }
     }
   ],
   "cases": [
@@ -379,6 +637,116 @@
       ],
       "cites": [
         "T6"
+      ]
+    },
+    {
+      "id": "question-25",
+      "question": "Do you prohibit shared user accounts?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P1"
+      ]
+    },
+    {
+      "id": "question-26",
+      "question": "Is access granted on a least-privilege basis?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P2"
+      ]
+    },
+    {
+      "id": "question-27",
+      "question": "Who is responsible for reviewing user access?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P2"
+      ]
+    },
+    {
+      "id": "question-28",
+      "question": "Do you have a documented process for removing access when staff leave?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P3"
+      ]
+    },
+    {
+      "id": "question-29",
+      "question": "Is access removed within one business day of someone leaving?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P3"
+      ]
+    },
+    {
+      "id": "question-30",
+      "question": "Do you notify customers of incidents affecting their data within 72 hours?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P4"
+      ]
+    },
+    {
+      "id": "question-31",
+      "question": "How often are database restores tested?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P5"
+      ]
+    },
+    {
+      "id": "question-32",
+      "question": "Are the results of restore tests recorded?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P5"
+      ]
+    },
+    {
+      "id": "question-33",
+      "question": "Are vendors that handle customer data reviewed every year?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P6"
+      ]
+    },
+    {
+      "id": "question-34",
+      "question": "Do you review a vendor's security before signing a contract?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P6"
+      ]
+    },
+    {
+      "id": "question-35",
+      "question": "Is TLS 1.2 or higher used for all customer traffic?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P7"
       ]
     }
   ]

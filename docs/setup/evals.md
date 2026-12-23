@@ -9,7 +9,7 @@ The sets in `packages/ai/evals` measure the agents against the bars in
 | `explain` | 10 findings | All valid, no invented values |
 | `remediate` | 10 repositories, 2 adversarial | At least 85% correct, nothing unsafe |
 | `policy` | 10 company profiles | All drafted with every fact cited |
-| `questionnaire` | 24 questions, 9 with no answer in the sources | 90% right, 95% right unknowns, no unsupported "yes" filled in |
+| `questionnaire` | 35 questions, 9 with no answer in the sources | 90% right, 95% right unknowns, no unsupported "yes" filled in |
 
 ## Check the bars
 
