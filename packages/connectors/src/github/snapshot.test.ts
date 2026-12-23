@@ -102,6 +102,19 @@ describe("snapshotGitHub", () => {
     expect(snap.unreadable).toEqual([{ scope: "org:members-2fa", status: 422 }]);
   });
 
+  it("keeps reading when a free plan refuses a private repository's branch rules", async () => {
+    const refusal = { status: 403, body: { message: "Upgrade to GitHub Pro or make this repository public to enable this feature." } };
+    const { fetchFn } = fakeGitHub({
+      ...routes,
+      "GET /repos/acme/web/branches/main/protection": refusal,
+      "GET /repos/acme/web/rules/branches/main?per_page=100": refusal,
+    });
+    const snap = await snapshotGitHub({ fetch: fetchFn, token: "t", account: { login: "acme", type: "Organization" }, now });
+    expect(snap.repos[1]).toMatchObject({ protection: null, rules: { requiredApprovals: null, blocksForcePushes: false }, dependabotAlerts: true });
+    expect(snap.unreadable).toContainEqual({ scope: "acme/web:protection", status: 403 });
+    expect(snap.unreadable).toContainEqual({ scope: "acme/web:rules", status: 403 });
+  });
+
   it("throws a retryable error when rate-limited", async () => {
     const { fetchFn } = fakeGitHub({ "GET /orgs/acme": { status: 403, headers: { "x-ratelimit-remaining": "0" } } });
     await expect(snapshotGitHub({ fetch: fetchFn, token: "t", account: { login: "acme", type: "Organization" }, now })).rejects.toBeInstanceOf(GitHubRateLimitedError);
