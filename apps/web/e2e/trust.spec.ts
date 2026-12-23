@@ -47,9 +47,10 @@ test("publish a trust page, let a buyer ask for the report, then take it down", 
   await expectAccessible(visitor, "trust page at 360 px");
   await shoot(visitor, "trust-mobile");
 
-  // Served from cache: the TDD's bar is under a second.
-  const again = await visitor.goto(`/trust/${slug}`);
-  expect(again?.headers()["x-nextjs-cache"]).toBe("HIT");
+  // The data comes from cache (two more checks don't show yet), and the TDD's bar is under a second.
+  await checksRan(org.id);
+  await visitor.goto(`/trust/${slug}`);
+  await expect(visitor.getByText("1 of 2 checks passing")).toBeVisible();
   expect(await visitor.evaluate(() => performance.getEntriesByType("navigation")[0]?.duration ?? Infinity)).toBeLessThan(1000);
 
   await visitor.getByLabel("Your name").fill("Dana");

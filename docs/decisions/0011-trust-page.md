@@ -13,9 +13,10 @@ a part that is off, so the page never receives data it shouldn't show.
 is honest about the gap. Naming the two would give an attacker a target list. No
 resource, account or finding is ever shown.
 
-**Cached for 60 seconds.** The page is rendered on the first visit and then served
-from cache, for the TDD's one-second target. Saving the settings drops the cached
-copy on the server that handled it. With several web servers, the others can serve
+**Cached for 60 seconds.** The page's data is cached, for the TDD's one-second
+target. The page itself is rendered for each visit, because a cached page would
+repeat its CSP nonce (decision 0013). Saving the settings drops the cached data
+on the server that handled it. With several web servers, the others can serve
 the old page for up to a minute, including after it is unpublished.
 
 **Report requests** are the only public write.

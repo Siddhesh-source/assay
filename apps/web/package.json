@@ -25,6 +25,7 @@
     "@assay/ui": "workspace:*",
     "@assay/views": "workspace:*",
     "better-auth": "catalog:",
+    "get-nonce": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "pdf-lib": "catalog:",
