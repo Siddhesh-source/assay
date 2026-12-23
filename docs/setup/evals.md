@@ -36,3 +36,15 @@ settings in `apps/worker/.env.example`), then run the sets that changed:
 - Commit `recorded.json`, `results/` and `results-index.json` with the change.
 
 Assay staff can compare runs at `/ops/evals`.
+
+## Nightly run
+
+`.github/workflows/evals-nightly.yml` asks the real model one set a night. It does
+nothing until a repository admin adds these under Settings, Secrets and variables,
+Actions:
+
+- Secret `AI_API_KEY`.
+- Variables `AI_BASE_URL`, `AI_MODEL_FAST` and `AI_MODEL_CAREFUL`. Optional:
+  `AI_REASONING_EFFORT` and `AI_MIN_INTERVAL_MS`.
+
+Use a key of its own: a run can spend most of a free tier's daily requests.
