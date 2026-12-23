@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@assay/config": "workspace:*",
+    "@assay/views": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

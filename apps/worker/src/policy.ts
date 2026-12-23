@@ -10,13 +10,13 @@ import { log } from "./log";
 export type PolicyDeps = { storage: ObjectStorage | null; models: ((tier: Tier) => ModelProvider) | null };
 export type PolicyResult = { drafted: true } | { failed: string } | { skipped: string };
 
-const TITLES = new Map([...AWS_TESTS, ...GITHUB_TESTS, ...GOOGLE_TESTS].map((t) => [t.id, t.title]));
+export const TITLES = new Map([...AWS_TESTS, ...GITHUB_TESTS, ...GOOGLE_TESTS].map((t) => [t.id, t.title]));
 const Payload = z.object({ results: z.array(z.object({ status: z.string().optional(), observed: z.record(z.string(), z.unknown()).optional() })) });
 type Scalar = string | number | boolean;
 const isScalar = (v: unknown): v is Scalar => (typeof v === "string" && v.length <= 80) || typeof v === "number" || typeof v === "boolean";
 
 /** Counts and a few settings from a run's stored payload; nothing if the store can't give it. */
-async function readPayload(storage: ObjectStorage | null, key: string | null): Promise<Pick<TestFact, "resources" | "failing" | "observed">> {
+export async function readPayload(storage: ObjectStorage | null, key: string | null): Promise<Pick<TestFact, "resources" | "failing" | "observed">> {
   const none = { resources: 0, failing: 0, observed: {} };
   if (!storage || !key) return none;
   try {
