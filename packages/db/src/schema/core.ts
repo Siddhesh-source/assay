@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { bytea } from "./bytea";
 import { orgs } from "./orgs";
@@ -220,6 +220,119 @@ export const orgProfiles = pgTable("org_profiles", {
   updatedBy: uuid("updated_by").references(() => users.id),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const ANSWERS = ["yes", "no", "partial", "unknown"] as const;
+export type Answer = (typeof ANSWERS)[number];
+export const ANSWER_STATUSES = ["pending", "needs_review", "ready", "approved"] as const;
+export type AnswerStatus = (typeof ANSWER_STATUSES)[number];
+
+/**
+ * One question of a questionnaire (a `documents` row of kind questionnaire_answer). pending: not
+ * answered yet. ready: the agent answered with citations and enough confidence. needs_review: a
+ * person must answer; review_reason says why. approved: a person accepted or wrote the answer.
+ */
+export const questionnaireAnswers = pgTable(
+  "questionnaire_answers",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => documents.id),
+    position: integer("position").notNull(),
+    question: text("question").notNull(),
+    status: text("status").$type<AnswerStatus>().notNull().default("pending"),
+    answer: text("answer").$type<Answer>(),
+    body: text("body").notNull().default(""),
+    /** The sources the answer cites, as the agent saw them. */
+    citations: jsonb("citations").$type<unknown[]>().notNull().default([]),
+    confidence: doublePrecision("confidence"),
+    reviewReason: text("review_reason"),
+    /** Who wrote the current text: approving the agent's words unchanged keeps "agent". */
+    author: text("author").$type<"agent" | "human">().notNull().default("agent"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("questionnaire_answers_position").on(t.documentId, t.position),
+    check("questionnaire_answers_status", sql`${t.status} in ('pending', 'needs_review', 'ready', 'approved')`),
+    check("questionnaire_answers_answer", sql`${t.answer} is null or ${t.answer} in ('yes', 'no', 'partial', 'unknown')`),
+    check("questionnaire_answers_author", sql`${t.author} in ('agent', 'human')`),
+    check("questionnaire_answers_confidence", sql`${t.confidence} is null or ${t.confidence} between 0 and 1`),
+    // The TDD's rule, held by the database too: nothing uncited is ever auto-filled. (A check passes on null, hence coalesce.)
+    check("questionnaire_answers_ready_cited", sql`${t.status} <> 'ready' or (coalesce(${t.answer}, 'unknown') <> 'unknown' and jsonb_array_length(${t.citations}) > 0 and coalesce(${t.confidence}, 0) >= 0.7)`),
+  ],
+);
+
+/** Who accepted which approved policy version. Insert and read only for app_user. */
+export const policyAcceptances = pgTable(
+  "policy_acceptances",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => documents.id),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("policy_acceptances_once").on(t.documentId, t.userId)],
+);
+
+/** Where an org's alerts go (decision 0010). One Slack channel per org; the webhook URL is sealed. */
+export const slackChannels = pgTable(
+  "slack_channels",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId().unique(),
+    /** Shown in settings, e.g. "#security". Slack fixes the real channel when the webhook is made. */
+    label: text("label").notNull(),
+    wrappedWebhook: bytea("wrapped_webhook").notNull(),
+    /** IANA zone: the digest goes out on Monday at 09:00 here. */
+    timezone: text("timezone").notNull(),
+    status: text("status").$type<"pending" | "active" | "error">().notNull().default("pending"),
+    lastError: text("last_error"),
+    lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+    /** The local date of the last digest, so one Monday sends one digest. */
+    lastDigestOn: date("last_digest_on"),
+    createdAt: createdAt(),
+  },
+  (t) => [check("slack_channels_status", sql`${t.status} in ('pending', 'active', 'error')`)],
+);
+
+/** What an org shows at /trust/[slug]. Nothing is public until `published`, and then only what is on. */
+export const trustPages = pgTable("trust_pages", {
+  orgId: uuid("org_id")
+    .primaryKey()
+    .references(() => orgs.id),
+  published: boolean("published").notNull().default(false),
+  headline: text("headline").notNull().default(""),
+  intro: text("intro").notNull().default(""),
+  showControls: boolean("show_controls").notNull().default(false),
+  showLastVerified: boolean("show_last_verified").notNull().default(false),
+  showPolicies: boolean("show_policies").notNull().default(false),
+  acceptRequests: boolean("accept_requests").notNull().default(false),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A buyer asking for the report through the public trust page. */
+export const reportRequests = pgTable(
+  "report_requests",
+  {
+    id: uuid("id").primaryKey(),
+    orgId: orgId(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    company: text("company").notNull(),
+    message: text("message").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("report_requests_org_created").on(t.orgId, t.createdAt), check("report_requests_email_lowercase", sql`${t.email} = lower(${t.email})`)],
+);
 
 /** Daily published head of each org's evidence chain. Insert-only for app_user. */
 export const chainHeads = pgTable(

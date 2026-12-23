@@ -105,6 +105,13 @@ export const AUDIT_ACTIONS = [
   "policy.edited",
   "policy.approved",
   "profile.updated",
+  "policy.accepted",
+  "questionnaire.created",
+  "questionnaire.answer_reviewed",
+  "questionnaire.exported",
+  "slack.connected",
+  "slack.disconnected",
+  "trust_page.updated",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

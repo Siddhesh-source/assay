@@ -68,6 +68,20 @@ export const QUEUES = {
   }),
   "notify.drift": queue({ payload: z.strictObject({ orgId, findingIds: z.array(z.uuid()).min(1) }), policy: "standard", retryLimit: 5, concurrency: 4 }),
   "notify.digest": queue({ payload: z.strictObject({ orgId, findingIds: z.array(z.uuid()) }), policy: "standard", retryLimit: 5, concurrency: 4 }),
+  /** Everything else Slack hears about; `ref` is the chain head's date or the report request's id. */
+  "notify.event": queue({
+    payload: z.discriminatedUnion("kind", [
+      z.strictObject({ orgId, kind: z.literal("connected") }),
+      z.strictObject({ orgId, kind: z.literal("chain-head"), ref: z.iso.date() }),
+      z.strictObject({ orgId, kind: z.literal("report-request"), ref: z.uuid() }),
+    ]),
+    policy: "stately",
+    retryLimit: 5,
+    concurrency: 2,
+    key: (p) => `${p.orgId}:${p.kind}:${"ref" in p ? p.ref : ""}`,
+  }),
+  /** Every 15 minutes: one notify.digest per org whose local time has just reached Monday 09:00. */
+  "digest.sweep": queue({ payload: z.strictObject({}), policy: "exclusive", retryLimit: 2, concurrency: 1 }),
   /** Daily fan-out at 00:05 UTC: one ledger.publish-head per org for the day before. */
   "ledger.daily": queue({ payload: z.strictObject({}), policy: "exclusive", retryLimit: 2, concurrency: 1 }),
   "ledger.publish-head": queue({

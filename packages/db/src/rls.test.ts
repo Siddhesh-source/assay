@@ -11,11 +11,13 @@ import * as s from "./schema";
 import { closeTenantPool, withTenant } from "./tenant";
 
 const APPEND_ONLY = ["evidence", "audit_log", "chain_heads"];
+/** Append-only too, but without a created_at column for the generic check below. */
+const NO_REWRITE = [...APPEND_ONLY, "policy_acceptances"];
 /** Records that may be deleted (retention) but never rewritten. */
 const NO_UPDATE = ["agent_runs"];
 const PERMISSION_DENIED = "42501"; // also the code for an RLS WITH CHECK violation
 
-type Fixture = { orgId: string; userId: string; integrationId: string; testRunId: string; findingId: string };
+type Fixture = { orgId: string; userId: string; integrationId: string; testRunId: string; findingId: string; documentId: string };
 
 // One row per tenant table, in insert order. A new org_id table without an entry fails the isolation test.
 const factories: [PgTable, (f: Fixture) => Record<string, unknown>][] = [
@@ -27,7 +29,12 @@ const factories: [PgTable, (f: Fixture) => Record<string, unknown>][] = [
   [s.evidence, (f) => ({ seq: BigInt(Date.now()), orgId: f.orgId, id: newId(), testRunId: f.testRunId, payloadKey: "k", payloadSha256: Buffer.alloc(32), prevHash: Buffer.alloc(32), hash: Buffer.alloc(32), recordedAt: new Date() })],
   [s.findings, (f) => ({ id: f.findingId, orgId: f.orgId, testId: "GH-01", resourceRef: newId(), severity: "high", firstSeenRun: f.testRunId, lastSeenRun: f.testRunId })],
   [s.remediations, (f) => ({ id: newId(), orgId: f.orgId, findingId: f.findingId })],
-  [s.documents, (f) => ({ id: newId(), orgId: f.orgId, kind: "policy", policyKey: "access-control", title: "Access control", version: 1, body: "…" })],
+  [s.documents, (f) => ({ id: f.documentId, orgId: f.orgId, kind: "policy", policyKey: "access-control", title: "Access control", version: 1, body: "…" })],
+  [s.questionnaireAnswers, (f) => ({ id: newId(), orgId: f.orgId, documentId: f.documentId, position: Math.floor(Math.random() * 1e9), question: "MFA?" })],
+  [s.policyAcceptances, (f) => ({ id: newId(), orgId: f.orgId, documentId: f.documentId, userId: f.userId })],
+  [s.slackChannels, (f) => ({ id: newId(), orgId: f.orgId, label: "#security", wrappedWebhook: Buffer.alloc(8), timezone: "UTC" })],
+  [s.trustPages, (f) => ({ orgId: f.orgId })],
+  [s.reportRequests, (f) => ({ id: newId(), orgId: f.orgId, name: "Buyer", email: "buyer@example.com", company: "Buyer Inc" })],
   [s.orgProfiles, (f) => ({ orgId: f.orgId, headcount: 20, stack: ["AWS"] })],
   [s.agentRuns, (f) => ({ id: newId(), orgId: f.orgId, agent: "agent.explain", promptVersion: "1", provider: "fake", model: "m", inputSha256: "0".repeat(64), output: {}, valid: true, tokensIn: 0, tokensOut: 0, latencyMs: 0 })],
   [s.chainHeads, (f) => ({ id: newId(), orgId: f.orgId, date: `20${Math.floor(10 + Math.random() * 89)}-01-01`, seq: 1n, hash: Buffer.alloc(32) })],
@@ -40,7 +47,7 @@ let b: Fixture;
 let tenantTables: string[];
 
 async function seedOrg(name: string): Promise<Fixture> {
-  const f: Fixture = { orgId: newId(), userId: newId(), integrationId: newId(), testRunId: newId(), findingId: newId() };
+  const f: Fixture = { orgId: newId(), userId: newId(), integrationId: newId(), testRunId: newId(), findingId: newId(), documentId: newId() };
   // orgs and users have no org_id: plain inserts as app_user.
   await app.db.insert(s.orgs).values({ id: f.orgId, name, slug: `org-${f.orgId.slice(-12)}` });
   await app.db.insert(s.users).values({ id: f.userId, email: `${f.userId}@example.com`, name });
@@ -110,7 +117,7 @@ describe("row-level security", () => {
     expect(await asA(sql`select 1 from ${t} where org_id = ${b.orgId}`)).toEqual({ rows: 0 });
     expect(await asA(sql`select 1 from ${t}`)).toEqual({ rows: 1 });
 
-    const writeDenied = APPEND_ONLY.includes(name) ? { code: PERMISSION_DENIED } : { rows: 0 };
+    const writeDenied = NO_REWRITE.includes(name) ? { code: PERMISSION_DENIED } : { rows: 0 };
     const updateDenied = NO_UPDATE.includes(name) ? { code: PERMISSION_DENIED } : writeDenied;
     expect(await asA(sql`update ${t} set org_id = org_id where org_id = ${b.orgId}`)).toEqual(updateDenied);
     expect(await asA(sql`delete from ${t} where org_id = ${b.orgId}`)).toEqual(writeDenied);
