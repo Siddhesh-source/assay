@@ -11,6 +11,8 @@ const Env = z
     ASSAY_S3_REGION: z.string().default("auto"),
     ASSAY_S3_ACCESS_KEY_ID: optional,
     ASSAY_S3_SECRET_ACCESS_KEY: optional,
+    /** Where people open Assay, for the links in Slack alerts. */
+    ASSAY_APP_URL: optional.pipe(z.url().optional()),
     /** The GitHub App (docs/setup/github-app.md). Env files can't hold newlines, so \n escapes are expanded. */
     GITHUB_APP_ID: optional.pipe(z.string().regex(/^\d+$/, "GITHUB_APP_ID is the numeric app ID.").optional()),
     GITHUB_APP_PRIVATE_KEY: optional.transform((v) => v?.replaceAll("\\n", "\n")),

@@ -26,7 +26,8 @@ const google =
 // AI_* (packages/ai): unset means findings are recorded without an explanation.
 const models = providersFromEnv(AiEnv.parse(process.env));
 if (!models) log("warn", "no model configured (AI_BASE_URL, AI_MODEL_FAST): findings won't be explained");
-const worker = await startWorker(env.DATABASE_URL, { storage, sts: createAwsSts(env.ASSAY_AWS_REGION), snapshotAws, github, keys, google, models });
+if (!env.ASSAY_APP_URL) log("warn", "ASSAY_APP_URL is unset: Slack alerts go out without links");
+const worker = await startWorker(env.DATABASE_URL, { storage, sts: createAwsSts(env.ASSAY_AWS_REGION), snapshotAws, github, keys, google, models, alerts: { keys, fetch, appUrl: env.ASSAY_APP_URL ?? null } });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {

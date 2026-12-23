@@ -1,11 +1,13 @@
+import { failConnection } from "@assay/alerts";
 import { closeTenantPool } from "@assay/db";
-import { createBoss, ensureQueues, parseJob, QUEUES } from "@assay/db/queue";
+import { createBoss, ensureQueues, parseJob, QUEUES, sendJob } from "@assay/db/queue";
 import { publishChainHead } from "@assay/ledger";
 import { syncAws, type SyncDeps } from "./aws-sync";
 import { syncGitHub, type GitHubSyncDeps } from "./github-sync";
 import { syncGoogle, type GoogleSyncDeps } from "./google-sync";
 import { explainFinding, type ExplainDeps } from "./explain";
 import { fanOutChainHeads } from "./ledger";
+import { notifyDigest, notifyDrift, notifyOther, sweepDigests, type NotifyDeps } from "./notify";
 import { openPullRequest } from "./open-pr";
 import { draftPolicy, failPolicy } from "./policy";
 import { answerQuestionnaire, failQuestionnaire } from "./questionnaire";
@@ -18,15 +20,17 @@ import { runTests, type TestRunDeps } from "./test-run";
 export const SWEEP_CRON = "7 * * * *";
 /** 00:05 UTC: yesterday's chain heads (TDD queue table). */
 export const LEDGER_DAILY_CRON = "5 0 * * *";
+/** Sunday and Monday UTC cover Monday 09:00 in every time zone. */
+export const DIGEST_CRON = "*/15 * * * 0,1";
 
 export type Worker = { stop: () => Promise<void> };
 /** What the jobs reach outside Postgres; injected so tests run without AWS. */
-export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss"> & Omit<GitHubSyncDeps, "boss" | "storage" | "fetch"> & Omit<GoogleSyncDeps, "boss" | "storage" | "fetch"> & Omit<ExplainDeps, "storage" | "now"> & Pick<RemediateDeps, "terraform">;
+export type WorkerDeps = Omit<SyncDeps, "boss"> & Omit<TestRunDeps, "boss"> & Omit<GitHubSyncDeps, "boss" | "storage" | "fetch"> & Omit<GoogleSyncDeps, "boss" | "storage" | "fetch"> & Omit<ExplainDeps, "storage" | "now"> & Pick<RemediateDeps, "terraform"> & NotifyDeps;
 
 /**
  * Starts pg-boss as the queue owner, ensures every queue, schedules the sweep and registers the
- * consumers: the sweep, connector syncs, test runs, the explainer, the remediation agent and the
- * daily chain heads.
+ * consumers: the sweep, connector syncs, test runs, the agents, Slack alerts and the daily
+ * chain heads.
  */
 export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promise<Worker> {
   const boss = createBoss(databaseUrl, "worker");
@@ -35,6 +39,7 @@ export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promis
   await ensureQueues(boss);
   await boss.schedule("sweep.hourly", SWEEP_CRON, {}, { tz: "UTC" });
   await boss.schedule("ledger.daily", LEDGER_DAILY_CRON, {}, { tz: "UTC" });
+  await boss.schedule("digest.sweep", DIGEST_CRON, {}, { tz: "UTC" });
 
   await boss.work("sweep.hourly", { localConcurrency: QUEUES["sweep.hourly"].concurrency }, async ([job]) => {
     parseJob("sweep.hourly", job?.data);
@@ -133,8 +138,42 @@ export async function startWorker(databaseUrl: string, deps: WorkerDeps): Promis
   await boss.work("ledger.publish-head", { localConcurrency: QUEUES["ledger.publish-head"].concurrency }, async ([job]) => {
     const { orgId, date } = parseJob("ledger.publish-head", job?.data);
     const head = await publishChainHead(orgId, date);
+    if (head) await sendJob(boss, "notify.event", { orgId, kind: "chain-head", ref: date });
     log("info", head ? "chain head published" : "no evidence yet; no chain head", { orgId, date, seq: head?.seq.toString() ?? null });
     return { published: head !== null };
+  });
+
+  await boss.work("notify.drift", { localConcurrency: QUEUES["notify.drift"].concurrency }, async ([job]) => {
+    const data = parseJob("notify.drift", job?.data);
+    const result = await notifyDrift(deps, data);
+    log("info", "drift alert", { orgId: data.orgId, findings: data.findingIds.length, ...result });
+    return result;
+  });
+
+  await boss.work("digest.sweep", { localConcurrency: QUEUES["digest.sweep"].concurrency }, async ([job]) => {
+    parseJob("digest.sweep", job?.data);
+    const result = await sweepDigests(boss, new Date());
+    if (result.queued > 0) log("info", "digests enqueued", result);
+    return result;
+  });
+
+  await boss.work("notify.digest", { localConcurrency: QUEUES["notify.digest"].concurrency }, async ([job]) => {
+    const data = parseJob("notify.digest", job?.data);
+    const result = await notifyDigest(deps, data);
+    log("info", "weekly digest", { orgId: data.orgId, findings: data.findingIds.length, ...result });
+    return result;
+  });
+
+  await boss.work("notify.event", { localConcurrency: QUEUES["notify.event"].concurrency }, async ([job]) => {
+    const data = parseJob("notify.event", job?.data);
+    try {
+      const result = await notifyOther(deps, data);
+      log("info", "slack message", { ...data, ...result });
+      return result;
+    } catch (error) {
+      if (data.kind === "connected" && (job?.retryCount ?? 0) >= QUEUES["notify.event"].retryLimit) await failConnection(data.orgId);
+      throw error;
+    }
   });
 
   log("info", "worker started", { sweep: SWEEP_CRON, ledgerDaily: LEDGER_DAILY_CRON });

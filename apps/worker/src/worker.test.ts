@@ -6,7 +6,7 @@ import type { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runSweep } from "./sweep";
 import { fanOutChainHeads, previousUtcDate } from "./ledger";
-import { LEDGER_DAILY_CRON, startWorker, SWEEP_CRON } from "./worker";
+import { DIGEST_CRON, LEDGER_DAILY_CRON, startWorker, SWEEP_CRON } from "./worker";
 
 let testDb: TestDatabase;
 let boss: PgBoss;
@@ -89,11 +89,13 @@ describe("worker", () => {
         keys: null,
         google: null,
         models: null,
+        alerts: { keys: null, fetch, appUrl: null },
       });
       const probe = createBoss(fresh.appUrl, "client");
       await probe.start();
       expect(await probe.getSchedules("sweep.hourly")).toEqual([expect.objectContaining({ cron: SWEEP_CRON, timezone: "UTC" })]);
       expect(await probe.getSchedules("ledger.daily")).toEqual([expect.objectContaining({ cron: LEDGER_DAILY_CRON, timezone: "UTC" })]);
+      expect(await probe.getSchedules("digest.sweep")).toEqual([expect.objectContaining({ cron: DIGEST_CRON, timezone: "UTC" })]);
       await probe.stop({ graceful: false });
       await worker.stop();
     } finally {
