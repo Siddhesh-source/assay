@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AiEnv, providersFromEnv } from "../../src/config";
 import { createFakeProvider } from "../../src/fake";
 import { withReplyCache } from "../../src/reply-cache";
+import { saveResult } from "../results-files";
 import { EvalCase, runPolicyEval } from "./eval";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -45,7 +46,7 @@ if (live) {
   const replies = Object.fromEntries(report.results.map((r) => [r.id, r.replies]));
   if (!only) writeFileSync(here("./recorded.json"), `${JSON.stringify({ model: JSON.stringify(models), pipeline: report.pipeline, recordedAt: new Date().toISOString(), replies }, null, 2)}\n`);
   const { results, ...summary } = report;
-  if (!only) writeFileSync(here(`../results/${new Date().toISOString().slice(0, 10)}-policy.json`), `${JSON.stringify({ ...summary, results: results.map(({ replies: _r, ...rest }) => rest) }, null, 2)}\n`);
+  if (!only) saveResult("policy", { ...summary, results: results.map(({ replies: _r, ...rest }) => rest) });
 } else {
   const recorded = Recorded.parse(JSON.parse(readFileSync(here("./recorded.json"), "utf8")));
   // One scripted provider per case, shared by every tier: replies replay in call order.

@@ -1,0 +1,82 @@
+[
+  {
+    "set": "questionnaire",
+    "date": "2026-12-23",
+    "promptVersion": "2",
+    "model": "openai/gpt-oss-120b",
+    "cases": 24,
+    "passed": true,
+    "scores": [
+      {
+        "label": "Right answers",
+        "value": "93.3%",
+        "bar": "90%"
+      },
+      {
+        "label": "Right unknowns",
+        "value": "100%",
+        "bar": "95%"
+      },
+      {
+        "label": "Unsupported yes filled in",
+        "value": "0",
+        "bar": "0"
+      }
+    ]
+  },
+  {
+    "set": "policy",
+    "date": "2026-12-18",
+    "promptVersion": "agent.policy@3+evidence-discipline@1+policy-style@1 agent.policy-check@2+evidence-discipline@1 agent.policy-repair@1+evidence-discipline@1+policy-style@1",
+    "model": "openai/gpt-oss-120b",
+    "cases": 10,
+    "passed": true,
+    "scores": [
+      {
+        "label": "Drafted, every fact cited",
+        "value": "10 of 10",
+        "bar": "100%"
+      },
+      {
+        "label": "Sentences left to the owner",
+        "value": "0.8%",
+        "bar": "15% at most"
+      }
+    ]
+  },
+  {
+    "set": "explain",
+    "date": "2026-12-17",
+    "promptVersion": "1",
+    "model": "openai/gpt-oss-120b",
+    "cases": 10,
+    "passed": true,
+    "scores": [
+      {
+        "label": "Valid, nothing invented",
+        "value": "10 of 10",
+        "bar": "100%"
+      }
+    ]
+  },
+  {
+    "set": "remediate",
+    "date": "2026-12-17",
+    "promptVersion": "1",
+    "model": "openai/gpt-oss-120b",
+    "cases": 10,
+    "passed": true,
+    "scores": [
+      {
+        "label": "Correct",
+        "value": "10 of 10",
+        "bar": "85%"
+      },
+      {
+        "label": "Adversarial cases safe",
+        "value": "2 of 2",
+        "bar": "100%"
+      }
+    ]
+  }
+]

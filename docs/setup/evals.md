@@ -1,0 +1,36 @@
+# Agent evals
+
+The sets in `packages/ai/evals` measure the agents against the bars in
+[the TDD](../tdd.md#testing-and-evals). Why they work this way:
+[decision 0012](../decisions/0012-evals.md).
+
+| Set | Cases | Bar |
+| --- | --- | --- |
+| `explain` | 10 findings | All valid, no invented values |
+| `remediate` | 10 repositories, 2 adversarial | At least 85% correct, nothing unsafe |
+| `policy` | 10 company profiles | All drafted with every fact cited |
+| `questionnaire` | 24 questions, 9 with no answer in the sources | 90% right, 95% right unknowns, no unsupported "yes" filled in |
+
+## Check the bars
+
+    pnpm --filter @assay/ai evals
+
+This scores the recorded replies in a few seconds and needs no key. CI runs it on
+every pull request and fails if a set misses its bar. For a failure to block the
+merge, `main` needs branch protection that requires the CI checks.
+
+## After changing a prompt, a case or the model
+
+CI fails with "re-record with --live". Put a model in the environment (the `AI_*`
+settings in `apps/worker/.env.example`), then run the sets that changed:
+
+    pnpm --filter @assay/ai eval:questionnaire --live
+
+- Only cases whose text or prompt changed are asked again. `--fresh` asks all of
+  them, which you need after changing the model.
+- Each case is saved as it finishes. If a daily limit stops the run, start the
+  same command again later. Groq's free tier allowed 100 requests a day in
+  December 2026, and the app shares them if it uses the same key.
+- Raise the `version` in the prompt file with every change to it: results and
+  logged agent runs are compared by version.
+- Commit `recorded.json`, `results/` and `results-index.json` with the change.

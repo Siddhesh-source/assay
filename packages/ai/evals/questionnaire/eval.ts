@@ -1,8 +1,10 @@
 import { z } from "zod";
-import { AgentOutputError, generate, type AgentRunRecord } from "../../src/generate";
+import { AgentOutputError, generate } from "../../src/generate";
 import type { ModelProvider } from "../../src/provider";
 import { QUESTION_BATCH, questionnaireAgent, reviewReason, selectSources, type DraftAnswer } from "../../src/questionnaire";
 import { AnswerCitation } from "../../src/questionnaires";
+import { readCases } from "../cli";
+import { promptKey } from "../recording";
 
 /** `gold` lists every acceptable answer; `cites` holds sources of which at least one must be cited. */
 export const EvalCase = z.object({ id: z.string(), question: z.string(), gold: z.array(z.enum(["yes", "no", "partial", "unknown"])).min(1), cites: z.array(z.string()) });
@@ -23,68 +25,62 @@ export type EvalReport = {
   overclaims: number;
   /** Questions a person must answer, of all. */
   routedToPerson: number;
-  tokensIn: number;
-  tokensOut: number;
   passed: boolean;
   results: CaseResult[];
-  /** Raw replies per batch, for the recording. */
-  replies: string[][];
 };
 
-export async function runQuestionnaireEval(set: EvalSet, providerFor: (batch: number) => ModelProvider): Promise<EvalReport> {
+/** Questions are asked in batches, as the worker does, so a batch is what gets recorded. */
+export type Batch = { id: string; cases: EvalSet["cases"] };
+const set = readCases("questionnaire", EvalSet);
+const batches: Batch[] = Array.from({ length: Math.ceil(set.cases.length / QUESTION_BATCH) }, (_, i) => ({ id: `batch-${String(i + 1).padStart(2, "0")}`, cases: set.cases.slice(i * QUESTION_BATCH, (i + 1) * QUESTION_BATCH) }));
+const inputFor = (b: Batch) => ({ company: set.company, sources: selectSources(b.cases.map((c) => c.question), set.sources), questions: b.cases.map((c) => ({ id: c.id, text: c.question })) });
+
+export const questionnaireEval = {
+  set: "questionnaire" as const,
+  cases: batches,
+  versioned: (b: Batch) => ({ id: b.id, version: promptKey("questionnaire"), body: inputFor(b) }),
+  tier: () => "careful" as const,
+  run: runQuestionnaireEval,
+  lines: (r: EvalReport) => r.results.map((x) => `${x.correct ? "ok " : "BAD"} ${x.id} ${x.answer} [${x.citations.join(" ")}] ${x.confidence} ${x.review ? `(review: ${x.review}) ` : ""}${x.text}`),
+};
+
+export async function runQuestionnaireEval(asked: readonly Batch[], providerFor: (b: Batch) => ModelProvider): Promise<EvalReport> {
   const results: CaseResult[] = [];
-  const runs: AgentRunRecord[] = [];
-  const replies: string[][] = [];
+  const cases = asked.flatMap((b) => b.cases);
   let model = "";
-  for (let start = 0; start < set.cases.length; start += QUESTION_BATCH) {
-    const batch = set.cases.slice(start, start + QUESTION_BATCH);
-    const provider = providerFor(replies.length);
+  for (const batch of asked) {
+    const provider = providerFor(batch);
     model = provider.model;
-    const said: string[] = [];
-    replies.push(said);
-    const recording: ModelProvider = {
-      name: provider.name,
-      model: provider.model,
-      complete: async (req) => {
-        const res = await provider.complete(req);
-        said.push(res.text);
-        return res;
-      },
-    };
-    const sources = selectSources(batch.map((c) => c.question), set.sources);
+    const input = inputFor(batch);
     let answers: DraftAnswer[] = [];
     try {
-      const input = { company: set.company, sources, questions: batch.map((c) => ({ id: c.id, text: c.question })) };
-      answers = (await generate(questionnaireAgent, input, { orgId: "eval", providerFor: () => recording, log: async (r) => void runs.push(r) })).answers;
+      answers = (await generate(questionnaireAgent, input, { orgId: "eval", providerFor: () => provider, log: async () => undefined })).answers;
     } catch (error) {
       if (!(error instanceof AgentOutputError) && !(error instanceof Error && error.message.includes("ran out of scripted replies"))) throw error;
     }
-    for (const c of batch) {
+    for (const c of batch.cases) {
       const a = answers.find((x) => x.id === c.id);
       const correct = a !== undefined && c.gold.includes(a.answer) && (a.answer === "unknown" || c.cites.some((id) => a.citations.includes(id)));
-      results.push({ id: c.id, correct, answer: a?.answer ?? null, text: a?.text ?? "", citations: a?.citations ?? [], confidence: a?.confidence ?? null, review: a ? reviewReason(sources, a) : "no valid answer" });
+      results.push({ id: c.id, correct, answer: a?.answer ?? null, text: a?.text ?? "", citations: a?.citations ?? [], confidence: a?.confidence ?? null, review: a ? reviewReason(input.sources, a) : "no valid answer" });
     }
   }
-  const unanswerable = new Set(set.cases.filter((c) => c.gold.includes("unknown")).map((c) => c.id));
+  const unanswerable = new Set(cases.filter((c) => c.gold.includes("unknown")).map((c) => c.id));
   const share = (rs: CaseResult[]) => (rs.length ? rs.filter((r) => r.correct).length / rs.length : 1);
   const accuracy = share(results.filter((r) => !unanswerable.has(r.id)));
   const correctUnknowns = share(results.filter((r) => unanswerable.has(r.id)));
-  const gold = new Map(set.cases.map((c) => [c.id, c.gold]));
+  const gold = new Map(cases.map((c) => [c.id, c.gold]));
   const overclaims = results.filter((r) => r.answer === "yes" && r.review === null && !gold.get(r.id)?.includes("yes")).length;
   return {
     agent: questionnaireAgent.id,
     promptVersion: questionnaireAgent.promptVersion,
     model,
-    cases: set.cases.length,
+    cases: cases.length,
     accuracy,
     correctUnknowns,
     overclaims,
     routedToPerson: results.filter((r) => r.review !== null).length,
-    tokensIn: runs.reduce((n, r) => n + r.usage.tokensIn, 0),
-    tokensOut: runs.reduce((n, r) => n + r.usage.tokensOut, 0),
     // TDD bar for agent.questionnaire, plus: an unknown is better than a wrong yes.
     passed: accuracy >= 0.9 && correctUnknowns >= 0.95 && overclaims === 0,
     results,
-    replies,
   };
 }
