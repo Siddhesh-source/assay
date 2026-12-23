@@ -19,6 +19,7 @@
     "evals": "vitest run evals",
     "eval:explain": "tsx evals/explain/cli.ts",
     "eval:index": "tsx evals/index-cli.ts",
+    "eval:injection": "tsx evals/injection/cli.ts",
     "eval:policy": "tsx evals/policy/cli.ts",
     "eval:questionnaire": "tsx evals/questionnaire/cli.ts",
     "eval:remediate": "tsx evals/remediate/cli.ts"

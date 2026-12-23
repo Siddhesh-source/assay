@@ -10,7 +10,7 @@ on:
       set:
         description: Eval set to run
         type: choice
-        options: [explain, remediate, policy, questionnaire]
+        options: [injection, explain, remediate, policy, questionnaire]
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       - name: Choose the set
         id: set
         run: |
-          sets=(questionnaire explain remediate policy questionnaire explain remediate)
+          sets=(questionnaire injection explain injection remediate injection policy)
           echo "name=${CHOSEN:-${sets[$(date -u +%w)]}}" >> "$GITHUB_OUTPUT"
           if [ -z "$AI_BASE_URL" ]; then
             echo "::notice::No model is configured, so nothing ran. See docs/setup/evals.md."
