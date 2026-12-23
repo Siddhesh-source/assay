@@ -23,7 +23,13 @@ describe("/api/v1 routes", () => {
 
   it.each(handlers)("$method $file declares roles through defineRoute", ({ handler }) => {
     const access = (handler as { [ROUTE_ACCESS]?: RouteAccess })[ROUTE_ACCESS];
+    if (access === "public") return; // pinned below
     expect(access === "signed-in" || (Array.isArray(access) && access.length > 0)).toBe(true);
+  });
+
+  it("open exactly one route to strangers", () => {
+    const open = handlers.filter((h) => (h.handler as { [ROUTE_ACCESS]?: RouteAccess })[ROUTE_ACCESS] === "public");
+    expect(open.map((h) => `${h.method} ${h.file}`)).toEqual([expect.stringMatching(/^POST .*trust\/\[slug\]\/requests/)]);
   });
 
   it.each(handlers.filter((h) => MUTATING.has(h.method)))("$method $file is closed to auditors", ({ handler }) => {

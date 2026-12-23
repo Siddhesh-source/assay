@@ -19,6 +19,7 @@ export const ERROR_STATUS = {
   policy_not_ready: 409,
   email_not_sent: 502,
   questionnaire_not_ready: 409,
+  rate_limited: 429,
   invite_used: 410,
   invite_expired: 410,
   internal: 500,
