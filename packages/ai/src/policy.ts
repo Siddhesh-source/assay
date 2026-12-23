@@ -42,12 +42,26 @@ const INTEGRATION_TEXT = {
 const MAX_OBSERVED = 6;
 const RESULT = { pass: "passed", fail: "failed", error: "could not run", not_applicable: "did not apply" } as const;
 
+const SYSTEM_OF: Record<string, string> = { AWS: "AWS", GH: "GitHub", GW: "Google Workspace" };
+
+/** One test's latest result as a citable sentence. */
+export function testSummary(t: TestFact): string {
+  // Count what the verb says: "failed on 1 of 6" when one failed, never the five that passed.
+  const counted = t.status === "fail" ? t.failing : t.resources - t.failing;
+  const scope = t.resources > 0 ? ` on ${counted} of ${t.resources} resources` : "";
+  const observed = Object.entries(t.observed)
+    .slice(0, MAX_OBSERVED)
+    .map(([k, v]) => `${k}=${String(v)}`)
+    .join(", ");
+  const system = SYSTEM_OF[t.testId.slice(0, t.testId.indexOf("-"))] ?? "";
+  // Name the system: a sentence about "GitHub" cites this item, so the item must say GitHub.
+  return `${system ? `${system} check ` : ""}${t.testId} "${t.title}" ${RESULT[t.status]}${scope} in the latest automated check (${t.finishedAt.slice(0, 10)}).${observed ? ` Observed: ${observed}.` : ""}`;
+}
+
 /**
  * The [E1..En] list a draft may cite, built from facts only: the profile the owner entered,
  * the integrations that are connected, and the latest result of each test the policy covers.
  */
-const SYSTEM_OF: Record<string, string> = { AWS: "AWS", GH: "GitHub", GW: "Google Workspace" };
-
 export function policyEvidence(input: {
   template: PolicyTemplate;
   profile: { headcount: number | null; stack: string[] };
@@ -60,15 +74,7 @@ export function policyEvidence(input: {
   items.push({ summary: `Company profile entered by the owner: ${size}; stack: ${stack}.`, source: { kind: "profile" } });
   for (const kind of [...new Set(input.integrations)].sort()) items.push({ summary: INTEGRATION_TEXT[kind], source: { kind: "integration", integration: kind } });
   for (const t of input.tests.filter((t) => input.template.tests.includes(t.testId)).sort((a, b) => a.testId.localeCompare(b.testId))) {
-    const scope = t.resources > 0 ? ` on ${t.resources - t.failing} of ${t.resources} resources` : "";
-    const observed = Object.entries(t.observed)
-      .slice(0, MAX_OBSERVED)
-      .map(([k, v]) => `${k}=${String(v)}`)
-      .join(", ");
-    const system = SYSTEM_OF[t.testId.slice(0, t.testId.indexOf("-"))] ?? "";
-    // Name the system: a sentence about "GitHub" cites this item, so the item must say GitHub.
-    const summary = `${system ? `${system} check ` : ""}${t.testId} "${t.title}" ${RESULT[t.status]}${scope} in the latest automated check (${t.finishedAt.slice(0, 10)}).${observed ? ` Observed: ${observed}.` : ""}`;
-    items.push({ summary: summary.slice(0, 600), source: { kind: "test", testId: t.testId, status: t.status, evidenceId: t.evidenceId, seq: t.seq } });
+    items.push({ summary: testSummary(t).slice(0, 600), source: { kind: "test", testId: t.testId, status: t.status, evidenceId: t.evidenceId, seq: t.seq } });
   }
   return items.map((item, i) => ({ id: `E${i + 1}`, ...item }));
 }

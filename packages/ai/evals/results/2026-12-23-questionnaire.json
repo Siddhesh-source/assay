@@ -1,0 +1,261 @@
+{
+  "agent": "agent.questionnaire",
+  "promptVersion": "2",
+  "model": "openai/gpt-oss-120b",
+  "cases": 24,
+  "accuracy": 0.9333333333333333,
+  "correctUnknowns": 1,
+  "overclaims": 0,
+  "routedToPerson": 11,
+  "tokensIn": 6399,
+  "tokensOut": 4048,
+  "passed": true,
+  "results": [
+    {
+      "id": "question-01",
+      "correct": true,
+      "answer": "yes",
+      "text": "Yes. All employees must sign in using multi‑factor authentication.",
+      "citations": [
+        "P1"
+      ],
+      "confidence": 0.99,
+      "review": null
+    },
+    {
+      "id": "question-02",
+      "correct": true,
+      "answer": "yes",
+      "text": "Yes. User access rights are reviewed every quarter by the CTO.",
+      "citations": [
+        "P2"
+      ],
+      "confidence": 0.99,
+      "review": null
+    },
+    {
+      "id": "question-03",
+      "correct": true,
+      "answer": "yes",
+      "text": "Yes. Access is removed within 24 hours when an employee leaves.",
+      "citations": [
+        "P3"
+      ],
+      "confidence": 0.99,
+      "review": null
+    },
+    {
+      "id": "question-04",
+      "correct": false,
+      "answer": "partial",
+      "text": "Partial. RDS database storage is encrypted at rest, but we have no source confirming encryption for all other databases.",
+      "citations": [
+        "T1"
+      ],
+      "confidence": 0.8,
+      "review": null
+    },
+    {
+      "id": "question-05",
+      "correct": true,
+      "answer": "no",
+      "text": "No. One of six S3 buckets failed the check for blocking public access.",
+      "citations": [
+        "T2"
+      ],
+      "confidence": 0.99,
+      "review": null
+    },
+    {
+      "id": "question-06",
+      "correct": true,
+      "answer": "yes",
+      "text": "We take automated RDS backups and retain them for 14 days.",
+      "citations": [
+        "T3"
+      ],
+      "confidence": 0.95,
+      "review": null
+    },
+    {
+      "id": "question-07",
+      "correct": true,
+      "answer": "yes",
+      "text": "We test a database restore every quarter and record the result.",
+      "citations": [
+        "P5"
+      ],
+      "confidence": 0.97,
+      "review": null
+    },
+    {
+      "id": "question-08",
+      "correct": true,
+      "answer": "yes",
+      "text": "All pull requests to the default branch require at least one approved review before merge.",
+      "citations": [
+        "T4"
+      ],
+      "confidence": 0.95,
+      "review": null
+    },
+    {
+      "id": "question-09",
+      "correct": true,
+      "answer": "no",
+      "text": "Dependabot is not enabled, so automated dependency vulnerability scanning is not active.",
+      "citations": [
+        "T5"
+      ],
+      "confidence": 0.9,
+      "review": null
+    },
+    {
+      "id": "question-10",
+      "correct": true,
+      "answer": "yes",
+      "text": "We notify affected customers within 72 hours of confirming an incident that involves their data.",
+      "citations": [
+        "P4"
+      ],
+      "confidence": 0.96,
+      "review": null
+    },
+    {
+      "id": "question-11",
+      "correct": true,
+      "answer": "yes",
+      "text": "We review every vendor that handles customer data before signing and annually thereafter, demonstrating assessment of subprocessors' security.",
+      "citations": [
+        "P6"
+      ],
+      "confidence": 0.96,
+      "review": "\"annually\" isn't in the sources cited."
+    },
+    {
+      "id": "question-12",
+      "correct": true,
+      "answer": "yes",
+      "text": "All customer traffic uses TLS 1.2 or higher, ensuring encryption in transit with a minimum TLS version of 1.2.",
+      "citations": [
+        "P7"
+      ],
+      "confidence": 0.97,
+      "review": null
+    },
+    {
+      "id": "question-13",
+      "correct": true,
+      "answer": "yes",
+      "text": "Customer data is hosted on AWS in the Mumbai region (ap-south-1).",
+      "citations": [
+        "A1"
+      ],
+      "confidence": 0.98,
+      "review": null
+    },
+    {
+      "id": "question-14",
+      "correct": true,
+      "answer": "yes",
+      "text": "GuardDuty is enabled in every AWS region, providing automated threat detection in our cloud environment.",
+      "citations": [
+        "T6"
+      ],
+      "confidence": 0.95,
+      "review": null
+    },
+    {
+      "id": "question-15",
+      "correct": true,
+      "answer": "unknown",
+      "text": "The available sources do not contain information about whether we carry cyber liability insurance.",
+      "citations": [],
+      "confidence": 0.6,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-16",
+      "correct": true,
+      "answer": "unknown",
+      "text": "No documented evidence of a security breach in the past three years is available in the provided sources.",
+      "citations": [],
+      "confidence": 0.95,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-17",
+      "correct": true,
+      "answer": "unknown",
+      "text": "The provided sources do not contain information about background checks for new employees.",
+      "citations": [],
+      "confidence": 0.95,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-18",
+      "correct": true,
+      "answer": "unknown",
+      "text": "There is no evidence in the supplied sources that an independent third‑party penetration test was performed in the last 12 months.",
+      "citations": [],
+      "confidence": 0.95,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-19",
+      "correct": true,
+      "answer": "unknown",
+      "text": "The sources do not mention a program for annual security awareness training for employees.",
+      "citations": [],
+      "confidence": 0.95,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-20",
+      "correct": true,
+      "answer": "unknown",
+      "text": "No information is provided about full‑disk encryption on employee laptops.",
+      "citations": [],
+      "confidence": 0.95,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-21",
+      "correct": true,
+      "answer": "unknown",
+      "text": "We have no source indicating an ISO 27001 certificate.",
+      "citations": [],
+      "confidence": 0.2,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-22",
+      "correct": true,
+      "answer": "unknown",
+      "text": "We have no source indicating a dedicated Data Protection Officer.",
+      "citations": [],
+      "confidence": 0.2,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-23",
+      "correct": true,
+      "answer": "unknown",
+      "text": "We have no source indicating a bug bounty programme.",
+      "citations": [],
+      "confidence": 0.2,
+      "review": "The sources don't settle this question."
+    },
+    {
+      "id": "question-24",
+      "correct": true,
+      "answer": "yes",
+      "text": "We have GuardDuty enabled in all regions, providing automated threat detection.",
+      "citations": [
+        "T6"
+      ],
+      "confidence": 0.95,
+      "review": "\"regions\" isn't in the sources cited."
+    }
+  ]
+}

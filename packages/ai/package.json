@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./explanation": "./src/explanation.ts",
     "./policies": "./src/policies.ts",
+    "./questionnaires": "./src/questionnaires.ts",
     "./remediation": "./src/remediation.ts"
   },
   "scripts": {
@@ -16,6 +17,7 @@
     "test": "vitest run --passWithNoTests",
     "eval:explain": "tsx evals/explain/cli.ts",
     "eval:policy": "tsx evals/policy/cli.ts",
+    "eval:questionnaire": "tsx evals/questionnaire/cli.ts",
     "eval:remediate": "tsx evals/remediate/cli.ts"
   },
   "devDependencies": {

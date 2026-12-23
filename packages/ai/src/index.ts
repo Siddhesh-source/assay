@@ -4,7 +4,8 @@ export { createFakeProvider, type FakeProvider, type FakeReply } from "./fake";
 export { AgentOutputError, generate, tryJson, type AgentRunRecord, type AgentSpec, type RunCtx, type Tier } from "./generate";
 export { explainAgent, ExplainInput, Explanation, explainProblems, inventedValues } from "./explain";
 export { MAX_REPO_FILES, remediateAgent, RemediateInput, RemediationProposal, type RemediationCheck } from "./remediate";
-export { policyAgent, PolicyDraft, policyEvidence, PolicyInput, type TestFact } from "./policy";
+export { policyAgent, PolicyDraft, policyEvidence, PolicyInput, testSummary, type TestFact } from "./policy";
+export { DraftAnswer, QUESTION_BATCH, questionnaireAgent, QuestionnaireDraft, QuestionnaireInput, reviewReason, selectSources } from "./questionnaire";
 export { eachSentence, PolicyClaims, PolicySentence, renderClaims, renderSentence, SENTENCE_KINDS, type RenderedPolicy, type SentenceKind } from "./policy-claims";
 export { backs, claimsIn, countByCode, MAX_POLICY_WORDS, PROBLEM_CODES, structuralProblems, verifyClaims, verifySentence, type ProblemCode, type SentenceProblem } from "./policy-verify";
 export {
