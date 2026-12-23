@@ -25,3 +25,8 @@ platform. Read docs/tdd.md before large changes.
   test) and paste the summary.
 - Keep diffs under ~400 changed lines; split otherwise.
 - If a requirement is unclear, stop and ask instead of guessing.
+
+## Local database
+- Postgres 18, port 54329, database `assay_dev`; on the owner's machine the data
+  is in `D:\dev-cache\assay-pg` and must be started by hand. Start, migrate and
+  seed steps: docs/setup/local-database.md. Never recreate it without asking.

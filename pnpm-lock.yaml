@@ -328,6 +328,12 @@ importers:
       '@assay/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@assay/documents':
+        specifier: workspace:*
+        version: link:../../packages/documents
+      '@assay/trust':
+        specifier: workspace:*
+        version: link:../../packages/trust
       '@assay/views':
         specifier: workspace:*
         version: link:../../packages/views

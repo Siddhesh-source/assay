@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "seed:demo": "tsx --env-file=.env src/seed/cli.ts",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
@@ -26,6 +27,8 @@
   },
   "devDependencies": {
     "@assay/config": "workspace:*",
+    "@assay/documents": "workspace:*",
+    "@assay/trust": "workspace:*",
     "@assay/views": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
