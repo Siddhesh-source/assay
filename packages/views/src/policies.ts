@@ -1,5 +1,5 @@
 import { POLICIES, PolicyCitation, PolicySection, policyByKey, type PolicyTemplate } from "@assay/ai/policies";
-import { documents, integrations, orgProfiles, users, withTenant, type DocumentStatus } from "@assay/db";
+import { documents, integrations, memberships, orgProfiles, policyAcceptances, users, withTenant, type DocumentStatus } from "@assay/db";
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 
@@ -101,6 +101,29 @@ export async function getPolicy(orgId: string, key: string, version?: number): P
         ? { ...head(chosen), sections: parseList(PolicySection, chosen.sections), citations: parseList(PolicyCitation, chosen.citations), openQuestions: parseList(z.string(), chosen.openQuestions), error: chosen.error }
         : null,
     };
+  });
+}
+
+/** Where acceptance of one approved policy stands. `people` is everyone on staff: auditors aren't. */
+export type PolicyAcceptance = { version: number; accepted: number; people: number; mineAt: string | null };
+
+/** Acceptance of each policy in force, by policy key. Someone who left no longer counts. */
+export async function getPolicyAcceptance(orgId: string, userId: string): Promise<Record<string, PolicyAcceptance>> {
+  return withTenant(orgId, async (tx) => {
+    const current = await tx
+      .selectDistinctOn([documents.policyKey], { id: documents.id, key: documents.policyKey, version: documents.version })
+      .from(documents)
+      .where(and(eq(documents.kind, "policy"), eq(documents.status, "approved")))
+      .orderBy(documents.policyKey, desc(documents.version));
+    const people = await tx.select({ id: memberships.userId }).from(memberships).where(and(eq(memberships.orgId, orgId), ne(memberships.role, "auditor")));
+    const staff = new Set(people.map((p) => p.id));
+    const rows = await tx.select().from(policyAcceptances);
+    return Object.fromEntries(
+      current.map((d) => {
+        const mine = rows.filter((r) => r.documentId === d.id && staff.has(r.userId));
+        return [d.key ?? "", { version: d.version, accepted: mine.length, people: staff.size, mineAt: iso(mine.find((r) => r.userId === userId)?.acceptedAt ?? null) }];
+      }),
+    );
   });
 }
 

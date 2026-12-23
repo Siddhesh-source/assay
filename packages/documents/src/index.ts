@@ -1,5 +1,5 @@
 // @assay/documents: drafting requests, edits and approval for policies, and answering questionnaires.
-export { approvePolicy, ProfileInput, requestPolicyDraft, savePolicyVersion, SaveVersionInput, updateProfile, type PolicyRef } from "./policies";
+export { acceptPolicy, approvePolicy, ProfileInput, requestPolicyDraft, savePolicyVersion, SaveVersionInput, updateProfile, type PolicyRef } from "./policies";
 export {
   createQuestionnaire,
   exportQuestionnaire,

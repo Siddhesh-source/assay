@@ -76,8 +76,16 @@ test("profile, draft, answer the open question, approve, and read it in the audi
   await page.getByRole("button", { name: "Approve version 2" }).click();
   await expect(page.getByText(new RegExp(`Approved .* by ${owner}`))).toBeVisible();
 
+  const acceptance = page.getByTestId("policy-acceptance");
+  await expect(acceptance).toContainText("Accepted by 0 of 1.");
+  await page.getByRole("button", { name: "I've read and accept this policy" }).click();
+  await expect(acceptance).toContainText("You accepted version 2");
+  await expect(acceptance).toContainText("Accepted by 1 of 1.");
+  await expectAccessible(page, "policy accepted");
+  await shoot(page, "policy-accepted");
+
   const actions = (await withTenant(org.id, (tx) => tx.select({ action: auditLog.action }).from(auditLog))).map((a) => a.action);
-  expect(actions).toEqual(expect.arrayContaining(["profile.updated", "policy.draft_requested", "policy.edited", "policy.approved"]));
+  expect(actions).toEqual(expect.arrayContaining(["profile.updated", "policy.draft_requested", "policy.edited", "policy.approved", "policy.accepted"]));
 
   await page.goto(`/audit/${slug}/policies`);
   await expect(page.getByTestId("portal-policy-business-continuity")).toContainText("v2 approved");

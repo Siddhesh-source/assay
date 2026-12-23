@@ -1,6 +1,6 @@
 import { citedIds, confirmMarkers, PolicyCitation, PolicySection, policyByKey } from "@assay/ai/policies";
 import { AppError, can, writeAudit, type Role } from "@assay/auth";
-import { documents, newId, notifyEvent, orgProfiles, withTenant, type DocumentStatus } from "@assay/db";
+import { documents, newId, notifyEvent, orgProfiles, policyAcceptances, withTenant, type DocumentStatus } from "@assay/db";
 import { sendJob } from "@assay/db/queue";
 import { and, desc, eq } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
@@ -125,5 +125,30 @@ export async function approvePolicy(args: { orgId: string; policyKey: string; ve
     await writeAudit(tx, { orgId, actorUserId: actor.userId, action: "policy.approved", targetType: "policy", targetId: template.key, details: { documentId: latest.id, version: latest.version } });
     await notifyEvent(tx, { orgId, type: "policy.updated", ids: [latest.id] });
     return { id: latest.id, version: latest.version, status: "approved" as const, created: true };
+  });
+}
+
+/**
+ * A person accepts the policy in force. Only the current approved version counts, so approving a new
+ * one asks everyone again. Accepting twice changes nothing.
+ */
+export async function acceptPolicy(args: { orgId: string; policyKey: string; version: number; actor: Actor }): Promise<{ version: number; created: boolean }> {
+  const { orgId, actor, version } = args;
+  if (!can(actor.role, "policy:accept")) throw new AppError("forbidden", "Your role doesn't accept policies.");
+  const template = templateOf(args.policyKey);
+  return withTenant(orgId, async (tx) => {
+    const [current] = await tx
+      .select({ id: documents.id, version: documents.version })
+      .from(documents)
+      .where(and(eq(documents.kind, "policy"), eq(documents.policyKey, template.key), eq(documents.status, "approved")))
+      .orderBy(desc(documents.version))
+      .limit(1);
+    if (!current) throw new AppError("policy_not_ready", "This policy hasn't been approved yet.");
+    if (current.version !== version) throw new AppError("version_conflict", `Version ${current.version} is the one in force. Read it, then accept that.`);
+    const added = await tx.insert(policyAcceptances).values({ id: newId(), orgId, documentId: current.id, userId: actor.userId }).onConflictDoNothing().returning({ id: policyAcceptances.id });
+    if (added.length === 0) return { version, created: false };
+    await writeAudit(tx, { orgId, actorUserId: actor.userId, action: "policy.accepted", targetType: "policy", targetId: template.key, details: { documentId: current.id, version } });
+    await notifyEvent(tx, { orgId, type: "policy.updated", ids: [current.id] });
+    return { version, created: true };
   });
 }

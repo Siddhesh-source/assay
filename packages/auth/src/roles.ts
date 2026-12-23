@@ -26,6 +26,8 @@ export const ACTIONS = {
   "document:read": { mutates: false },
   "document:create": { mutates: true },
   "document:approve": { mutates: true },
+  /** Everyone on staff accepts the policies they work under; auditors aren't staff. */
+  "policy:accept": { mutates: true },
   "audit-log:read": { mutates: false },
 } as const satisfies Record<string, { mutates: boolean }>;
 
@@ -45,7 +47,7 @@ const READ: Action[] = [
 const GRANTS: Record<Role, ReadonlySet<Action>> = {
   owner: new Set(ALL_ACTIONS),
   admin: new Set(ALL_ACTIONS.filter((a) => !["org:delete", "risk:accept", "ledger:verify"].includes(a))),
-  engineer: new Set<Action>([...READ, "integration:sync", "remediation:create", "remediation:approve"]),
+  engineer: new Set<Action>([...READ, "integration:sync", "remediation:create", "remediation:approve", "policy:accept"]),
   auditor: new Set<Action>([...READ, "ledger:verify", "audit-log:read"]),
 };
 
