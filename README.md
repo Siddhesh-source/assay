@@ -8,6 +8,7 @@ The spec uses the working name *Tripwire*; see [0002](docs/decisions/0002-name.m
 pnpm install
 pnpm dev          # apps/web on http://localhost:3000, design system at /design
 pnpm worker       # apps/worker
+pnpm seed:demo    # demo organisation; database setup in docs/setup/local-database.md
 pnpm check        # lint, typecheck, test across every workspace
 ```
 
