@@ -5,7 +5,7 @@ import type { Tx } from "./client";
 
 /** docs/tdd.md "Realtime": Postgres LISTEN/NOTIFY feeds the app's server-sent events. */
 export const EVENTS_CHANNEL = "assay_events";
-export const EVENT_TYPES = ["run.finished", "finding.changed", "remediation.updated", "policy.updated"] as const;
+export const EVENT_TYPES = ["run.finished", "finding.changed", "remediation.updated", "policy.updated", "questionnaire.updated", "slack.updated"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 /** Ids only, never content: every app_user session can LISTEN on the channel. */
