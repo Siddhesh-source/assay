@@ -15,9 +15,13 @@ const emailSchema = z.email("Enter a valid email address.").transform((e) => e.t
 
 export type PendingInvite = { id: string; email: string; role: Role; accessExpiresAt: Date | null; expiresAt: Date; createdAt: Date };
 
-/** Returns the raw token exactly once, for the invite link. Only its hash is stored. */
+/**
+ * Returns the raw token exactly once, for the invite link. Only its hash is stored. `deliver` sends the
+ * link before the invite is saved: if it throws, there is no invite, so nobody waits for an email that
+ * never left.
+ */
 export async function createInvite(
-  input: { actor: Actor; orgId: string; email: string; role: Role; accessExpiresAt?: Date | null; now?: Date },
+  input: { actor: Actor; orgId: string; email: string; role: Role; accessExpiresAt?: Date | null; now?: Date; deliver?: (token: string, email: string) => Promise<void> },
 ): Promise<{ invite: PendingInvite; token: string }> {
   const now = input.now ?? new Date();
   if (!can(input.actor.role, "member:invite")) throw new AppError("forbidden", "You can't invite people here.");
@@ -58,6 +62,7 @@ export async function createInvite(
       targetId: row.id,
       details: { email, role: input.role },
     });
+    await input.deliver?.(token, email);
     return row;
   });
 

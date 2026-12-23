@@ -1,5 +1,5 @@
 export { writeAudit } from "./audit";
-export { outboxTransport, memoryTransport, resendTransport, type EmailMessage, type EmailTransport } from "./email";
+export { EmailError, outboxTransport, memoryTransport, resendTransport, type EmailMessage, type EmailTransport } from "./email";
 export { AppError, ERROR_STATUS, type ErrorCode } from "./errors";
 export { resolveAccessExpiry } from "./expiry";
 export {

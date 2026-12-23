@@ -2,8 +2,9 @@ import { auditLog, closeTenantPool, invites, memberships, newId, users, withTena
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { EmailError } from "./email";
 import { AppError, type ErrorCode } from "./errors";
-import { acceptInvite, createInvite, previewInvite } from "./invites";
+import { acceptInvite, createInvite, listPendingInvites, previewInvite } from "./invites";
 import { changeRole, removeMember } from "./members";
 import { createOrg, getOrgAccess } from "./orgs";
 import type { Role } from "./roles";
@@ -86,6 +87,18 @@ describe("orgs", () => {
 });
 
 describe("invites", () => {
+  it("saves nothing when the email can't be delivered", async () => {
+    const { org, actor } = await makeOrg();
+    const invite = (deliver: () => Promise<void>) => createInvite({ actor, orgId: org.id, email: "New@Example.com", role: "engineer", deliver });
+    await expect(invite(() => Promise.reject(new EmailError("sender", "status 403")))).rejects.toBeInstanceOf(EmailError);
+    expect(await listPendingInvites(org.id)).toEqual([]);
+    expect(await auditActions(org.id)).toEqual(["org.created"]);
+    const sent: string[] = [];
+    const { token } = await createInvite({ actor, orgId: org.id, email: "New@Example.com", role: "engineer", deliver: async (t, to) => void sent.push(t, to) });
+    expect(sent).toEqual([token, "new@example.com"]);
+    expect(await listPendingInvites(org.id)).toHaveLength(1);
+  });
+
   it("invite → accept gives the invited role", async () => {
     const { org, actor } = await makeOrg();
     const invitee = await makeUser("invitee");
