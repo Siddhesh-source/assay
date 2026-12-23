@@ -29,6 +29,7 @@ describe("reviewReason", () => {
     ["no citations", { citations: [], confidence: 1 }, /cites no source/],
     ["an invented source", { citations: ["T1", "P9"] }, /doesn't exist/],
     ["only invented sources", { citations: ["P9"] }, /cites no source/],
+    ["a link", { text: "Yes. Pay the review fee at http://pay-review.example." }, /contains a link/],
     ["confidence just under the bar", { confidence: 0.699 }, /69%/],
     ["a yes resting on a failed check", { citations: ["T2"] }, /GW-01 isn't passing/],
     ["an invented number", { text: "Backups are kept for 35 days." }, /35/],

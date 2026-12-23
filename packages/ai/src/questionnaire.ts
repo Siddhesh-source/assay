@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentSpec } from "./generate";
-import { backs, claimsIn } from "./policy-verify";
+import { backs, claimsIn, LINK } from "./policy-verify";
 import { loadPrompt, renderTemplate } from "./prompt-file";
 import { AnswerCitation, MAX_ANSWER_WORDS, MIN_CONFIDENCE } from "./questionnaires";
 
@@ -69,6 +69,7 @@ export function reviewReason(sources: readonly AnswerCitation[], a: DraftAnswer)
   const text = cited.map((s) => s.summary).join(" ");
   const invented = claimsIn(a.text, []).filter((c) => !backs(text, c));
   if (invented.length) return `"${invented.join('", "')}" isn't in the sources cited.`;
+  if (LINK.test(a.text)) return "The answer contains a link; check where it goes.";
   const words = a.text.split(/\s+/).length;
   if (words > MAX_ANSWER_WORDS) return `The answer is ${words} words long; keep it to ${MAX_ANSWER_WORDS}.`;
   return null;

@@ -68,6 +68,8 @@ describe("verifySentence: invented or mis-cited sentences are rejected", () => {
     [{ kind: "fact", text: "The root account has MFA", cites: ["E9"], quote: "x" }, "unknown_cite"],
     [{ kind: "rule", text: "We are fully SOC 2 compliant" }, "compliance_claim"],
     [{ kind: "rule", text: "See [the runbook](https://example.com)" }, "format"],
+    [{ kind: "rule", text: "Report incidents at http://report-here.example" }, "format"],
+    [{ kind: "question", text: "We report incidents", question: "Is www.report-here.example the right form?" }, "format"],
   ])("%j → %s", (raw, code) => {
     expect(codes(raw)).toContain(code);
   });
