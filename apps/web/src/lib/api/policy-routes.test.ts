@@ -20,6 +20,9 @@ const documents = await import("../../app/api/v1/orgs/[org]/documents/route");
 const list = await import("../../app/api/v1/orgs/[org]/policies/route");
 const profile = await import("../../app/api/v1/orgs/[org]/profile/route");
 const versions = await import("../../app/api/v1/orgs/[org]/policies/[key]/versions/route");
+const answer = await import("../../app/api/v1/orgs/[org]/questionnaires/[id]/answers/[answerId]/route");
+const exported = await import("../../app/api/v1/orgs/[org]/questionnaires/[id]/export/route");
+const resume = await import("../../app/api/v1/orgs/[org]/questionnaires/[id]/resume/route");
 const { ROUTE_ACCESS } = await import("./define-route");
 
 const rolesOf = (handler: unknown): readonly Role[] => (handler as Record<symbol, readonly Role[]>)[ROUTE_ACCESS] ?? [];
@@ -49,8 +52,14 @@ describe("policy routes", () => {
     ["GET policies", list.GET, "document:read"],
     ["GET policies/:key", detail.GET, "document:read"],
     ["PUT profile", profile.PUT, "org:update"],
+    ["POST questionnaire answer", answer.POST, "document:approve"],
+    ["POST questionnaire resume", resume.POST, "document:create"],
   ] as const)("%s follows the permission map", (_name, handler, action) => {
     expect([...rolesOf(handler)].sort()).toEqual(allowed(action).sort());
+  });
+
+  it("exports questionnaires for the team, not for auditors", () => {
+    expect([...rolesOf(exported.GET)].sort()).toEqual(["admin", "engineer", "owner"]);
   });
 
   it("gives members the latest version and full history", async () => {
