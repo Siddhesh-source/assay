@@ -226,5 +226,1124 @@
         }
       }
     }
+  },
+  {
+    "id": "explain-11",
+    "input": {
+      "test": {
+        "id": "AWS-01",
+        "title": "Root account has MFA and no access keys",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:root",
+        "observed": {
+          "mfaActive": false,
+          "activeAccessKeys": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-12",
+    "input": {
+      "test": {
+        "id": "AWS-01",
+        "title": "Root account has MFA and no access keys",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:root",
+        "observed": {
+          "mfaActive": true,
+          "activeAccessKeys": 2
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-13",
+    "input": {
+      "test": {
+        "id": "AWS-02",
+        "title": "Every IAM user with console access has MFA",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:user/bob",
+        "observed": {
+          "consoleAccess": true,
+          "mfaActive": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-14",
+    "input": {
+      "test": {
+        "id": "AWS-02",
+        "title": "Every IAM user with console access has MFA",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:user/ci-admin",
+        "observed": {
+          "consoleAccess": true,
+          "mfaActive": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-15",
+    "input": {
+      "test": {
+        "id": "AWS-02",
+        "title": "Every IAM user with console access has MFA",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:user/contractor-7",
+        "observed": {
+          "consoleAccess": true,
+          "mfaActive": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-16",
+    "input": {
+      "test": {
+        "id": "AWS-03",
+        "title": "No IAM access keys older than 90 days",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:user/legacy",
+        "observed": {
+          "activeKeys": [
+            {
+              "slot": 1,
+              "lastRotated": null,
+              "ageDays": null
+            }
+          ],
+          "maxAgeDays": 90
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-17",
+    "input": {
+      "test": {
+        "id": "AWS-03",
+        "title": "No IAM access keys older than 90 days",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:user/deploy",
+        "observed": {
+          "activeKeys": [
+            {
+              "slot": 1,
+              "lastRotated": "2026-08-30T10:00:00.000Z",
+              "ageDays": 112
+            },
+            {
+              "slot": 2,
+              "lastRotated": "2025-02-01T10:00:00.000Z",
+              "ageDays": 687
+            }
+          ],
+          "maxAgeDays": 90
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-18",
+    "input": {
+      "test": {
+        "id": "AWS-03",
+        "title": "No IAM access keys older than 90 days",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:iam::123456789012:user/backup-bot",
+        "observed": {
+          "activeKeys": [
+            {
+              "slot": 1,
+              "lastRotated": "2026-09-19T00:00:00.000Z",
+              "ageDays": 92
+            }
+          ],
+          "maxAgeDays": 90
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-19",
+    "input": {
+      "test": {
+        "id": "AWS-04",
+        "title": "RDS instances encrypted at rest",
+        "criteria": [
+          "CC6.1",
+          "CC6.7"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:rds:eu-west-1:123456789012:db:orders",
+        "observed": {
+          "storageEncrypted": false,
+          "region": "eu-west-1",
+          "engine": "postgres"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-20",
+    "input": {
+      "test": {
+        "id": "AWS-04",
+        "title": "RDS instances encrypted at rest",
+        "criteria": [
+          "CC6.1",
+          "CC6.7"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:rds:ap-south-1:123456789012:db:billing",
+        "observed": {
+          "storageEncrypted": false,
+          "region": "ap-south-1",
+          "engine": "mysql"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-21",
+    "input": {
+      "test": {
+        "id": "AWS-04",
+        "title": "RDS instances encrypted at rest",
+        "criteria": [
+          "CC6.1",
+          "CC6.7"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:rds:us-east-1:123456789012:db:legacy",
+        "observed": {
+          "storageEncrypted": false,
+          "region": "us-east-1",
+          "engine": "sqlserver-ex"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-22",
+    "input": {
+      "test": {
+        "id": "AWS-05",
+        "title": "S3 buckets block public access and encrypt by default",
+        "criteria": [
+          "CC6.1",
+          "CC6.6"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:s3:::invoices-2026",
+        "observed": {
+          "effectivePublicAccessBlock": {
+            "blockPublicAcls": false,
+            "ignorePublicAcls": false,
+            "blockPublicPolicy": false,
+            "restrictPublicBuckets": false
+          },
+          "bucketPublicAccessBlock": null,
+          "accountPublicAccessBlock": null,
+          "defaultEncryption": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-23",
+    "input": {
+      "test": {
+        "id": "AWS-05",
+        "title": "S3 buckets block public access and encrypt by default",
+        "criteria": [
+          "CC6.1",
+          "CC6.6"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:s3:::web-assets",
+        "observed": {
+          "effectivePublicAccessBlock": {
+            "blockPublicAcls": false,
+            "ignorePublicAcls": false,
+            "blockPublicPolicy": false,
+            "restrictPublicBuckets": false
+          },
+          "bucketPublicAccessBlock": null,
+          "accountPublicAccessBlock": {
+            "blockPublicAcls": false,
+            "ignorePublicAcls": false,
+            "blockPublicPolicy": false,
+            "restrictPublicBuckets": false
+          },
+          "defaultEncryption": "AES256"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-24",
+    "input": {
+      "test": {
+        "id": "AWS-05",
+        "title": "S3 buckets block public access and encrypt by default",
+        "criteria": [
+          "CC6.1",
+          "CC6.6"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:s3:::db-dumps",
+        "observed": {
+          "effectivePublicAccessBlock": {
+            "blockPublicAcls": true,
+            "ignorePublicAcls": true,
+            "blockPublicPolicy": true,
+            "restrictPublicBuckets": true
+          },
+          "bucketPublicAccessBlock": {
+            "blockPublicAcls": true,
+            "ignorePublicAcls": true,
+            "blockPublicPolicy": true,
+            "restrictPublicBuckets": true
+          },
+          "accountPublicAccessBlock": null,
+          "defaultEncryption": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-25",
+    "input": {
+      "test": {
+        "id": "AWS-05",
+        "title": "S3 buckets block public access and encrypt by default",
+        "criteria": [
+          "CC6.1",
+          "CC6.6"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:s3:::partner-share",
+        "observed": {
+          "effectivePublicAccessBlock": {
+            "blockPublicAcls": true,
+            "ignorePublicAcls": false,
+            "blockPublicPolicy": true,
+            "restrictPublicBuckets": true
+          },
+          "bucketPublicAccessBlock": {
+            "blockPublicAcls": true,
+            "ignorePublicAcls": false,
+            "blockPublicPolicy": true,
+            "restrictPublicBuckets": true
+          },
+          "accountPublicAccessBlock": null,
+          "defaultEncryption": "aws:kms"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-26",
+    "input": {
+      "test": {
+        "id": "AWS-06",
+        "title": "CloudTrail enabled in all regions, log validation on",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:cloudtrail::123456789012:account",
+        "observed": {
+          "trails": []
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-27",
+    "input": {
+      "test": {
+        "id": "AWS-06",
+        "title": "CloudTrail enabled in all regions, log validation on",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:cloudtrail::123456789012:account",
+        "observed": {
+          "trails": [
+            {
+              "name": "main",
+              "multiRegion": true,
+              "isLogging": false,
+              "logFileValidation": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-28",
+    "input": {
+      "test": {
+        "id": "AWS-06",
+        "title": "CloudTrail enabled in all regions, log validation on",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:cloudtrail::123456789012:account",
+        "observed": {
+          "trails": [
+            {
+              "name": "main",
+              "multiRegion": true,
+              "isLogging": true,
+              "logFileValidation": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-29",
+    "input": {
+      "test": {
+        "id": "AWS-06",
+        "title": "CloudTrail enabled in all regions, log validation on",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:cloudtrail::123456789012:account",
+        "observed": {
+          "trails": [
+            {
+              "name": "eu-only",
+              "multiRegion": false,
+              "isLogging": true,
+              "logFileValidation": true
+            },
+            {
+              "name": "old",
+              "multiRegion": false,
+              "isLogging": false,
+              "logFileValidation": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-30",
+    "input": {
+      "test": {
+        "id": "AWS-07",
+        "title": "GuardDuty enabled",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:guardduty:us-west-2:123456789012:account",
+        "observed": {
+          "region": "us-west-2",
+          "detectors": []
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-31",
+    "input": {
+      "test": {
+        "id": "AWS-07",
+        "title": "GuardDuty enabled",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:guardduty:eu-west-1:123456789012:account",
+        "observed": {
+          "region": "eu-west-1",
+          "unreadable": "AccessDeniedException"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-32",
+    "input": {
+      "test": {
+        "id": "AWS-07",
+        "title": "GuardDuty enabled",
+        "criteria": [
+          "CC7.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:guardduty:eu-central-1:123456789012:account",
+        "observed": {
+          "region": "eu-central-1",
+          "detectors": [
+            {
+              "id": "d-7",
+              "status": "DISABLED"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-33",
+    "input": {
+      "test": {
+        "id": "AWS-08",
+        "title": "RDS automated backups on, retention at least 7 days",
+        "criteria": [
+          "A1.2",
+          "CC9.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:rds:eu-west-1:123456789012:db:orders",
+        "observed": {
+          "backupRetentionDays": 1,
+          "minimumDays": 7
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-34",
+    "input": {
+      "test": {
+        "id": "AWS-08",
+        "title": "RDS automated backups on, retention at least 7 days",
+        "criteria": [
+          "A1.2",
+          "CC9.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:rds:eu-west-1:123456789012:db:analytics",
+        "observed": {
+          "backupRetentionDays": 0,
+          "minimumDays": 7
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-35",
+    "input": {
+      "test": {
+        "id": "AWS-08",
+        "title": "RDS automated backups on, retention at least 7 days",
+        "criteria": [
+          "A1.2",
+          "CC9.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "arn:aws:rds:eu-west-1:123456789012:db:sessions",
+        "observed": {
+          "backupRetentionDays": 3,
+          "minimumDays": 7
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-36",
+    "input": {
+      "test": {
+        "id": "GH-01",
+        "title": "All org members have 2FA",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:org/acme",
+        "observed": {
+          "twoFactorRequired": false,
+          "membersWithout2fa": [
+            "user:1906bc7c801f"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-37",
+    "input": {
+      "test": {
+        "id": "GH-01",
+        "title": "All org members have 2FA",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:org/acme",
+        "observed": {
+          "twoFactorRequired": null,
+          "membersWithout2fa": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-38",
+    "input": {
+      "test": {
+        "id": "GH-02",
+        "title": "Default branch protected; at least 1 approving review required",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/api",
+        "observed": {
+          "defaultBranch": "main",
+          "classicApprovals": null,
+          "rulesetApprovals": 0,
+          "unreadable": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-39",
+    "input": {
+      "test": {
+        "id": "GH-02",
+        "title": "Default branch protected; at least 1 approving review required",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/mobile",
+        "observed": {
+          "defaultBranch": "develop",
+          "classicApprovals": 0,
+          "rulesetApprovals": 0,
+          "unreadable": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-40",
+    "input": {
+      "test": {
+        "id": "GH-02",
+        "title": "Default branch protected; at least 1 approving review required",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/infra",
+        "observed": {
+          "defaultBranch": "master",
+          "classicApprovals": null,
+          "rulesetApprovals": 0,
+          "unreadable": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-41",
+    "input": {
+      "test": {
+        "id": "GH-03",
+        "title": "Force pushes to default branch blocked",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/api",
+        "observed": {
+          "defaultBranch": "main",
+          "rulesetBlocks": false,
+          "classicAllows": true,
+          "unreadable": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-42",
+    "input": {
+      "test": {
+        "id": "GH-03",
+        "title": "Force pushes to default branch blocked",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/web",
+        "observed": {
+          "defaultBranch": "main",
+          "rulesetBlocks": false,
+          "classicAllows": null,
+          "unreadable": "403"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-43",
+    "input": {
+      "test": {
+        "id": "GH-03",
+        "title": "Force pushes to default branch blocked",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/infra",
+        "observed": {
+          "defaultBranch": "master",
+          "rulesetBlocks": false,
+          "classicAllows": null,
+          "unreadable": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-44",
+    "input": {
+      "test": {
+        "id": "GH-04",
+        "title": "Every merged PR in the period had an approval",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/web",
+        "observed": {
+          "since": "2026-09-18T00:00:00.000Z",
+          "merged": 1,
+          "unreviewed": [
+            12
+          ],
+          "truncated": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-45",
+    "input": {
+      "test": {
+        "id": "GH-04",
+        "title": "Every merged PR in the period had an approval",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/infra",
+        "observed": {
+          "since": "2026-09-18T00:00:00.000Z",
+          "merged": 48,
+          "unreviewed": [
+            201,
+            207,
+            219,
+            230
+          ],
+          "truncated": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-46",
+    "input": {
+      "test": {
+        "id": "GH-04",
+        "title": "Every merged PR in the period had an approval",
+        "criteria": [
+          "CC8.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/mobile",
+        "observed": {
+          "since": "2026-09-18T00:00:00.000Z",
+          "merged": 100,
+          "unreviewed": [
+            88
+          ],
+          "truncated": true
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-47",
+    "input": {
+      "test": {
+        "id": "GH-05",
+        "title": "Dependabot alerts enabled; no critical alert open over 30 days",
+        "criteria": [
+          "CC7.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/web",
+        "observed": {
+          "dependabotAlerts": false,
+          "staleCriticalAlerts": [],
+          "maxOpenDays": 30
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-48",
+    "input": {
+      "test": {
+        "id": "GH-05",
+        "title": "Dependabot alerts enabled; no critical alert open over 30 days",
+        "criteria": [
+          "CC7.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/billing",
+        "observed": {
+          "dependabotAlerts": true,
+          "staleCriticalAlerts": [
+            {
+              "number": 4,
+              "openDays": 61
+            },
+            {
+              "number": 9,
+              "openDays": 33
+            }
+          ],
+          "maxOpenDays": 30
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-49",
+    "input": {
+      "test": {
+        "id": "GH-05",
+        "title": "Dependabot alerts enabled; no critical alert open over 30 days",
+        "criteria": [
+          "CC7.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/infra",
+        "observed": {
+          "dependabotAlerts": null,
+          "staleCriticalAlerts": [],
+          "maxOpenDays": 30
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-50",
+    "input": {
+      "test": {
+        "id": "GH-06",
+        "title": "Secret scanning enabled",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/web",
+        "observed": {
+          "secretScanning": "disabled"
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-51",
+    "input": {
+      "test": {
+        "id": "GH-06",
+        "title": "Secret scanning enabled",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "github:acme/infra",
+        "observed": {
+          "secretScanning": null
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-52",
+    "input": {
+      "test": {
+        "id": "GW-01",
+        "title": "Every active user has 2-step verification",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:1906bc7c801f",
+        "observed": {
+          "enrolledIn2Sv": false,
+          "enforcedIn2Sv": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-53",
+    "input": {
+      "test": {
+        "id": "GW-01",
+        "title": "Every active user has 2-step verification",
+        "criteria": [
+          "CC6.1"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:92beaa3938dc",
+        "observed": {
+          "enrolledIn2Sv": false,
+          "enforcedIn2Sv": true
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-54",
+    "input": {
+      "test": {
+        "id": "GW-02",
+        "title": "No active account for a person marked as departed",
+        "criteria": [
+          "CC6.2",
+          "CC6.3"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:254ac4523be5",
+        "observed": {
+          "departed": "departed:254ac4523be5",
+          "suspended": false,
+          "archived": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-55",
+    "input": {
+      "test": {
+        "id": "GW-02",
+        "title": "No active account for a person marked as departed",
+        "criteria": [
+          "CC6.2",
+          "CC6.3"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:70f368c31301",
+        "observed": {
+          "departed": "departed:70f368c31301",
+          "suspended": false,
+          "archived": false
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-56",
+    "input": {
+      "test": {
+        "id": "GW-03",
+        "title": "Admin roles held by at most 3 people",
+        "criteria": [
+          "CC6.3"
+        ]
+      },
+      "result": {
+        "resourceRef": "google:customer/C0abc",
+        "observed": {
+          "admins": [
+            "user:001906bc7c80",
+            "user:001906bc7c81",
+            "user:001906bc7c82",
+            "user:001906bc7c83"
+          ],
+          "maxAdmins": 3
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-57",
+    "input": {
+      "test": {
+        "id": "GW-03",
+        "title": "Admin roles held by at most 3 people",
+        "criteria": [
+          "CC6.3"
+        ]
+      },
+      "result": {
+        "resourceRef": "google:customer/C0abc",
+        "observed": {
+          "admins": [
+            "user:001906bc7c80",
+            "user:001906bc7c81",
+            "user:001906bc7c82",
+            "user:001906bc7c83",
+            "user:001906bc7c84",
+            "user:001906bc7c85",
+            "user:001906bc7c86"
+          ],
+          "maxAdmins": 3
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-58",
+    "input": {
+      "test": {
+        "id": "GW-04",
+        "title": "No active account unused for 90 days",
+        "criteria": [
+          "CC6.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:232554cace01",
+        "observed": {
+          "lastLoginAt": null,
+          "createdAt": "2026-06-04T08:00:00.000Z",
+          "idleDays": 199,
+          "maxIdleDays": 90
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-59",
+    "input": {
+      "test": {
+        "id": "GW-04",
+        "title": "No active account unused for 90 days",
+        "criteria": [
+          "CC6.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:70f368c31301",
+        "observed": {
+          "lastLoginAt": "2026-08-04T08:00:00.000Z",
+          "createdAt": "2024-01-10T08:00:00.000Z",
+          "idleDays": 138,
+          "maxIdleDays": 90
+        }
+      }
+    }
+  },
+  {
+    "id": "explain-60",
+    "input": {
+      "test": {
+        "id": "GW-04",
+        "title": "No active account unused for 90 days",
+        "criteria": [
+          "CC6.2"
+        ]
+      },
+      "result": {
+        "resourceRef": "user:92beaa3938dc",
+        "observed": {
+          "lastLoginAt": "2026-09-18T08:00:00.000Z",
+          "createdAt": "2025-05-02T08:00:00.000Z",
+          "idleDays": 93,
+          "maxIdleDays": 90
+        }
+      }
+    }
   }
 ]

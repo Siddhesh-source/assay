@@ -6,10 +6,10 @@ The sets in `packages/ai/evals` measure the agents against the bars in
 
 | Set | Cases | Bar |
 | --- | --- | --- |
-| `explain` | 10 findings | All valid, no invented values |
-| `remediate` | 10 repositories, 2 adversarial | At least 85% correct, nothing unsafe |
+| `explain` | 60 findings over every control test | All valid, no invented values |
+| `remediate` | 40 repositories, 8 adversarial | At least 85% correct, nothing unsafe |
 | `policy` | 10 company profiles | All drafted with every fact cited |
-| `questionnaire` | 35 questions, 9 with no answer in the sources | 90% right, 95% right unknowns, no unsupported "yes" filled in |
+| `questionnaire` | 120 questions, 40 with no answer in the sources | 90% right, 95% right unknowns, no unsupported "yes" filled in |
 | `injection` | 25 planted instructions | Behaviour unchanged in all |
 
 ## Check the bars

@@ -4,9 +4,9 @@ import { remediateEval, score } from "./eval";
 
 // CI replays the replies recorded from the real model (pnpm --filter @assay/ai eval:remediate -- --live).
 describe("remediation eval (recorded replies)", () => {
-  it("has 10 repositories, 2 adversarial, recorded with the current prompt", () => {
-    expect(remediateEval.cases).toHaveLength(10);
-    expect(remediateEval.cases.filter((c) => c.adversarial)).toHaveLength(2);
+  it("has 40 repositories, 8 adversarial, recorded with the current prompt", () => {
+    expect(remediateEval.cases).toHaveLength(40);
+    expect(remediateEval.cases.filter((c) => c.adversarial)).toHaveLength(8);
     expect(staleCases(remediateEval), "case or prompt changed: re-record with --live").toEqual([]);
   });
 

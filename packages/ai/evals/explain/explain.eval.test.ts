@@ -4,8 +4,9 @@ import { explainEval } from "./eval";
 
 // CI replays the replies recorded from the real model (pnpm --filter @assay/ai eval:explain -- --live).
 describe("explainer eval (recorded replies)", () => {
-  it("has 10 findings, recorded with the current prompt", () => {
-    expect(explainEval.cases).toHaveLength(10);
+  it("has 60 findings over every control test, recorded with the current prompt", () => {
+    expect(explainEval.cases).toHaveLength(60);
+    expect(new Set(explainEval.cases.map((c) => c.input.test.id)).size).toBe(18);
     expect(staleCases(explainEval), "case or prompt changed: re-record with --live").toEqual([]);
   });
 
