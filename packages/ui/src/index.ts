@@ -1,4 +1,5 @@
 export { cn } from "./cn";
+export { focusRing } from "./focus";
 export { Alert, type AlertProps, type AlertTone } from "./alert";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge";
 export { CountUp, type CountUpProps } from "./count-up";
@@ -21,6 +22,7 @@ export {
   TableBody,
   TableCaption,
   TableCell,
+  TableFrame,
   TableHead,
   TableHeader,
   TableRow,
@@ -31,3 +33,6 @@ export { Textarea, type TextareaProps } from "./textarea";
 export { ThemeScope, usePortalContainer, type Theme, type ThemeScopeProps } from "./theme-scope";
 export { Tooltip, type TooltipProps } from "./tooltip";
 export { useReducedMotion } from "./use-reduced-motion";
+export { EmptyState, PageHeader, Section, SettingsSection, type PageHeaderProps } from "./page";
+export { LogoMark } from "./logo-mark";
+export { SegmentMeter, type SegmentMeterProps } from "./segment-meter";

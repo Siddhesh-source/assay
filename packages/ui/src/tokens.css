@@ -11,31 +11,31 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f7f5f0;
+  --bg: #eef1f3;
   --surface: #ffffff;
-  --ink: #14130f;
-  --ink-muted: #5b584f;
-  --line: #e6e2d8;
-  --accent: #3a36e0;
+  --ink: #0f1a20;
+  --ink-muted: #4e5c64;
+  --line: #d9e0e4;
+  --accent: #0b5c73;
   --on-accent: #ffffff;
-  --pass: #1f7a4d;
-  --warn: #9a5b00;
-  --critical: #c2361f;
-  --depth-overlay: 0 12px 32px -8px rgb(20 19 15 / 0.18), 0 2px 6px rgb(20 19 15 / 0.06);
+  --pass: #1b7547;
+  --warn: #8f5400;
+  --critical: #b8321f;
+  --depth-overlay: 0 12px 32px -8px rgb(15 26 32 / 0.18), 0 2px 6px rgb(15 26 32 / 0.06);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e0e0c;
-  --surface: #171714;
-  --ink: #edebe5;
-  --ink-muted: #9c988e;
-  --line: #2a2925;
-  --accent: #8a87ff;
-  --on-accent: #0e0e0c;
+  --bg: #0b1216;
+  --surface: #121b20;
+  --ink: #e6ecef;
+  --ink-muted: #94a3ab;
+  --line: #26343c;
+  --accent: #6fc3db;
+  --on-accent: #08161c;
   --pass: #4cc38a;
   --warn: #e5a23c;
-  --critical: #ff6b57;
+  --critical: #ff7a66;
   --depth-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
 }
 
@@ -43,21 +43,29 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0e0e0c;
-    --surface: #171714;
-    --ink: #edebe5;
-    --ink-muted: #9c988e;
-    --line: #2a2925;
-    --accent: #8a87ff;
-    --on-accent: #0e0e0c;
+    --bg: #0b1216;
+    --surface: #121b20;
+    --ink: #e6ecef;
+    --ink-muted: #94a3ab;
+    --line: #26343c;
+    --accent: #6fc3db;
+    --on-accent: #08161c;
     --pass: #4cc38a;
     --warn: #e5a23c;
-    --critical: #ff6b57;
+    --critical: #ff7a66;
     --depth-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
   }
 }
 
 :root {
+  /* The touchstone: the dark stone assayers rub metal on. The same in both themes; brand surfaces only
+     (logo, landing page), never app chrome. */
+  --stone: #10242c;
+  --on-stone: #eaf0f2;
+  --on-stone-muted: #a3b7bf;
+  --stone-line: #2a4650;
+  --metal: #e2b659;
+
   /* Space: 4px base grid */
   --space-0: 0px;
   --space-1: 4px;

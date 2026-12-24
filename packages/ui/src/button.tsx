@@ -16,7 +16,7 @@ export type ButtonProps = ComponentPropsWithRef<"button"> & {
 };
 
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-control font-medium select-none " +
+  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer rounded-control font-medium select-none " +
   "transition-colors duration-(--motion-instant-duration) ease-instant " +
   "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
@@ -27,8 +27,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-7 px-2.5 text-dense",
-  md: "h-8 px-3 text-body",
+  sm: "h-8 px-3 text-dense",
+  md: "h-9 px-4 text-body",
 };
 
 /** One primary button per view (TDD principle 1: one loud thing per screen). */

@@ -31,6 +31,11 @@
   --color-pass: var(--pass);
   --color-warn: var(--warn);
   --color-critical: var(--critical);
+  --color-stone: var(--stone);
+  --color-on-stone: var(--on-stone);
+  --color-on-stone-muted: var(--on-stone-muted);
+  --color-stone-line: var(--stone-line);
+  --color-metal: var(--metal);
 
   /* Shape: 6 controls, 10 cards, 999 pills */
   --radius-control: var(--shape-control);
@@ -41,21 +46,31 @@
   --shadow-overlay: var(--depth-overlay);
 
   /* Type: families come from next/font variables */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  /* The same family, wider: headings read as stamped, not as a second voice. */
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display--font-variation-settings: "wdth" 112;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --text-display-xl: 56px;
-  --text-display-xl--line-height: 60px;
-  --text-display-xl--letter-spacing: -0.01em;
-  --text-display: 40px;
-  --text-display--line-height: 44px;
-  --text-display--letter-spacing: -0.01em;
-  --text-h1: 28px;
-  --text-h1--line-height: 34px;
-  --text-h1--letter-spacing: -0.01em;
-  --text-h2: 20px;
-  --text-h2--line-height: 28px;
+  --text-hero: clamp(38px, 6.2vw, 84px);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.025em;
+  --text-hero--font-weight: 600;
+  --text-display-xl: clamp(32px, 4vw, 52px);
+  --text-display-xl--line-height: 1.08;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-xl--font-weight: 600;
+  --text-display: 32px;
+  --text-display--line-height: 38px;
+  --text-display--letter-spacing: -0.015em;
+  --text-display--font-weight: 600;
+  --text-lead: 18px;
+  --text-lead--line-height: 28px;
+  --text-h1: 26px;
+  --text-h1--line-height: 32px;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: 17px;
+  --text-h2--line-height: 24px;
   --text-body: 14px;
   --text-body--line-height: 20px;
   --text-dense: 13px;
@@ -76,6 +91,13 @@
   --animate-overlay-out: fade-out var(--motion-quick-duration) var(--motion-quick-easing);
   --animate-pop-in: pop-in var(--motion-quick-duration) var(--motion-quick-easing);
 
+  /* Landing page only: metal rubbed along the stone, left to right. */
+  --animate-rub: rub 900ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+
+  @keyframes rub {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }

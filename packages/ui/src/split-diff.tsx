@@ -14,7 +14,7 @@ const SPOKEN = { add: "Added: ", del: "Removed: ", same: "" } as const;
 export function SplitDiff({ rows, label, className }: SplitDiffProps) {
   return (
     // Long lines scroll sideways, so the region takes focus: keyboard users scroll it with the arrows.
-    <div role="region" aria-label={label} tabIndex={0} className={cn("overflow-x-auto rounded-card border border-line", focusRing, className)}>
+    <div role="region" aria-label={label} tabIndex={0} className={cn("relative overflow-x-auto rounded-card border border-line", focusRing, className)}>
       <table className="w-full border-collapse font-mono text-mono">
         <caption className="sr-only">{label}</caption>
         <thead className="sr-only">

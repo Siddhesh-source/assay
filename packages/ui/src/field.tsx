@@ -11,15 +11,17 @@ export type FieldProps = {
   /** One control (Input, Select). Field wires its id and aria attributes. */
   children: ReactElement<ControlProps>;
   className?: string;
+  /** Label beside the control, for filters. */
+  inline?: boolean;
 };
 
-export function Field({ id, label, hint, error, children, className }: FieldProps) {
+export function Field({ id, label, hint, error, children, className, inline = false }: FieldProps) {
   const hintId = hint && !error ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-body font-medium text-ink">
+    <div className={cn(inline ? "flex items-center gap-2" : "flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className={inline ? "text-dense text-ink-muted" : "text-body font-medium text-ink"}>
         {label}
       </label>
       {cloneElement(children, { id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}

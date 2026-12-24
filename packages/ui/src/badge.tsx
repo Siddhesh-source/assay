@@ -13,16 +13,16 @@ const dot: Record<BadgeTone, string | null> = {
   critical: "bg-critical",
 };
 
-/** State is carried by a dot, not a fill; only critical colours its text (TDD: colour is for action). */
+/** A state is a dot and a word, with no box around it; a neutral label is a quiet tag. Only critical colours its text. */
 export function Badge({ tone = "neutral", className, children, ...props }: BadgeProps) {
   const toneDot = dot[tone];
   return (
     <span
       data-tone={tone}
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 rounded-pill border bg-surface px-2 text-dense font-medium whitespace-nowrap",
-        tone === "critical" ? "border-critical/40 text-critical" : "border-line text-ink",
-        tone === "neutral" && "text-ink-muted",
+        "inline-flex h-5 items-center gap-1.5 text-dense font-medium whitespace-nowrap",
+        tone === "critical" ? "text-critical" : "text-ink",
+        tone === "neutral" && "rounded-control bg-ink/6 px-1.5 text-ink-muted",
         className,
       )}
       {...props}
