@@ -20,7 +20,7 @@ export function Touchstone({ tests }: { tests: TestMeta[] }) {
               {tests
                 .filter((t) => t.connector === system.connector)
                 .map((t, row) => {
-                  const fails = SAMPLE_FAILING.has(t.id);
+                  const fails = SAMPLE_FAILING.some((id) => id === t.id);
                   return (
                     <li key={t.id} data-result={fails ? "fail" : "pass"} className="flex flex-col">
                       <Streak dull={fails} seed={column * 8 + row} />
