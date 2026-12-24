@@ -1,6 +1,6 @@
 import { can } from "@assay/auth";
 import { getTrustSettings, listReportRequests } from "@assay/trust";
-import { Card } from "@assay/ui";
+import { Card, PageHeader } from "@assay/ui";
 import type { Metadata } from "next";
 import { ReportRequests } from "../../../../components/trust/report-requests";
 import { TrustSettingsForm } from "../../../../components/trust/trust-settings";
@@ -17,10 +17,7 @@ export default async function TrustSettingsPage({ params }: { params: Promise<{ 
   const requests = canEdit ? await listReportRequests(ctx.org.id) : [];
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h1 font-semibold">Trust page</h1>
-        <p className="text-dense text-ink-muted">A public page that shows buyers your live security posture. You choose what is on it.</p>
-      </header>
+      <PageHeader title="Trust page" description="A public page that shows buyers your live security posture. You choose what is on it." />
       {canEdit ? (
         <>
           <TrustSettingsForm orgSlug={ctx.org.slug} orgName={ctx.org.name} saved={settings} />

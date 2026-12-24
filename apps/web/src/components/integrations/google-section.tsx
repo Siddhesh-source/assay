@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Card, type BadgeTone } from "@assay/ui";
+import { Alert, Badge, Button, SettingsSection, type BadgeTone } from "@assay/ui";
 import { DepartedEditor } from "./departed-editor";
 
 export type GoogleWorkspace = { id: string; customerId: string; status: "pending" | "active" | "error" | "revoked"; departedCount: number | null };
@@ -28,34 +28,25 @@ export function GoogleNoticeBanner({ notice }: { notice: GoogleNotice }) {
 export function GoogleSection({ orgSlug, canConnect, configured, workspaces, notice }: Props) {
   const connect =
     canConnect && configured ? (
-      <Button asChild variant={workspaces.length === 0 ? "primary" : "secondary"} size="sm">
+      <Button asChild size="sm">
         <a href={`/api/v1/orgs/${orgSlug}/integrations/google/start`}>{workspaces.length === 0 ? "Connect Google Workspace" : "Reconnect"}</a>
       </Button>
     ) : null;
 
   return (
-    <section aria-labelledby="google-heading" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="google-heading" className="text-h2 font-semibold">
-          Google Workspace
-        </h2>
-        {workspaces.length > 0 ? connect : null}
-      </div>
+    <SettingsSection id="google-heading" title="Google Workspace" description="2-step verification, admins and people who have left." actions={connect}>
       <GoogleNoticeBanner notice={notice} />
       {workspaces.length === 0 ? (
-        <Card className="flex flex-col items-center gap-4 px-6 py-8 text-center">
-          <p className="text-body text-ink-muted">
+        <p className="text-body text-ink-muted">
             {!configured
               ? "Google Workspace isn't set up on this Assay server yet."
               : canConnect
                 ? "A Workspace super admin connects Assay with read-only access to users and sign-in logs, to test 2-step verification, admins and offboarding."
                 : "No Google Workspace yet. An owner or admin can connect it."}
           </p>
-          {connect}
-        </Card>
       ) : (
         workspaces.map((w) => (
-          <Card key={w.id} className="flex flex-col gap-4 px-6 py-5" data-testid={`google-${w.customerId}`}>
+          <div key={w.id} className="flex flex-col gap-4" data-testid={`google-${w.customerId}`}>
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-mono text-mono">{w.customerId}</span>
               <Badge tone={STATUS[w.status].tone}>{STATUS[w.status].label}</Badge>
@@ -67,9 +58,9 @@ export function GoogleSection({ orgSlug, canConnect, configured, workspaces, not
                 {w.departedCount === null ? "No departed list yet." : `${w.departedCount} departed ${w.departedCount === 1 ? "person is" : "people are"} on the list.`}
               </p>
             )}
-          </Card>
+          </div>
         ))
       )}
-    </section>
+    </SettingsSection>
   );
 }

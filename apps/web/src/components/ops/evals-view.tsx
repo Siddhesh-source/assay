@@ -1,5 +1,5 @@
 import type { EvalResult } from "@assay/ai/eval-results";
-import { Badge, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Badge, PageHeader, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import Link from "next/link";
 
 const NAMES: Record<EvalResult["set"], string> = {
@@ -16,19 +16,11 @@ const versions = (v: string) => (v.includes("@") ? [...new Set(v.split(/[ +]/))]
 export function EvalsView({ results }: { results: EvalResult[] }) {
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-2">
-        <Link href="/ops" className="text-body text-ink-muted underline underline-offset-2">
-          Ops
-        </Link>
-        <h1 className="text-h1 font-semibold">Agent evals</h1>
-        <p className="text-body text-ink-muted">Each live run against a real model, newest first. Compare runs before changing a model or a prompt.</p>
-      </div>
+      <PageHeader title="Agent evals" description="Each live run against a real model, newest first. Compare runs before changing a model or a prompt." back={<Link href="/ops" className="hover:text-ink">Back to Ops</Link>} />
       {results.length === 0 ? (
-        <Card className="px-6 py-8 text-center">
-          <p className="text-body text-ink-muted">No eval runs yet. Run one with --live to see its score here.</p>
-        </Card>
+        <p className="text-body text-ink-muted">No eval runs yet. Run one with --live to see its score here.</p>
       ) : (
-        <Card>
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -69,7 +61,7 @@ export function EvalsView({ results }: { results: EvalResult[] }) {
               ))}
             </TableBody>
           </Table>
-        </Card>
+        </TableFrame>
       )}
     </div>
   );

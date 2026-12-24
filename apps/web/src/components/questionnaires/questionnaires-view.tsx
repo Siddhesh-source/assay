@@ -1,4 +1,4 @@
-import { Badge, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Badge, EmptyState, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import type { QuestionnaireRow } from "@assay/views";
 import Link from "next/link";
 import { formatDate } from "../../lib/format";
@@ -7,16 +7,11 @@ import { progressOf } from "./status";
 export function QuestionnairesView({ orgSlug, questionnaires, canCreate }: { orgSlug: string; questionnaires: QuestionnaireRow[]; canCreate: boolean }) {
   if (questionnaires.length === 0) {
     return (
-      <Card className="flex flex-col items-start gap-2 px-6 py-6">
-        <p className="font-display text-display">No questionnaires yet.</p>
-        <p className="text-body text-ink-muted">
-          {canCreate ? "Paste a buyer's questions above. Answers cite your approved policies and test results; anything they don't settle comes to you." : "An owner or admin starts one from a buyer's questions."}
-        </p>
-      </Card>
+      <EmptyState title="No questionnaires yet.">{canCreate ? "Paste a buyer's questions above. Answers cite your approved policies and test results; anything they don't settle comes to you." : "An owner or admin starts one from a buyer's questions."}</EmptyState>
     );
   }
   return (
-    <Card>
+    <TableFrame>
       <Table aria-label="Questionnaires">
         <TableHeader>
           <TableRow>
@@ -32,7 +27,7 @@ export function QuestionnairesView({ orgSlug, questionnaires, canCreate }: { org
             return (
               <TableRow key={q.id}>
                 <TableCell className="max-w-96">
-                  <Link href={`/${orgSlug}/questionnaires/${q.id}`} className="block truncate font-medium hover:underline">
+                  <Link href={`/${orgSlug}/questionnaires/${q.id}`} className="block truncate text-body font-medium hover:underline">
                     {q.title}
                   </Link>
                 </TableCell>
@@ -46,6 +41,6 @@ export function QuestionnairesView({ orgSlug, questionnaires, canCreate }: { org
           })}
         </TableBody>
       </Table>
-    </Card>
+    </TableFrame>
   );
 }

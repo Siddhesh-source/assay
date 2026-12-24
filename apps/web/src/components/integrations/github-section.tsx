@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
+import { Alert, Badge, Button, SettingsSection, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
 import { IacFoldersEditor } from "./iac-folders-editor";
 
 export type GitHubInstall = { id: string; account: string; status: "pending" | "active" | "error" | "revoked"; iacFolders: Record<string, string[]> };
@@ -27,33 +27,24 @@ export function GitHubNoticeBanner({ notice }: { notice: GitHubNotice }) {
 
 export function GitHubSection({ orgSlug, canConnect, configured, installs, notice }: Props) {
   const install = canConnect && configured ? (
-    <Button asChild variant={installs.length === 0 ? "primary" : "secondary"} size="sm">
+    <Button asChild size="sm">
       <a href={`/api/v1/orgs/${orgSlug}/integrations/github/install`}>{installs.length === 0 ? "Install GitHub App" : "Add GitHub organisation"}</a>
     </Button>
   ) : null;
 
   return (
-    <section aria-labelledby="github-heading" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="github-heading" className="text-h2 font-semibold">
-          GitHub
-        </h2>
-        {installs.length > 0 ? install : null}
-      </div>
+    <SettingsSection id="github-heading" title="GitHub" description="Branch protection, reviews, 2FA and security alerts." actions={install}>
       <GitHubNoticeBanner notice={notice} />
       {installs.length === 0 ? (
-        <Card className="flex flex-col items-center gap-4 px-6 py-8 text-center">
-          <p className="text-body text-ink-muted">
+        <p className="text-body text-ink-muted">
             {!configured
               ? "GitHub isn't set up on this Assay server yet."
               : canConnect
                 ? "Install the Assay GitHub App on your organisation to test branch protection, reviews, 2FA and alerts. It reads settings and history, and only opens a pull request when someone here approves a fix."
                 : "No GitHub organisation yet. An owner or admin can install the GitHub App."}
           </p>
-          {install}
-        </Card>
       ) : (
-        <Card>
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -72,20 +63,20 @@ export function GitHubSection({ orgSlug, canConnect, configured, installs, notic
               ))}
             </TableBody>
           </Table>
-        </Card>
+        </TableFrame>
       )}
       {canConnect
         ? installs
             .filter((i) => i.status === "active")
             .map((i) => (
-              <Card key={i.id} className="flex flex-col gap-2 p-4">
+              <div key={i.id} className="flex flex-col gap-3">
                 <h3 className="text-dense font-medium">
-                  Fix folders · <span className="font-mono text-mono">{i.account}</span>
+                  Where fixes may go in <span className="font-mono text-mono">{i.account}</span>
                 </h3>
                 <IacFoldersEditor orgSlug={orgSlug} integrationId={i.id} folders={i.iacFolders} />
-              </Card>
+              </div>
             ))
         : null}
-    </section>
+    </SettingsSection>
   );
 }

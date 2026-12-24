@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@assay/ui";
+import { Skeleton } from "@assay/ui";
 
 /** Same shape as the populated page, so nothing jumps when data arrives. */
 export default function PoliciesLoading() {
@@ -9,7 +9,7 @@ export default function PoliciesLoading() {
         <Skeleton className="h-4 w-96" />
       </div>
       <Skeleton className="h-36 w-full" />
-      <Card>
+      <div className="border-y border-line">
         {Array.from({ length: 12 }, (_, i) => (
           <div key={i} className="flex h-14 items-center gap-6 border-b border-line px-3 last:border-b-0">
             <Skeleton className="h-4 w-72" />
@@ -18,7 +18,7 @@ export default function PoliciesLoading() {
             <Skeleton className="ml-auto h-4 w-20" />
           </div>
         ))}
-      </Card>
+      </div>
     </div>
   );
 }

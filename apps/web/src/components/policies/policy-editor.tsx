@@ -1,7 +1,7 @@
 "use client";
 
 import { confirmMarkers, type PolicySection } from "@assay/ai/policies";
-import { Alert, Badge, Button, Card, Skeleton, Textarea } from "@assay/ui";
+import { Alert, Badge, Button, EmptyState, PageHeader, Skeleton, Textarea } from "@assay/ui";
 import type { PolicyDetail } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,20 +61,23 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <Link href={`/${orgSlug}/policies`} className="text-dense text-ink-muted hover:text-ink">
-            ← Policies
+      <PageHeader
+        title={template.title}
+        back={
+          <Link href={`/${orgSlug}/policies`} className="hover:text-ink">
+            Back to policies
           </Link>
-          <h1 className="text-h1 font-semibold">{template.title}</h1>
-          <p className="flex flex-wrap items-center gap-2 text-dense text-ink-muted">
+        }
+        meta={
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-dense text-ink-muted">
             {current ? <Badge tone={POLICY_STATUS[current.status].tone}>{POLICY_STATUS[current.status].label}</Badge> : <Badge>{POLICY_STATUS.not_drafted.label}</Badge>}
-            {current ? <span className="tabular-nums">Version {current.version}</span> : null}
-            <span className="font-mono text-mono">{template.criteria.join(" ")}</span>
+            {current ? <span>Version {current.version}</span> : null}
+            <span>{template.criteria.join(", ")}</span>
           </p>
-        </div>
-        {isLatest && !editing ? (
-          <div className="flex flex-wrap items-center gap-2">
+        }
+        actions={
+          isLatest && !editing ? (
+          <>
             {canEdit && current?.status !== "drafting" ? (
               <>
                 <Button variant="ghost" size="sm" onClick={draftAgain} disabled={busy !== null}>
@@ -86,13 +89,14 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
               </>
             ) : null}
             {canApprove && current?.status === "draft" ? (
-              <Button size="sm" onClick={approve} disabled={busy !== null || approveBlocker !== null} aria-describedby={approveBlocker ? "approve-blocker" : undefined}>
+              <Button variant="primary" size="sm" onClick={approve} disabled={busy !== null || approveBlocker !== null} aria-describedby={approveBlocker ? "approve-blocker" : undefined}>
                 {busy === "approve" ? "Approving…" : `Approve version ${current.version}`}
               </Button>
             ) : null}
-          </div>
-        ) : null}
-      </header>
+          </>
+        ) : null
+        }
+      />
       {approveBlocker && canApprove && !editing ? (
         <p id="approve-blocker" className="-mt-4 text-right text-dense text-ink-muted">
           {approveBlocker}
@@ -120,26 +124,23 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
       ) : null}
       {error ? <Alert tone="critical">{error}</Alert> : null}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex flex-col gap-4">
+      <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="flex max-w-180 flex-col gap-8">
           {current?.status === "drafting" ? (
-            <Card className="flex flex-col gap-3 p-5" aria-busy="true">
+            <div className="flex flex-col gap-3" aria-busy="true">
               <p role="status" className="text-body font-medium">
                 The agent is drafting this policy from your settings. This page updates when it&apos;s done.
               </p>
               {Array.from({ length: 4 }, (_, i) => (
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
-            </Card>
+            </div>
           ) : sections.length === 0 ? (
-            <Card className="flex flex-col items-start gap-2 px-6 py-8">
-              <p className="text-body font-medium">Not drafted yet.</p>
-              <p className="text-body text-ink-muted">{canEdit ? "Draft it with AI from your real settings, or write it by hand." : "An owner or admin drafts and approves this policy."}</p>
-            </Card>
+            <EmptyState title="Not drafted yet.">{canEdit ? "Draft it with AI from your real settings, or write it by hand." : "An owner or admin drafts and approves this policy."}</EmptyState>
           ) : (
             sections.map((s, i) => (
-              <Card key={s.heading} className="flex flex-col gap-3 p-5" data-testid={`section-${i}`}>
-                <h2 className="text-body font-semibold">{s.heading}</h2>
+              <section key={s.heading} className="flex flex-col gap-2" data-testid={`section-${i}`}>
+                <h2 className="text-h2 font-semibold">{s.heading}</h2>
                 {editing ? (
                   <div className="grid gap-4 xl:grid-cols-2">
                     <Textarea
@@ -156,7 +157,7 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
                 ) : (
                   <PolicyMarkdown text={s.body_md} citations={citations} evidenceBase={`/${orgSlug}/evidence`} />
                 )}
-              </Card>
+              </section>
             ))
           )}
           {editing ? (
@@ -172,8 +173,8 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
           ) : null}
         </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-6" aria-label="Policy details">
-          <Card className="flex flex-col gap-2 p-4">
+        <aside className="flex flex-col gap-6 xl:sticky xl:top-8" aria-label="Policy details">
+          <div className="flex flex-col gap-2 border-t border-line pt-4">
             <h2 className="text-dense font-semibold">Open questions</h2>
             {open.length ? (
               <ul className="flex list-disc flex-col gap-1 pl-5 text-dense" data-testid="open-questions">
@@ -184,8 +185,8 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
             ) : (
               <p className="text-dense text-ink-muted">{sections.length ? "None. Every fact is cited or confirmed." : "None yet."}</p>
             )}
-          </Card>
-          <Card className="flex flex-col gap-2 p-4">
+          </div>
+          <div className="flex flex-col gap-2 border-t border-line pt-4">
             <h2 className="text-dense font-semibold">Evidence this version may cite</h2>
             {citations.length ? (
               <ol className="flex flex-col gap-2 text-dense">
@@ -206,21 +207,21 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
             ) : (
               <p className="text-dense text-ink-muted">No evidence list. Draft with AI to cite your settings.</p>
             )}
-          </Card>
+          </div>
           {versions.length ? (
-            <Card className="flex flex-col gap-2 p-4">
+            <div className="flex flex-col gap-2 border-t border-line pt-4">
               <h2 className="text-dense font-semibold">Versions</h2>
               <ol className="flex flex-col gap-1 text-dense">
                 {versions.map((v) => (
                   <li key={v.version} className="flex items-baseline justify-between gap-2">
                     <Link href={`/${orgSlug}/policies/${template.key}?v=${v.version}`} aria-current={v.version === current?.version ? "page" : undefined} className="tabular-nums hover:underline aria-[current=page]:font-semibold">
-                      v{v.version} · {POLICY_STATUS[v.status].label}
+                      Version {v.version}, {POLICY_STATUS[v.status].label.toLowerCase()}
                     </Link>
                     <span className="truncate text-ink-muted">{v.author === "agent" ? "Agent" : (v.createdBy ?? "A person")}</span>
                   </li>
                 ))}
               </ol>
-            </Card>
+            </div>
           ) : null}
         </aside>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import type { SlackChannel } from "@assay/alerts";
-import { Alert, Badge, Button, Card, Field, Input, Select, type BadgeTone } from "@assay/ui";
+import { Alert, Badge, Button, Field, Input, Select, SettingsSection, type BadgeTone } from "@assay/ui";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { api, ApiError } from "../../lib/client/api";
@@ -41,11 +41,7 @@ export function SlackSection({ orgSlug, canConnect, configured, channel }: Props
   }
 
   return (
-    <section aria-labelledby="slack-heading" className="flex flex-col gap-3">
-      <h2 id="slack-heading" className="text-h2 font-semibold">
-        Slack
-      </h2>
-      <Card className="flex flex-col gap-4 px-6 py-5">
+    <SettingsSection id="slack-heading" title="Slack" description="The one channel Assay posts to.">
         {channel ? (
           <div className="flex flex-wrap items-center gap-3" data-testid="slack-channel">
             <span className="text-body font-medium">{channel.label}</span>
@@ -75,8 +71,7 @@ export function SlackSection({ orgSlug, canConnect, configured, channel }: Props
           )
         ) : null}
         {error ? <Alert tone="critical">{error}</Alert> : null}
-      </Card>
-    </section>
+    </SettingsSection>
   );
 }
 

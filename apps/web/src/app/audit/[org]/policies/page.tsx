@@ -1,4 +1,4 @@
-import { Badge, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Badge, EmptyState, PageHeader, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import { listPolicies } from "@assay/views";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,17 +17,11 @@ export default async function PortalPolicies({ params }: Props) {
   const base = `/audit/${ctx.org.slug}/policies`;
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h1 font-semibold">Policies</h1>
-        <p className="text-dense text-ink-muted">The approved version of each policy. Every statement about the company&apos;s systems cites the evidence record it came from.</p>
-      </header>
+      <PageHeader title="Policies" description="The approved version of each policy. Every statement about the company's systems cites the evidence record it came from." />
       {approved.length === 0 ? (
-        <Card className="flex flex-col items-start gap-2 px-6 py-8">
-          <p className="text-body font-medium">No approved policies yet.</p>
-          <p className="text-body text-ink-muted">Policies appear here once an owner or admin approves them.</p>
-        </Card>
+        <EmptyState title="No approved policies yet.">Policies appear here once an owner or admin approves them.</EmptyState>
       ) : (
-        <Card>
+        <TableFrame>
           <Table aria-label="Approved policies">
             <TableHeader>
               <TableRow>
@@ -54,7 +48,7 @@ export default async function PortalPolicies({ params }: Props) {
               ))}
             </TableBody>
           </Table>
-        </Card>
+        </TableFrame>
       )}
     </>
   );

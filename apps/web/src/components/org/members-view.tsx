@@ -1,7 +1,7 @@
 "use client";
 
 import { canManageMember } from "@assay/auth/roles";
-import { Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Badge, Button, PageHeader, Section, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import { useState } from "react";
 import { formatDate, ROLE_LABEL } from "../../lib/format";
 import { InviteDrawer } from "./invite-drawer";
@@ -15,21 +15,17 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-h1 font-semibold">Members</h1>
-          <p className="text-body text-ink-muted">
-            {members.length === 1 ? "1 person has" : `${members.length} people have`} access to {orgName}.
-          </p>
-        </div>
-        {viewer.canManage ? <InviteDrawer orgSlug={orgSlug} viewerRole={viewer.role} /> : null}
-      </div>
+      <PageHeader
+        title="Members"
+        description={`${members.length === 1 ? "1 person has" : `${members.length} people have`} access to ${orgName}.`}
+        actions={viewer.canManage ? <InviteDrawer orgSlug={orgSlug} viewerRole={viewer.role} /> : null}
+      />
 
       <section aria-labelledby="members-heading" className="flex flex-col gap-3">
         <h2 id="members-heading" className="sr-only">
           People
         </h2>
-        <Card>
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -69,20 +65,15 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
               })}
             </TableBody>
           </Table>
-        </Card>
+        </TableFrame>
       </section>
 
       {viewer.canManage ? (
-        <section aria-labelledby="invites-heading" className="flex flex-col gap-3">
-          <h2 id="invites-heading" className="text-h2 font-semibold">
-            Pending invites
-          </h2>
+        <Section id="invites-heading" title="Pending invites">
           {invites.length === 0 ? (
-            <Card className="px-6 py-8 text-center">
-              <p className="text-body text-ink-muted">No pending invites. People you invite show up here until they accept.</p>
-            </Card>
+            <p className="text-body text-ink-muted">No pending invites. People you invite show up here until they accept.</p>
           ) : (
-            <Card>
+            <TableFrame>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -105,9 +96,9 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
                   ))}
                 </TableBody>
               </Table>
-            </Card>
+            </TableFrame>
           )}
-        </section>
+        </Section>
       ) : null}
 
       <MemberDrawer orgSlug={orgSlug} viewer={viewer} member={editing} onClose={() => setEditing(null)} />

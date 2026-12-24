@@ -66,7 +66,7 @@ export function SignInCard({ next, providers, initialError }: Props) {
   if (state.kind === "sent") {
     return (
       <Card className="flex flex-col gap-4 p-8">
-        <h1 className="font-display text-display">Check your inbox.</h1>
+        <h1 className="font-display text-h1 font-semibold">Check your inbox.</h1>
         <p className="text-body text-ink-muted">
           We sent a sign-in link to <span className="font-medium text-ink">{state.email}</span>. It works once and
           expires in 10 minutes.
@@ -85,7 +85,7 @@ export function SignInCard({ next, providers, initialError }: Props) {
   return (
     <Card className="flex flex-col gap-6 p-8">
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-display">Sign in to Assay</h1>
+        <h1 className="font-display text-h1 font-semibold">Sign in to Assay</h1>
         <p className="text-body text-ink-muted">Use the account you work with every day.</p>
       </div>
 

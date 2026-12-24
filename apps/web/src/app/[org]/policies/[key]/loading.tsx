@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@assay/ui";
+import { Skeleton } from "@assay/ui";
 
 export default function PolicyLoading() {
   return (
@@ -14,11 +14,11 @@ export default function PolicyLoading() {
             <Skeleton key={i} className="h-32 w-full" />
           ))}
         </div>
-        <Card className="flex flex-col gap-3 p-4">
+        <div className="flex flex-col gap-3 py-2">
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-4 w-full" />
           ))}
-        </Card>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, Card, Field, Input, Textarea } from "@assay/ui";
+import { Alert, Button, Field, Input, SettingsSection, Textarea } from "@assay/ui";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { api, ApiError } from "../../lib/client/api";
@@ -35,7 +35,7 @@ export function NewQuestionnaire({ orgSlug }: { orgSlug: string }) {
   }
 
   return (
-    <Card className="p-5">
+    <SettingsSection id="new-questionnaire" title="New questionnaire" description="Answers cite your approved policies and test results. Anything they don't settle comes back to you.">
       <form onSubmit={start} className="flex flex-col gap-4" aria-label="New questionnaire">
         <Field id="questionnaire-title" label="Name" hint="Usually the buyer, e.g. Globex security review" className="max-w-120">
           <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />
@@ -53,6 +53,6 @@ export function NewQuestionnaire({ orgSlug }: { orgSlug: string }) {
         </div>
         {error ? <Alert tone="critical">{error}</Alert> : null}
       </form>
-    </Card>
+    </SettingsSection>
   );
 }

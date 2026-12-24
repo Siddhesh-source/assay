@@ -1,17 +1,14 @@
-import { Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Section, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import type { ReportRequest } from "@assay/trust";
 import { formatDate } from "../../lib/format";
 
 export function ReportRequests({ requests }: { requests: ReportRequest[] }) {
   return (
-    <section aria-labelledby="requests-heading" className="flex flex-col gap-3">
-      <h2 id="requests-heading" className="text-h2 font-semibold">
-        Report requests
-      </h2>
+    <Section id="requests-heading" title="Report requests">
       {requests.length === 0 ? (
-        <Card className="px-6 py-5 text-body text-ink-muted">No requests yet. They appear here when a buyer uses the form on your page.</Card>
+        <p className="text-body text-ink-muted">No requests yet. They appear here when a buyer uses the form on your page.</p>
       ) : (
-        <Card>
+        <TableFrame>
           <Table aria-label="Report requests">
             <TableHeader>
               <TableRow>
@@ -35,8 +32,8 @@ export function ReportRequests({ requests }: { requests: ReportRequest[] }) {
               ))}
             </TableBody>
           </Table>
-        </Card>
+        </TableFrame>
       )}
-    </section>
+    </Section>
   );
 }

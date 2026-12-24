@@ -1,3 +1,4 @@
+import { PageHeader } from "@assay/ui";
 import { getPolicy } from "@assay/views";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,16 +22,20 @@ export default async function PortalPolicy({ params }: Props) {
   if (!detail || doc?.status !== "approved") notFound();
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <Link prefetch={false} href={`/audit/${ctx.org.slug}/policies`} className="text-dense text-ink-muted hover:text-ink">
-          ← Policies
-        </Link>
-        <h1 className="text-h1 font-semibold">{detail.template.title}</h1>
-        <p className="text-dense text-ink-muted tabular-nums" data-testid="portal-policy-approval">
-          Version {doc.version}, approved {doc.approvedAt ? formatDateTime(doc.approvedAt) : ""}
-          {doc.approvedBy ? ` by ${doc.approvedBy}` : ""} · <span className="font-mono text-mono">{detail.template.criteria.join(" ")}</span>
-        </p>
-      </header>
+      <PageHeader
+        title={detail.template.title}
+        back={
+          <Link prefetch={false} href={`/audit/${ctx.org.slug}/policies`} className="hover:text-ink">
+            Back to policies
+          </Link>
+        }
+        meta={
+          <p className="text-dense text-ink-muted" data-testid="portal-policy-approval">
+            Version {doc.version}, approved {doc.approvedAt ? formatDateTime(doc.approvedAt) : ""}
+            {doc.approvedBy ? ` by ${doc.approvedBy}` : ""}. Covers {detail.template.criteria.join(", ")}.
+          </p>
+        }
+      />
       <PolicyReadonly doc={doc} evidenceBase={`/audit/${ctx.org.slug}/evidence`} />
     </>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import type { TrustSettings } from "@assay/trust";
-import { Alert, Badge, Button, Card, Checkbox, Field, Input, Textarea } from "@assay/ui";
+import { Alert, Badge, Button, Checkbox, Field, Input, Textarea } from "@assay/ui";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "../../lib/client/api";
@@ -39,8 +39,8 @@ export function TrustSettingsForm({ orgSlug, orgName, saved }: { orgSlug: string
   };
 
   return (
-    <Card className="flex flex-col gap-5 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-bg px-5 py-4">
         <p className="flex items-center gap-3 text-body">
           <Badge tone={saved.published ? "pass" : "neutral"}>{saved.published ? "Public" : "Not public"}</Badge>
           {saved.published ? (
@@ -60,8 +60,8 @@ export function TrustSettingsForm({ orgSlug, orgName, saved }: { orgSlug: string
           {saved.published ? "Unpublish" : "Publish"}
         </Button>
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-5" aria-label="Trust page">
-        <Field id="trust-headline" label="Headline" hint={`Empty: "Security at ${orgName}"`} className="max-w-120">
+      <form onSubmit={submit} className="flex max-w-160 flex-col gap-6" aria-label="Trust page">
+        <Field id="trust-headline" label="Headline" hint={`Empty: "Security at ${orgName}"`}>
           <Input value={form.headline} maxLength={120} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
         </Field>
         <Field id="trust-intro" label="Introduction" hint="A sentence or two in your own words.">
@@ -75,11 +75,11 @@ export function TrustSettingsForm({ orgSlug, orgName, saved }: { orgSlug: string
         </fieldset>
         {notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}
         <div>
-          <Button type="submit" size="sm" disabled={busy}>
+          <Button type="submit" variant={saved.published ? "primary" : "secondary"} disabled={busy}>
             {busy ? "Saving…" : "Save"}
           </Button>
         </div>
       </form>
-    </Card>
+    </div>
   );
 }

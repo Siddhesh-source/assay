@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@assay/ui";
+import { Skeleton } from "@assay/ui";
 
 /** Same shape as the populated page, so nothing jumps when data arrives. */
 export default function QuestionnairesLoading() {
@@ -9,10 +9,10 @@ export default function QuestionnairesLoading() {
         <Skeleton className="h-4 w-96" />
       </div>
       {Array.from({ length: 4 }, (_, i) => (
-        <Card key={i} className="flex flex-col gap-3 p-5">
+        <div key={i} className="flex flex-col gap-3 py-2">
           <Skeleton className="h-5 w-120" />
           <Skeleton className="h-10 w-full" />
-        </Card>
+        </div>
       ))}
     </div>
   );
