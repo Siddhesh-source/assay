@@ -34,5 +34,7 @@ export { ThemeScope, usePortalContainer, type Theme, type ThemeScopeProps } from
 export { Tooltip, type TooltipProps } from "./tooltip";
 export { useReducedMotion } from "./use-reduced-motion";
 export { EmptyState, PageHeader, Section, SettingsSection, type PageHeaderProps } from "./page";
+export { Streak, StreakDefs, type StreakProps } from "./streak";
 export { LogoMark } from "./logo-mark";
 export { SegmentMeter, type SegmentMeterProps } from "./segment-meter";
+export { Palette, PaletteContent, PaletteTrigger } from "./palette";

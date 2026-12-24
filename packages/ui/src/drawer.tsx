@@ -28,7 +28,7 @@ export function DrawerContent({ title, description, footer, className, children,
     <Dialog.Portal container={container}>
       <Dialog.Overlay
         className={cn(
-          "fixed inset-0 z-40 bg-ink/20",
+          "fixed inset-0 z-40 bg-stone-deep/45",
           "data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out",
         )}
       />

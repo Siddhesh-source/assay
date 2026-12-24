@@ -1,3 +1,4 @@
+import { StreakDefs } from "@assay/ui";
 import type { Metadata } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import { headers } from "next/headers";
@@ -21,6 +22,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`}>
       <body>
+        <StreakDefs />
         <StyleNonce nonce={nonce} />
         {children}
       </body>

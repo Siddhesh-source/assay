@@ -29,3 +29,17 @@
     background-color: color-mix(in oklab, var(--accent) 22%, transparent);
   }
 }
+
+/* Slate: light falls from the upper left, so a flat dark panel reads as an object. */
+@utility stone-surface {
+  background-color: var(--stone);
+  background-image: radial-gradient(120% 140% at 12% -10%, color-mix(in srgb, var(--stone-line) 85%, transparent), transparent 60%), linear-gradient(160deg, var(--stone), var(--stone-deep));
+}
+
+/* Silver, brushed along its length. */
+@utility plate-surface {
+  background-color: var(--plate);
+  background-image:
+    repeating-linear-gradient(1deg, rgb(255 255 255 / 0.28) 0 1px, transparent 1px 3px, rgb(20 36 43 / 0.05) 3px 4px, transparent 4px 7px),
+    linear-gradient(100deg, var(--plate-low), var(--plate) 28%, var(--plate) 55%, var(--plate-low));
+}

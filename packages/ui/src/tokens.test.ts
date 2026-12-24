@@ -87,6 +87,12 @@ describe("touchstone", () => {
   });
 });
 
+describe("silver plate", () => {
+  it.each(["plate", "plate-low"])("text on %s meets 4.5:1", (token) => {
+    expect(contrast(root["on-plate"] ?? "", root[token] ?? "")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe("scale tokens", () => {
   it("spacing sits on a 4px grid", () => {
     const spaces = Object.entries(root).filter(([k]) => k.startsWith("space-"));
