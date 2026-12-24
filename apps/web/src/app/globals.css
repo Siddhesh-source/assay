@@ -8,8 +8,21 @@
 @layer base {
   html {
     @apply bg-bg font-sans text-body text-ink antialiased;
-    /* TDD: UI type has tabular figures on. */
-    font-variant-numeric: tabular-nums;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  /* Hashes and ARNs are read character by character: ":::" must not become one glyph. */
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   ::selection {

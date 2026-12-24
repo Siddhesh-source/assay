@@ -22,7 +22,7 @@ export type HashChipProps = {
 
 const COPIED_MS = 1500;
 
-/** Shows first4…last4 in mono; click copies the full value. */
+/** Shows first4…last4 in mono, unboxed so a column of them stays quiet; click copies the full value. */
 export function HashChip({ hash, label = "hash", href, className }: HashChipProps) {
   const [copied, setCopied] = useState(false);
 
@@ -53,13 +53,13 @@ export function HashChip({ hash, label = "hash", href, className }: HashChipProp
         aria-label={`${formatHash(hash)}, copy ${label}`}
         data-copied={copied || undefined}
         className={cn(
-          "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-control border border-line bg-surface px-1.5 font-mono text-mono text-ink",
-          "transition-colors duration-(--motion-instant-duration) ease-instant hover:border-ink-muted/40",
+          "group/hash -mx-1.5 inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-control px-1.5 font-mono text-mono text-ink",
+          "transition-colors duration-(--motion-instant-duration) ease-instant hover:bg-ink/6",
           focusRing,
         )}
       >
         <span>{formatHash(hash)}</span>
-        <Icon aria-hidden className={cn("size-3", copied ? "text-pass" : "text-ink-muted")} strokeWidth={1.5} />
+        <Icon aria-hidden className={cn("size-3", copied ? "text-pass" : "text-ink-muted opacity-0 group-hover/hash:opacity-100 group-focus-visible/hash:opacity-100 pointer-coarse:opacity-100")} strokeWidth={1.5} />
       </button>
       {href ? (
         <a

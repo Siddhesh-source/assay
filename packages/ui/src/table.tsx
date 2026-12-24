@@ -1,17 +1,22 @@
 import { type ComponentPropsWithRef } from "react";
 import { cn } from "./cn";
 
-/** Dense data table: 13/18 type, 32px rows, tabular figures always on. */
+/** Holds a table and its footer: rules above and below, no box, so rows line up with the page. */
+export function TableFrame({ className, ...props }: ComponentPropsWithRef<"div">) {
+  return <div className={cn("border-y border-line", className)} {...props} />;
+}
+
+/** Data table (`relative` keeps screen-reader-only text inside the scroller): 13/18 type, 40px rows, tabular figures always on. */
 export function Table({ className, ...props }: ComponentPropsWithRef<"table">) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className={cn("w-full border-collapse text-left text-dense tabular-nums text-ink", className)} {...props} />
     </div>
   );
 }
 
 export function TableHeader({ className, ...props }: ComponentPropsWithRef<"thead">) {
-  return <thead className={cn("border-b border-line", className)} {...props} />;
+  return <thead className={cn("border-b border-line bg-bg/70", className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: ComponentPropsWithRef<"tbody">) {
@@ -41,14 +46,14 @@ export function TableHead({ numeric = false, className, ...props }: ComponentPro
   return (
     <th
       scope="col"
-      className={cn("h-8 px-3 align-middle font-medium whitespace-nowrap text-ink-muted", numeric && "text-right", className)}
+      className={cn("h-9 px-3 align-middle font-medium whitespace-nowrap text-ink-muted", numeric && "text-right", className)}
       {...props}
     />
   );
 }
 
 export function TableCell({ numeric = false, className, ...props }: ComponentPropsWithRef<"td"> & CellAlign) {
-  return <td className={cn("h-8 px-3 align-middle", numeric && "text-right", className)} {...props} />;
+  return <td className={cn("h-10 px-3 py-2 align-middle", numeric && "text-right", className)} {...props} />;
 }
 
 export function TableCaption({ className, ...props }: ComponentPropsWithRef<"caption">) {

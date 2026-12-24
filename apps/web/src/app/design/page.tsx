@@ -44,6 +44,8 @@ const SWATCHES = [
   { token: "pass", className: "bg-pass" },
   { token: "warn", className: "bg-warn" },
   { token: "critical", className: "bg-critical" },
+  { token: "stone", className: "bg-stone" },
+  { token: "metal", className: "bg-metal" },
 ] as const;
 
 const BADGES: ReadonlyArray<{ tone: BadgeTone; label: string }> = [

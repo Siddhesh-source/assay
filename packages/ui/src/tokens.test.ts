@@ -7,15 +7,15 @@ const css = readFileSync(fileURLToPath(new URL("./tokens.css", import.meta.url))
 
 /** TDD "Colour tokens" table, verbatim. */
 const TDD_COLOURS = {
-  bg: ["#F7F5F0", "#0E0E0C"],
-  surface: ["#FFFFFF", "#171714"],
-  ink: ["#14130F", "#EDEBE5"],
-  "ink-muted": ["#5B584F", "#9C988E"],
-  line: ["#E6E2D8", "#2A2925"],
-  accent: ["#3A36E0", "#8A87FF"],
-  pass: ["#1F7A4D", "#4CC38A"],
-  warn: ["#9A5B00", "#E5A23C"],
-  critical: ["#C2361F", "#FF6B57"],
+  bg: ["#EEF1F3", "#0B1216"],
+  surface: ["#FFFFFF", "#121B20"],
+  ink: ["#0F1A20", "#E6ECEF"],
+  "ink-muted": ["#4E5C64", "#94A3AB"],
+  line: ["#D9E0E4", "#26343C"],
+  accent: ["#0B5C73", "#6FC3DB"],
+  pass: ["#1B7547", "#4CC38A"],
+  warn: ["#8F5400", "#E5A23C"],
+  critical: ["#B8321F", "#FF7A66"],
 } as const;
 
 type Vars = Record<string, string>;
@@ -79,6 +79,12 @@ describe("colour tokens", () => {
       expect(contrast(theme["on-accent"] ?? "", theme.accent ?? "")).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+describe("touchstone", () => {
+  it.each(["on-stone", "on-stone-muted", "metal"])("%s on stone meets 4.5:1", (token) => {
+    expect(contrast(root[token] ?? "", root.stone ?? "")).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe("scale tokens", () => {

@@ -602,7 +602,7 @@ The UI talks to typed route handlers under `/api/v1`, and the same API is what a
 
 Tripwire should feel like a precision instrument, not a compliance portal: calm by default, exact when something breaks. Competitors paint dashboards red and green until nothing stands out; we keep the screen quiet so the one real problem is impossible to miss.
 
-**Concept: “the quiet ledger”.** Warm paper neutrals, deep ink, editorial type, and evidence shown as what it is: timestamped, hashed, verifiable records. The product’s proof is its own aesthetic.
+**Concept: “the touchstone”** (decision 0014). An assayer rubs metal on a dark stone and reads the streak. Cool silver neutrals, petrol ink, one type family, and evidence shown as what it is: timestamped, hashed, verifiable records. The product’s proof is its own aesthetic.
 
 ### Principles (use these to settle design arguments)
 
@@ -616,9 +616,9 @@ Tripwire should feel like a precision instrument, not a compliance portal: calm 
 
 | Role | Typeface | Size / line height | Use |
 | --- | --- | --- | --- |
-| Display | Instrument Serif (free) | 56/60, 40/44 | Marketing headlines, trust page hero, empty-state titles |
-| UI | Inter or Geist (free), tabular figures on | 14/20 body, 13/18 dense tables, 20/28 and 28/34 headings | Everything in the app |
-| Mono | Geist Mono or JetBrains Mono (free) | 12.5/18 | Hashes, ARNs, diffs, evidence JSON, keyboard hints |
+| Display | Archivo, width 112, weight 600 | hero 38 to 84, section 32 to 52, 32/38, page title 26/32 | Page titles, landing and trust page headlines |
+| UI | Archivo (free) | 14/20 body, 13/18 dense tables, 17/24 section headings, 18/28 lead text | Everything in the app |
+| Mono | JetBrains Mono (free), ligatures off | 12.5/18 | Hashes, ARNs, diffs, evidence JSON, keyboard hints |
 
 Rules: weights 400, 500 and 600 only; letter-spacing −0.01em above 20 px; numbers in tables always tabular; never more than two sizes in one card.
 
@@ -626,21 +626,25 @@ Rules: weights 400, 500 and 600 only; letter-spacing −0.01em above 20 px; numb
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `bg` | #F7F5F0 | #0E0E0C | Page background (warm paper / warm black) |
-| `surface` | #FFFFFF | #171714 | Cards, panels |
-| `ink` | #14130F | #EDEBE5 | Primary text |
-| `ink-muted` | #5B584F | #9C988E | Secondary text, criteria ids |
-| `line` | #E6E2D8 | #2A2925 | Hairlines, table rules (1 px) |
-| `accent` | #3A36E0 | #8A87FF | Brand, focus ring, primary button, links |
-| `pass` | #1F7A4D | #4CC38A | Passing state (used sparingly: icons, not fills) |
-| `warn` | #9A5B00 | #E5A23C | Expiring accepted risk, stale integration |
-| `critical` | #C2361F | #FF6B57 | Critical or high failing finding only |
+| `bg` | #EEF1F3 | #0B1216 | Sidebar, quiet panels, sign-in background |
+| `surface` | #FFFFFF | #121B20 | The page itself |
+| `ink` | #0F1A20 | #E6ECEF | Primary text |
+| `ink-muted` | #4E5C64 | #94A3AB | Secondary text, criteria ids |
+| `line` | #D9E0E4 | #26343C | Hairlines, table rules (1 px) |
+| `accent` | #0B5C73 | #6FC3DB | Brand, focus ring, primary button, links |
+| `pass` | #1B7547 | #4CC38A | Passing state (used sparingly: icons, not fills) |
+| `warn` | #8F5400 | #E5A23C | Expiring accepted risk, stale integration |
+| `critical` | #B8321F | #FF7A66 | Critical or high failing finding only |
+
+Brand surfaces only (logo, landing page), the same in both themes: `stone` #10242C, `on-stone` #EAF0F2, `on-stone-muted` #A3B7BF, `stone-line` #2A4650, `metal` #E2B659.
 
 Check every text/background pair against WCAG 2.2 AA (4.5:1 body, 3:1 large and UI) with a contrast tool before shipping; adjust the token, never the one-off component.
 
 ### Space, shape and depth
 
 - 4 px base grid; component padding 12/16/24; page gutters 24 (app) and 32–64 (marketing).
+- Tables and lists sit on the page between hairlines. A box is for something that stands apart, not for every group.
+- Table rows are 40 px or taller. Settings are one row each: what it is on the left, controls on the right.
 - Radius: 6 px controls, 10 px cards, 999 px pills. No mixed radii inside one card.
 - Depth by hairline and tone, not shadow. One shadow token for overlays only (command bar, popovers).
 - Icons: one outline set (Lucide), 1.5 px stroke, 16 px in tables, 20 px in navigation.
@@ -677,17 +681,19 @@ The drawer keeps the list in view, so an engineer can triage a dozen findings wi
 | Screen | Job | Layout | Must feel excellent |
 | --- | --- | --- | --- |
 | Onboarding | Connect AWS, GitHub, Workspace in under 10 minutes | Three steps in one column; each step shows live verification | First scan streaming in, counts ticking up |
-| Overview | Answer “how ready are we and what is next” in 5 seconds | Serif title; 3 rings; control families with 14-day sparklines; one pinned urgent card | The pinned card is the only red on the page |
+| Overview | Answer “how ready are we and what is next” in 5 seconds | One pinned urgent panel; 3 segmented bars; control families with 14-day sparklines | The pinned panel is the only red on the page |
 | Controls | See every criterion and its tests | Grouped list CC6/CC7/CC8; row expands to tests and last run | Expand is instant, history is one hover away |
 | Findings | Triage and act | Dense table left, drawer right (wireframe above) | `j`/`k`/`f` keyboard flow without the mouse |
 | Proposed fix | Review a model-drafted change safely | Split diff in mono; risk label; checks passed list; PR preview; Approve/Discard | The green turn after merge and re-test |
 | Evidence | Prove anything to anyone | Filterable record list; chain view; payload viewer | Verify sweeping down the chain |
 | Auditor portal | Let an auditor self-serve | Same data, read-only layout, export buttons, chain heads | An export that needs no follow-up email |
-| Trust page | Show buyers live posture | Marketing-grade page: serif hero, live controls passing, last verified time, request-report form | Loads in under 1 s and looks like the company’s own brand |
+| Trust page | Show buyers live posture | Marketing-grade page: large headline, live controls passing, last verified time, request-report form | Loads in under 1 s and looks like the company’s own brand |
 
-**Responsive rules.** App screens are designed for 1280 px and work down to 1024 px (the drawer becomes a full-width sheet below that). The trust page and marketing pages are fully responsive down to 360 px.
+**Navigation.** A sidebar holds the five daily pages, with Settings (integrations, members, trust page) and the account at the bottom. The auditor portal uses the same frame with its own four pages.
 
-**Empty states.** Each has a one-line serif title, one sentence, and one primary action, for example “No open findings. Your last scan was 12 minutes ago.” with “Run a scan now”.
+**Responsive rules.** App screens are designed for 1280 px. Below 1024 px the sidebar becomes a menu and the drawer a full-width sheet; nothing scrolls sideways at 390 px except tables. The trust page and marketing pages are fully responsive down to 360 px.
+
+**Empty states.** Each has a one-line title, one sentence, and one primary action, for example “No open findings. Your last scan was 12 minutes ago.” with “Run a scan now”.
 
 ## Frontend architecture
 

@@ -6,7 +6,7 @@ export function Skeleton({ className, ...props }: ComponentPropsWithRef<"div">) 
   return (
     <div
       aria-hidden
-      className={cn("animate-pulse rounded-control bg-ink/6 motion-reduce:animate-none", className)}
+      className={cn("max-w-full animate-pulse rounded-control bg-ink/6 motion-reduce:animate-none", className)}
       {...props}
     />
   );
