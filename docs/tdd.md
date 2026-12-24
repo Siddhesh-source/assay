@@ -602,7 +602,7 @@ The UI talks to typed route handlers under `/api/v1`, and the same API is what a
 
 Tripwire should feel like a precision instrument, not a compliance portal: calm by default, exact when something breaks. Competitors paint dashboards red and green until nothing stands out; we keep the screen quiet so the one real problem is impossible to miss.
 
-**Concept: “the touchstone”** (decision 0014). An assayer rubs metal on a dark stone and reads the streak. Cool silver neutrals, petrol ink, one type family, and evidence shown as what it is: timestamped, hashed, verifiable records. The product’s proof is its own aesthetic.
+**Concept: do the next thing, with the proof beside it** (decision 0015). Warm neutrals, ink-dark type, one type family. A screen leads with what needs a person, and what backs it up (the proposed change, or what the check saw) sits next to it on a deep green ground, the same in light and dark. The brief, with before and after pictures, is [dashboard-redesign.md](design/dashboard-redesign.md).
 
 ### Principles (use these to settle design arguments)
 
@@ -616,37 +616,40 @@ Tripwire should feel like a precision instrument, not a compliance portal: calm 
 
 | Role | Typeface | Size / line height | Use |
 | --- | --- | --- | --- |
-| Display | Archivo, width 112, weight 600 | hero 38 to 84, section 32 to 52, 32/38, page title 26/32 | Page titles, landing and trust page headlines |
-| UI | Archivo (free) | 14/20 body, 13/18 dense tables, 17/24 section headings, 18/28 lead text | Everything in the app |
+| Display | Hanken Grotesk (free), weight 450 | figures 52/52, the next step 34/40, page title 28/34 | What the screen is about |
+| UI | Hanken Grotesk | 22/28 panel titles, 16/22 section headings at 600, 15/24 reading text, 14/20 body, 13/18 dense tables | Everything in the app |
 | Mono | JetBrains Mono (free), ligatures off | 12.5/18 | Hashes, ARNs, diffs, evidence JSON, keyboard hints |
 
-Rules: weights 400, 500 and 600 only; letter-spacing −0.01em above 20 px; numbers in tables always tabular; never more than two sizes in one card.
+Rules: weights 400, 450 (large type), 500 and 600 only; letter-spacing tightens as type grows; numbers in tables always tabular; never more than two sizes in one card.
 
 ### Colour tokens
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `bg` | #EEF1F3 | #0B1216 | Sidebar, quiet panels, sign-in background |
-| `surface` | #FFFFFF | #121B20 | The page itself |
-| `ink` | #0F1A20 | #E6ECEF | Primary text |
-| `ink-muted` | #4E5C64 | #94A3AB | Secondary text, criteria ids |
-| `line` | #D9E0E4 | #26343C | Hairlines, table rules (1 px) |
-| `accent` | #0B5C73 | #6FC3DB | Brand, focus ring, primary button, links |
-| `pass` | #1B7547 | #4CC38A | Passing state (used sparingly: icons, not fills) |
-| `warn` | #8F5400 | #E5A23C | Expiring accepted risk, stale integration |
-| `critical` | #B8321F | #FF7A66 | Critical or high failing finding only |
+| `rail` | #F1EEE6 | #0A0908 | Navigation |
+| `bg` | #F8F6F1 | #0F0E0C | The page |
+| `surface` | #FFFFFF | #1B1916 | Panels |
+| `band` | #F4F1EA | #24211D | Table heads, wells |
+| `ink` | #1B1A17 | #F4F0E7 | Primary text; fills the primary button |
+| `ink-muted` | #645F55 | #ABA497 | Secondary text, criteria ids |
+| `line` | #E5E0D5 | #322E28 | Panel edges, table rules (1 px) |
+| `line-strong` | #CBC4B5 | #4D483F | Edges of controls |
+| `accent` | #0D5C63 | #83CBC6 | Links, focus ring, selection, chart line |
+| `pass` | #17704A | #6FCF9A | Passing |
+| `warn` | #855000 | #E9B25C | Expiring accepted risk, stale integration |
+| `critical` | #B03A20 | #FF8A70 | Critical or high failing finding only |
 
-Stone surfaces only (logo, landing page, sign-in, readiness plate, empty states), the same in both themes: `stone` #10242C, `stone-deep` #0A181E, `on-stone` #EAF0F2, `on-stone-muted` #A3B7BF, `stone-line` #2A4650, `metal` #E2B659. Metal means a check that passes, or the brand; nothing else.
+`stone` #152E2C is the proof ground, the same in both themes, and always carries the dark theme's text colours (`Proof` in packages/ui). The logo, landing page and sign-in share it, with `stone-deep` #0D1F1E, `on-stone` #F3F0E8, `on-stone-muted` #A9BDB6, `stone-line` #2F4D49 and `metal` #E2B659. Metal is for the brand and the landing page, never the app.
 
 Check every text/background pair against WCAG 2.2 AA (4.5:1 body, 3:1 large and UI) with a contrast tool before shipping; adjust the token, never the one-off component.
 
 ### Space, shape and depth
 
 - 4 px base grid; component padding 12/16/24; page gutters 24 (app) and 32–64 (marketing).
-- Tables and lists sit on the page between hairlines. A box is for something that stands apart, not for every group.
-- Table rows are 40 px or taller. Settings are one row each: what it is on the left, controls on the right.
-- Radius: 6 px controls, 10 px cards, 999 px pills. No mixed radii inside one card.
-- Depth has four steps, each a token: `raised` (controls you can press), `primary` (the main button), `panel` (the page on its frame, stone and plates), `overlay` (dialogs, popovers, the drawer). Everything else separates by hairline and tone.
+- White panels on a warm page: 24 px inside, 20 px between, 32 px under the title. One panel per job; inside it, hairlines, never another box.
+- Table rows are 48 px or taller, with dates and counts on the right. On a phone, columns fold under the row's title; no page scrolls sideways. Settings are one row each: what it is on the left, controls on the right.
+- Radius: 8 px controls, 12 px cards, 999 px pills.
+- Depth has four steps, each a token: `raised` (controls you can press), `primary` (the main button), `panel` (panels on the page), `overlay` (dialogs, popovers, the drawer). Everything else separates by hairline and tone.
 - Icons: one outline set (Lucide), 1.5 px stroke, 16 px in tables, 20 px in navigation.
 
 ### Motion
@@ -681,9 +684,9 @@ The drawer keeps the list in view, so an engineer can triage a dozen findings wi
 | Screen | Job | Layout | Must feel excellent |
 | --- | --- | --- | --- |
 | Onboarding | Connect AWS, GitHub, Workspace in under 10 minutes | Three steps in one column; each step shows live verification | First scan streaming in, counts ticking up |
-| Overview | Answer “how ready are we and what is next” in 5 seconds | One pinned urgent panel; 3 segmented bars; control families with 14-day sparklines | The pinned panel is the only red on the page |
+| Overview | Answer “how ready are we and what is next” in 5 seconds | The next step beside its proof; checks by name with a 14-day line; what else is waiting | The one filled button is the right thing to do next |
 | Controls | See every criterion and its tests | Grouped list CC6/CC7/CC8; row expands to tests and last run | Expand is instant, history is one hover away |
-| Findings | Triage and act | Dense table left, drawer right (wireframe above) | `j`/`k`/`f` keyboard flow without the mouse |
+| Findings | Triage and act | List left, the selected finding's reason and action beside it, detail in a drawer | `j`/`k`/`f` keyboard flow without the mouse |
 | Proposed fix | Review a model-drafted change safely | Split diff in mono; risk label; checks passed list; PR preview; Approve/Discard | The green turn after merge and re-test |
 | Evidence | Prove anything to anyone | Filterable record list; chain view; payload viewer | Verify sweeping down the chain |
 | Auditor portal | Let an auditor self-serve | Same data, read-only layout, export buttons, chain heads | An export that needs no follow-up email |

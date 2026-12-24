@@ -73,7 +73,7 @@ test("the whole product, from sign-up to audit", async ({ page, browser }) => {
   const { members } = (await (await page.request.get(`/api/v1/orgs/${DEMO}/members`)).json()) as { members: { userId: string; email: string }[] };
   const questionnaireId = await answerQuestions(orgId, members.find((m) => m.email === OWNER)?.userId ?? "");
 
-  await open(`/${DEMO}/overview`, "Readiness");
+  await open(`/${DEMO}/overview`, "3 of 8 checks need work");
   await snap(page, "overview", true);
   await open(`/${DEMO}/findings`, "Findings");
   await snap(page, "findings");

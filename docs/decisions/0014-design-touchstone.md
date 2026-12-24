@@ -1,6 +1,6 @@
 # 0014: One visual idea, the touchstone, and a sidebar
 
-Date: 2026-12-24 · Status: accepted · Replaces the TDD's "quiet ledger" direction
+Date: 2026-12-24 · Status: replaced by 0015 in the signed-in app; still applies to the landing page · Replaces the TDD's "quiet ledger" direction
 
 **Why.** A review of all 26 screens found the app hard to scan and generic to look
 at. Eight equal links ran across the top, so daily work and one-off settings
