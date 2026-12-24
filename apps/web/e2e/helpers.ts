@@ -77,3 +77,13 @@ export async function expectAccessible(page: Page, name: string) {
     expect(summary, `${name} in ${colorScheme}`).toEqual([]);
   }
 }
+
+/** Nothing scrolls sideways; names what sticks out when something does. */
+export async function expectNoSidewaysScroll(page: Page) {
+  const wide = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= width) return [];
+    return [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > width + 1).map((e) => `${e.tagName} ${String(e.getAttribute("class")).slice(0, 70)}`);
+  });
+  expect(wide).toEqual([]);
+}
