@@ -2,7 +2,7 @@ import { Card, Skeleton } from "@assay/ui";
 
 export default function IntegrationsLoading() {
   return (
-    <div className="flex flex-col gap-8" aria-busy="true" aria-label="Loading integrations">
+    <div className="flex flex-col gap-8" role="status" aria-busy="true" aria-label="Loading integrations">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8.5 w-48" />
         <Skeleton className="h-4 w-96" />

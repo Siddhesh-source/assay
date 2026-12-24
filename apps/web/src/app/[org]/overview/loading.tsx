@@ -3,7 +3,7 @@ import { Card, Skeleton } from "@assay/ui";
 /** Same shape as the populated page, so nothing jumps when data arrives. */
 export default function OverviewLoading() {
   return (
-    <div className="flex flex-col gap-10" aria-busy="true" aria-label="Loading overview">
+    <div className="flex flex-col gap-10" role="status" aria-busy="true" aria-label="Loading overview">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-15 w-64" />
         <Skeleton className="h-4 w-48" />

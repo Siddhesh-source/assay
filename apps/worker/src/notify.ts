@@ -1,4 +1,5 @@
 import { chainHeadMessage, connectedMessage, deliver, digestMessage, driftMessage, localClock, reportRequestMessage, type AlertDeps, type AlertFinding, type Delivery } from "@assay/alerts";
+import { FAILING_HEADLINES } from "@assay/controls";
 import { chainHeads, documents, findings, listOrgIds, memberships, orgs, policyAcceptances, reportRequests, slackChannels, withTenant, type Tx } from "@assay/db";
 import { sendJob, type Payload } from "@assay/db/queue";
 import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
@@ -19,7 +20,7 @@ async function readFindings(tx: Tx, ids: string[]): Promise<AlertFinding[]> {
     .select({ id: findings.id, testId: findings.testId, resourceRef: findings.resourceRef, severity: findings.severity, status: findings.status })
     .from(findings)
     .where(inArray(findings.id, ids));
-  return rows.map((f) => ({ ...f, title: TITLES.get(f.testId) ?? "" }));
+  return rows.map((f) => ({ ...f, title: (f.status === "resolved" ? TITLES.get(f.testId) : FAILING_HEADLINES[f.testId]) ?? "" }));
 }
 
 /** notify.drift: findings that opened or were resolved, as they stand now. */

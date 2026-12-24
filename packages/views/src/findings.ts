@@ -1,5 +1,5 @@
 import { Explanation } from "@assay/ai/explanation";
-import type { Severity } from "@assay/controls";
+import { FAILING_HEADLINES, type Severity } from "@assay/controls";
 import { evidence, findings, remediations, testRuns, withTenant, type RemediationCheckResult, type RemediationStatus } from "@assay/db";
 import type { ObjectStorage } from "@assay/ledger";
 import { diffLines, splitDiff, type SplitRow } from "@assay/remediation/diff";
@@ -15,7 +15,7 @@ export type FindingRow = {
   id: string;
   testId: string;
   title: string;
-  /** The explainer's headline, or the test title until it has one. */
+  /** The explainer's headline, or what the failing test means until it has one. */
   headline: string;
   resourceRef: string;
   severity: Severity;
@@ -56,7 +56,7 @@ export function toRow(f: FindingRecord): FindingRow {
     id: f.id,
     testId: f.testId,
     title,
-    headline: explanation.success ? explanation.data.headline : title,
+    headline: explanation.success ? explanation.data.headline : (FAILING_HEADLINES[f.testId] ?? title),
     resourceRef: f.resourceRef,
     severity: f.severity,
     status: f.status,
