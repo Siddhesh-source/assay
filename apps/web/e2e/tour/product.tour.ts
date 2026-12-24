@@ -36,6 +36,10 @@ test("the whole product, from sign-up to audit", async ({ page, browser }) => {
     await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();
   };
 
+  // 0. What a visitor sees.
+  await open("/", "Know what your auditor will find before they do.");
+  await snap(page, "landing", true);
+
   // 1. Sign up, connect, first scan.
   await page.goto("/sign-in");
   await expect(page.getByRole("heading", { name: "Sign in to Assay" })).toBeVisible();
