@@ -85,7 +85,7 @@ export async function generate<I, O>(agent: AgentSpec<I, O>, input: unknown, ctx
   assertNoSecrets(`${prompt.system}\n${prompt.user}`);
   const inputSha256 = createHash("sha256").update(JSON.stringify(prompt)).digest("hex");
   const provider = ctx.providerFor(agent.tier);
-  const messages: Msg[] = [{ role: "user", content: prompt.user }];
+  let messages: Msg[] = [{ role: "user", content: prompt.user }];
   const schema = agent.strictSchema ? { name: agent.id.replace(/[^a-zA-Z0-9_-]/g, "_"), schema: strictJsonSchema(agent.output) } : undefined;
 
   let problems: string[] = [];
@@ -110,10 +110,13 @@ export async function generate<I, O>(agent: AgentSpec<I, O>, input: unknown, ctx
       latencyMs,
     });
     if (result.data !== undefined) return result.data;
-    messages.push(
-      { role: "assistant", content: res.text },
-      { role: "user", content: `That reply was not usable:\n- ${problems.join("\n- ")}\nReply again with JSON only, matching the shape you were given.` },
-    );
+    const list = `- ${problems.join("\n- ")}\nReply again with JSON only, matching the shape you were given.`;
+    // A reply that isn't JSON has nothing in it to repair, and a model shown its own broken brackets
+    // tends to copy them, so that retry starts from the original question.
+    messages =
+      tryJson(res.text) === undefined
+        ? [{ role: "user", content: `${prompt.user}\n\nAn earlier reply to this was not usable:\n${list}` }]
+        : [...messages, { role: "assistant", content: res.text }, { role: "user", content: `That reply was not usable:\n${list}` }];
   }
   throw new AgentOutputError(agent.id, problems);
 }
