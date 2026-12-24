@@ -1,6 +1,6 @@
 import { Alert } from "@assay/ui";
 import type { ReactNode } from "react";
-import { OrgHeader } from "../../../components/org/org-header";
+import { AppShell } from "../../../components/org/app-shell";
 import { getSessionContext } from "../../../lib/server/session";
 
 type Props = { children: ReactNode; params: Promise<{ org: string }> };
@@ -11,29 +11,27 @@ export default async function PortalLayout({ children, params }: Props) {
   const ctx = await getSessionContext(slug, `/audit/${slug}`);
   const base = `/audit/${ctx.org.slug}`;
   return (
-    <div className="min-h-dvh bg-bg">
-      <OrgHeader
-        orgName={ctx.org.name}
-        orgSlug={ctx.org.slug}
-        userEmail={ctx.user.email}
-        homeHref={base}
-        tag="Auditor portal"
-        prefetch={false}
-        nav={[
-          { href: base, label: "Controls" },
-          { href: `${base}/evidence`, label: "Evidence" },
-          { href: `${base}/policies`, label: "Policies" },
-          { href: `${base}/chain-heads`, label: "Chain heads" },
-        ]}
-      />
-      <main className="mx-auto flex w-full max-w-280 flex-col gap-8 px-6 py-10">
+    <AppShell
+      orgName={ctx.org.name}
+      userEmail={ctx.user.email}
+      homeHref={base}
+      tag="Auditor portal"
+      prefetch={false}
+      nav={[
+        { href: base, label: "Controls", icon: "controls" },
+        { href: `${base}/evidence`, label: "Evidence", icon: "evidence" },
+        { href: `${base}/policies`, label: "Policies", icon: "policies" },
+        { href: `${base}/chain-heads`, label: "Chain heads", icon: "chain" },
+      ]}
+    >
+      <div className="flex flex-col gap-8">
         {ctx.role === "auditor" ? null : (
           <Alert tone="info">
             <span className="font-medium">You&apos;re previewing the auditor portal.</span> This is what auditors you invite see. Their page views and requests are recorded in the audit log.
           </Alert>
         )}
         {children}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
