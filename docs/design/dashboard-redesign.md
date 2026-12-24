@@ -36,6 +36,8 @@ for triage, and evidence for reading.
 | [Plausible](https://plausible.io/plausible.io) | Plain chart, few gridlines, hairlines instead of cards | Six equal figures |
 | [Vanta](https://www.vanta.com/resources/vantas-new-look-a-customer-based-redesign), [Drata](https://drata.com/blog/new-drata-experience) | Showing what needs action first | Percentage tiles, which hide what failed |
 
+Every source, the landing page's included, is listed in [sources.md](sources.md).
+
 ## First version, and why it changed
 
 A quick mock of the overview in both themes showed four problems:
