@@ -753,7 +753,7 @@ Tripwire holds read access to its customers’ clouds, so it must pass its own 2
 | Insider or our own compromise | No standing production DB access; break-glass role with alert; all admin actions in `audit_log` | platform infra | Quarterly access review (manual) |
 | Dependency compromise | Lockfile, Dependabot, `pnpm audit` in CI, pinned GitHub Actions by SHA | CI | CI fails on high-severity advisory |
 
-**Headers** (set in `middleware.ts`): `Content-Security-Policy` with nonces and `frame-ancestors 'none'`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying camera, microphone and geolocation.
+**Headers** (set in `proxy.ts` and `next.config.ts`; decision 0013): `Content-Security-Policy` with nonces and `frame-ancestors 'none'`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying camera, microphone and geolocation.
 
 **Deletion.** When an org disconnects an integration, its wrapped token is deleted at once and the GitHub App uninstall is confirmed. Evidence is retained for the org’s chosen period (default 18 months, enough for a Type II window plus audit), then its payloads are deleted while the hash chain stays verifiable.
 

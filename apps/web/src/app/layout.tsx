@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { StyleNonce } from "../components/style-nonce";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -19,10 +21,15 @@ export const metadata: Metadata = {
 };
 
 // No data-theme here: the OS preference decides until the user pins one (tokens.css).
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+// Reading the nonce makes every page render per request, which a nonce-based CSP needs (proxy.ts).
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <StyleNonce nonce={nonce} />
+        {children}
+      </body>
     </html>
   );
 }
