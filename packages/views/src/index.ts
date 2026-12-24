@@ -28,6 +28,7 @@ export {
   type EvidencePayload,
   type EvidenceRecord,
 } from "./evidence";
+export { getScanProgress, type ConnectorScan, type ScanLine } from "./scan";
 export { getControlMatrix, type ControlRow, type ControlTest, type TestStanding } from "./controls";
 export {
   getPolicy,

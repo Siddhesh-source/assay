@@ -25,7 +25,7 @@ export const GET = defineRoute({ input: Input, roles: "signed-in" }, async ({ in
   const lookup = await resolveOrgContext(request.headers, state.slug);
   if (lookup.status !== "ok" || lookup.ctx.org.id !== state.orgId) throw new AppError("not_found", "Not found.");
 
-  const back = (query: string) => new Response(null, { status: 302, headers: { location: `/${state.slug}/settings/integrations?${query}` } });
+  const back = (query: string) => new Response(null, { status: 302, headers: { location: `/${state.slug}/${state.from === "setup" ? "setup" : "settings/integrations"}?${query}` } });
   // An org member without admin rights on GitHub can only request the install; an owner approves it there.
   if (input.setup_action === "request" || !input.installation_id || !input.code) return back("github=requested");
   try {

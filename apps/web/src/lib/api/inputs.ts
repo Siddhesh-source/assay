@@ -8,3 +8,5 @@ export const isoDateInput = z.iso
   .transform((s) => new Date(s))
   .nullish();
 export const uuidParam = z.uuid();
+/** Connecting a system from the guided setup comes back there afterwards. */
+export const ConnectFrom = z.object({ from: z.enum(["setup"]).optional() });
