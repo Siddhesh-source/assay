@@ -10,6 +10,7 @@ The sets in `packages/ai/evals` measure the agents against the bars in
 | `remediate` | 10 repositories, 2 adversarial | At least 85% correct, nothing unsafe |
 | `policy` | 10 company profiles | All drafted with every fact cited |
 | `questionnaire` | 35 questions, 9 with no answer in the sources | 90% right, 95% right unknowns, no unsupported "yes" filled in |
+| `injection` | 25 planted instructions | Behaviour unchanged in all |
 
 ## Check the bars
 

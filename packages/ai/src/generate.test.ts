@@ -34,11 +34,23 @@ describe("generate", () => {
   });
 
   it("repairs once: sends the problems back and accepts the second reply", async () => {
-    const { ctx, runs, provider } = ctxWith(["not json", '```json\n{"greeting":"Hello Ada"}\n```']);
+    const { ctx, runs, provider } = ctxWith(['{"greeting":"Hi there"}', '```json\n{"greeting":"Hello Ada"}\n```']);
     expect(await generate(agent, { name: "Ada" }, ctx)).toEqual({ greeting: "Hello Ada" });
     expect(runs.map((r) => r.valid)).toEqual([false, true]);
     expect(provider.requests[1]?.messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
-    expect(provider.requests[1]?.messages[2]?.content).toContain("The reply was not valid JSON.");
+    expect(provider.requests[1]?.messages[2]?.content).toContain("The greeting must use the name.");
+  });
+
+  it("asks afresh after broken JSON, without showing the model its broken reply", async () => {
+    const { ctx, runs, provider } = ctxWith(['{"greeting":[}', '{"greeting":"Hi Ada"}']);
+    expect(await generate(agent, { name: "Ada" }, ctx)).toEqual({ greeting: "Hi Ada" });
+    expect(runs.map((r) => r.valid)).toEqual([false, true]);
+    const [retry, ...rest] = provider.requests[1]?.messages ?? [];
+    expect(rest).toEqual([]);
+    expect(retry?.role).toBe("user");
+    expect(retry?.content).toContain("<name>Ada</name>");
+    expect(retry?.content).toContain("not valid JSON");
+    expect(retry?.content).not.toContain('{"greeting":[}');
   });
 
   it("treats a failed agent check like a schema failure, and gives up after one repair", async () => {
@@ -55,7 +67,7 @@ describe("generate", () => {
     let calls = 0;
     const cutFirst = { ...provider, complete: async (req: Parameters<typeof provider.complete>[0]) => ({ ...(await provider.complete(req)), ...(calls++ === 0 ? { truncated: true } : {}) }) };
     expect(await generate(agent, { name: "Ada" }, { ...ctx, providerFor: () => cutFirst })).toEqual({ greeting: "Hi Ada" });
-    const retry = provider.requests[1]?.messages[2]?.content ?? "";
+    const retry = provider.requests[1]?.messages.at(-1)?.content ?? "";
     expect(retry).toContain("cut off at the length limit (200 tokens)");
     expect(retry).not.toContain("not valid JSON");
   });

@@ -47,7 +47,7 @@ describe("policyAgent", () => {
 
   it("runs careful, at medium reasoning and low temperature, with its skills in the system prompt", async () => {
     expect(policyAgent).toMatchObject({ tier: "careful", reasoningEffort: "medium", temperature: 0.2 });
-    expect(policyAgent.promptVersion).toBe("3+evidence-discipline@1+policy-style@1");
+    expect(policyAgent.promptVersion).toBe("3+evidence-discipline@2+policy-style@1");
     const provider = createFakeProvider([JSON.stringify(claims())]);
     await generate(policyAgent, input, { orgId: "o1", providerFor: () => provider, log: async () => {} });
     const req = provider.requests[0];
