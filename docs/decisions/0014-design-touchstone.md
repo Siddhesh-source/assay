@@ -23,6 +23,18 @@ and the landing page's opening: all 18 real checks drawn as streaks.
 | Severity as a dot | A dot and the word |
 | Forms above the list on Policies and Questionnaires | The list first, once there is one |
 
+**Second pass, same day.** The first version was tidy but flat. The stone is now a
+material the product uses, not only a logo:
+
+- The landing page opens on a rendered stone (WebGL, `landing/stone.ts`) that a mouse can
+  rub metal onto. It draws only while something moves, holds still for people who ask for
+  less motion, and falls back to a plain dark surface without WebGL.
+- Below it is a working sample of the product, so a visitor approves a fix before signing up.
+- Overview reads as one stone plate, one streak per check. Replaces the three bars.
+- `Ctrl K` or `⌘K` goes to any page.
+- Shadows went from one step to four. The names are in the TDD.
+
 **Costs.** The ring stays in `packages/ui` for the moment a control turns green, but no
-page uses it today. The landing page is built per request, because each page needs
+page uses it today. The stone is about 250 lines of our own drawing code, kept instead of
+a 3D library that would outweigh the rest of the page. The landing page is built per request, because each page needs
 its own security nonce (0013).

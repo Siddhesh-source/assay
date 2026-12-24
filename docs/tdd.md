@@ -636,7 +636,7 @@ Rules: weights 400, 500 and 600 only; letter-spacing −0.01em above 20 px; numb
 | `warn` | #8F5400 | #E5A23C | Expiring accepted risk, stale integration |
 | `critical` | #B8321F | #FF7A66 | Critical or high failing finding only |
 
-Brand surfaces only (logo, landing page), the same in both themes: `stone` #10242C, `on-stone` #EAF0F2, `on-stone-muted` #A3B7BF, `stone-line` #2A4650, `metal` #E2B659.
+Stone surfaces only (logo, landing page, sign-in, readiness plate, empty states), the same in both themes: `stone` #10242C, `stone-deep` #0A181E, `on-stone` #EAF0F2, `on-stone-muted` #A3B7BF, `stone-line` #2A4650, `metal` #E2B659. Metal means a check that passes, or the brand; nothing else.
 
 Check every text/background pair against WCAG 2.2 AA (4.5:1 body, 3:1 large and UI) with a contrast tool before shipping; adjust the token, never the one-off component.
 
@@ -646,7 +646,7 @@ Check every text/background pair against WCAG 2.2 AA (4.5:1 body, 3:1 large and 
 - Tables and lists sit on the page between hairlines. A box is for something that stands apart, not for every group.
 - Table rows are 40 px or taller. Settings are one row each: what it is on the left, controls on the right.
 - Radius: 6 px controls, 10 px cards, 999 px pills. No mixed radii inside one card.
-- Depth by hairline and tone, not shadow. One shadow token for overlays only (command bar, popovers).
+- Depth has four steps, each a token: `raised` (controls you can press), `primary` (the main button), `panel` (the page on its frame, stone and plates), `overlay` (dialogs, popovers, the drawer). Everything else separates by hairline and tone.
 - Icons: one outline set (Lucide), 1.5 px stroke, 16 px in tables, 20 px in navigation.
 
 ### Motion
