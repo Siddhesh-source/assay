@@ -8,7 +8,15 @@ test("a visitor can read the landing page, tamper with the sample chain and go t
   await expectAccessible(page, "landing");
   await shoot(page, "landing");
 
-  await page.getByLabel("Record 42").fill("Bucket invoices blocks public access: pass");
+  const demo = page.getByRole("region", { name: "Try Assay with sample data" });
+  await demo.getByRole("button", { name: "Open finding" }).click();
+  await expectAccessible(page, "landing demo, finding");
+  await demo.getByRole("button", { name: "Approve and open PR" }).click();
+  await expect(demo.getByText("Fixed. The check passes.")).toBeVisible();
+  await demo.getByRole("button", { name: "Evidence" }).click();
+  await expectAccessible(page, "landing demo, evidence");
+
+  await page.getByLabel("Record 42").fill("Invoices bucket is private: pass");
   await expect(page.getByTestId("sample-41")).toHaveAttribute("data-state", "verified");
   await expect(page.getByTestId("sample-45")).toHaveAttribute("data-state", "broken");
   await expectAccessible(page, "landing with a broken chain");
@@ -20,6 +28,12 @@ test("a visitor can read the landing page, tamper with the sample chain and go t
   await expectNoSidewaysScroll(page);
   await page.getByRole("link", { name: "Connect your first system" }).first().click();
   await expect(page).toHaveURL(/\/sign-in$/);
+});
+
+test("a visitor with dark mode on gets a readable landing page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+  await page.goto("/");
+  await expectAccessible(page, "landing in dark mode");
 });
 
 test("Ctrl K goes to a page by typing its name", async ({ page }) => {
