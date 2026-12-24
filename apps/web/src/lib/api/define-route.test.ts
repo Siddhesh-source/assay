@@ -159,4 +159,22 @@ describe("defineRoute requests", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ params: {} });
   });
+
+  it("answers 413 to a body over the route's limit, before the handler runs", async () => {
+    const handler = vi.fn(async () => null);
+    const input = z.object({ text: z.string() });
+    const small = defineRoute({ input, roles: ["owner"] }, handler);
+    const large = defineRoute({ input, roles: ["owner"], maxBytes: 1_000_000 }, handler);
+    const body = { text: "x".repeat(300_000) };
+    expect(await errorOf(await small(post(body), ctx()))).toMatchObject({ status: 413, code: "too_large" });
+    expect(handler).not.toHaveBeenCalled();
+    expect((await large(post(body), ctx())).status).toBe(200);
+  });
+
+  it("keeps answers, errors included, out of caches unless a route sets its own rule", async () => {
+    expect((await readRoute(get(), ctx())).headers.get("cache-control")).toBe("no-store");
+    expect((await inviteRoute(post("{oops"), ctx())).headers.get("cache-control")).toBe("no-store");
+    const own = defineRoute({ input: z.object({}), roles: ["owner"] }, async () => new Response("x", { headers: { "cache-control": "private, max-age=5" } }));
+    expect((await own(get(), ctx())).headers.get("cache-control")).toBe("private, max-age=5");
+  });
 });
