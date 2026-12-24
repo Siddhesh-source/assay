@@ -23,7 +23,7 @@ async function watchCsp(page: Page): Promise<() => Promise<string[]>> {
 }
 
 test("every response carries the security headers", async ({ request }) => {
-  for (const path of ["/sign-in", "/design", "/trust/nobody", "/no/such/page", "/api/v1/orgs/none/findings", "/api/auth/get-session"]) {
+  for (const path of ["/", "/sign-in", "/design", "/trust/nobody", "/no/such/page", "/api/v1/orgs/none/findings", "/api/auth/get-session"]) {
     const headers = (await request.get(path)).headers();
     expect(headers["strict-transport-security"], path).toBe("max-age=63072000; includeSubDomains; preload");
     expect(headers["x-content-type-options"], path).toBe("nosniff");
@@ -35,7 +35,7 @@ test("every response carries the security headers", async ({ request }) => {
 });
 
 test("a nonce is never served twice, on public pages included", async ({ request }) => {
-  for (const path of ["/sign-in", "/design", "/trust/nobody"]) {
+  for (const path of ["/", "/sign-in", "/design", "/trust/nobody"]) {
     const views = await Promise.all([request.get(path), request.get(path)]);
     const nonces = views.map((v) => nonceOf(v.headers()["content-security-policy"]));
     expect(nonces[0], path).toBeTruthy();
