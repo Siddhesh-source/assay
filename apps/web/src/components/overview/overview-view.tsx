@@ -3,11 +3,10 @@ import type { FindingRow, Readiness } from "@assay/views";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { formatRelative, resourceLabel } from "../../lib/format";
+import { SystemMark, systemOf } from "../system-mark";
+import { ReadinessPlate } from "./readiness-plate";
 
 type Props = { orgSlug: string; readiness: Readiness; now: Date; canConnect: boolean; /** The "Run a scan now" control, for roles that may use it. */ scan?: ReactNode };
-
-/** The evidence bar's full length: a Type II observation window is commonly 90 days. */
-export const EVIDENCE_WINDOW_DAYS = 90;
 
 export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: Props) {
   if (r.integrations === 0) {
@@ -24,22 +23,13 @@ export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: P
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       <PageHeader title="Readiness" description={`Last checked ${formatRelative(r.lastRunAt, now)}.`} actions={scan} />
 
+      <div className="flex flex-col gap-4">
+      <ReadinessPlate passing={r.controls.passing} total={r.controls.total} urgentOpen={r.urgentOpen} openFindings={r.openFindings} evidenceDays={r.evidenceDays} />
       {r.pinned ? <PinnedFinding orgSlug={orgSlug} finding={r.pinned} /> : <p className="border-y border-line py-5 text-body text-ink-muted">Nothing needs attention right now.</p>}
-
-      <section aria-label="Readiness" className="grid gap-x-10 gap-y-8 md:grid-cols-[2fr_1fr_1fr]">
-        <Measure label="Security controls passing" value={r.controls.passing} max={r.controls.total} unit={`of ${r.controls.total}`}>
-          {r.controls.total === 0 ? "No checks with a result yet." : "Checks that pass on their latest run."}
-        </Measure>
-        <Measure label="Open critical or high findings" value={r.urgentOpen} max={r.openFindings} tone="ink">
-          {r.openFindings === 0 ? "No open findings." : `${r.urgentOpen} of ${r.openFindings} open findings.`}
-        </Measure>
-        <Measure label="Days of continuous evidence" value={r.evidenceDays} max={EVIDENCE_WINDOW_DAYS}>
-          {`Of a ${EVIDENCE_WINDOW_DAYS}-day observation window.`}
-        </Measure>
-      </section>
+      </div>
 
       <Section id="families-heading" title="Control families">
         <ul className="border-t border-line">
@@ -66,35 +56,23 @@ export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: P
 function PinnedFinding({ orgSlug, finding }: { orgSlug: string; finding: FindingRow }) {
   const urgent = finding.severity === "critical" || finding.severity === "high";
   return (
-    <section aria-label="Most urgent" data-testid="pinned-finding" className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card px-6 py-5 ${urgent ? "bg-critical/8" : "bg-bg"}`}>
-      <div className="flex min-w-0 flex-col gap-1">
+    <section aria-label="Most urgent" data-testid="pinned-finding" className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card border px-6 py-5 ${urgent ? "border-critical/25 bg-critical/7" : "border-line bg-bg"}`}>
+      <div className="flex min-w-0 items-center gap-4">
+        <SystemMark system={systemOf(finding.testId)} className="size-10" />
+        <div className="flex min-w-0 flex-col gap-1">
         <h2 className="flex items-baseline gap-2.5 text-h2 font-semibold">
           <SeverityDot severity={finding.severity} />
           {finding.headline}
         </h2>
-        <p title={finding.resourceRef} className="truncate pl-4.5 text-dense text-ink-muted">
+        <p title={finding.resourceRef} className="truncate text-dense text-ink-muted">
           Fix this first. Found on <span className="font-mono text-mono">{resourceLabel(finding.resourceRef)}</span>
         </p>
+        </div>
       </div>
       <Button asChild variant="primary">
         <Link href={`/${orgSlug}/findings?f=${finding.id}`}>Open finding</Link>
       </Button>
     </section>
-  );
-}
-
-function Measure({ label, value, max, unit, tone, children }: { label: string; value: number; max: number; unit?: string; tone?: "accent" | "ink"; children: string }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <SegmentMeter label={label} value={value} max={max} tone={tone}>
-        <span className="text-body font-medium">{label}</span>
-        <span className="flex items-baseline gap-1.5">
-          <span className="font-display text-display tabular-nums">{value}</span>
-          {unit ? <span className="text-body text-ink-muted">{unit}</span> : null}
-        </span>
-      </SegmentMeter>
-      <p className="text-dense text-ink-muted">{children}</p>
-    </div>
   );
 }
 

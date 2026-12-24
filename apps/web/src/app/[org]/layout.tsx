@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { LiveUpdates } from "../../components/live/live-updates";
 import { AppShell } from "../../components/org/app-shell";
-import { appNav, settingsItem } from "../../components/org/nav";
+import { appCommands, appNav, settingsItem } from "../../components/org/nav";
 import { getSessionContext } from "../../lib/server/session";
 
 type Props = { children: ReactNode; params: Promise<{ org: string }> };
@@ -14,7 +14,7 @@ export default async function OrgLayout({ children, params }: Props) {
   if (ctx.role === "auditor") redirect(`/audit/${ctx.org.slug}`);
   const { name, slug: org } = ctx.org;
   return (
-    <AppShell orgName={name} userEmail={ctx.user.email} homeHref={`/${org}`} nav={appNav(org)} footerNav={[settingsItem(org)]}>
+    <AppShell orgName={name} userEmail={ctx.user.email} homeHref={`/${org}`} nav={appNav(org)} footerNav={[settingsItem(org)]} commands={appCommands(org)}>
       <LiveUpdates orgSlug={org}>{children}</LiveUpdates>
     </AppShell>
   );

@@ -137,7 +137,7 @@ describe("FindingsView states", () => {
 
   it("marks findings still waiting for an explanation", () => {
     view({ findings: [row(1, { explained: false, headline: "S3 buckets block public access" })] });
-    expect(within(screen.getByTestId(`finding-${id(1)}`)).getByText("Explaining… · AWS-05")).toBeTruthy();
+    expect(within(screen.getByTestId(`finding-${id(1)}`)).getByText("Explaining… AWS-05")).toBeTruthy();
   });
 
   it("says nothing needs attention when the default view is empty", () => {

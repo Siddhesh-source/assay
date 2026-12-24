@@ -22,6 +22,19 @@ test("a visitor can read the landing page, tamper with the sample chain and go t
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 
+test("Ctrl K goes to a page by typing its name", async ({ page }) => {
+  const slug = `keys-${Date.now().toString(36)}`;
+  await signIn(page, `${slug}@example.com`);
+  await page.request.post("/api/v1/orgs", { headers: { "x-assay-request": "1" }, data: { name: slug, slug } });
+  await page.goto(`/${slug}/findings`);
+  await expect(page.getByRole("heading", { level: 1, name: "Findings" })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expectAccessible(page, "command menu");
+  await page.keyboard.type("evid");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Evidence" })).toBeVisible();
+});
+
 test("the app fits a phone, with the sections behind a menu", async ({ page }) => {
   const slug = `menu-${Date.now().toString(36)}`;
   await signIn(page, `${slug}@example.com`);

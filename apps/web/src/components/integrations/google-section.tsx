@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, SettingsSection, type BadgeTone } from "@assay/ui";
+import { SystemMark } from "../system-mark";
 import { DepartedEditor } from "./departed-editor";
 
 export type GoogleWorkspace = { id: string; customerId: string; status: "pending" | "active" | "error" | "revoked"; departedCount: number | null };
@@ -34,7 +35,7 @@ export function GoogleSection({ orgSlug, canConnect, configured, workspaces, not
     ) : null;
 
   return (
-    <SettingsSection id="google-heading" title="Google Workspace" description="2-step verification, admins and people who have left." actions={connect}>
+    <SettingsSection id="google-heading" mark={<SystemMark system="google" className="size-10" />} title="Google Workspace" description="2-step verification, admins and people who have left." actions={connect}>
       <GoogleNoticeBanner notice={notice} />
       {workspaces.length === 0 ? (
         <p className="text-body text-ink-muted">

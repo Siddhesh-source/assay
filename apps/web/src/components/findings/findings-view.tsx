@@ -8,6 +8,7 @@ import { startTransition, useCallback, useEffect, useOptimistic, useState } from
 import { ApiError, api } from "../../lib/client/api";
 import { formatDate, resourceLabel } from "../../lib/format";
 import { findingsHref, SEVERITY_OPTIONS, STATUS_OPTIONS, type FindingsParams } from "../../lib/findings-params";
+import { SystemMark, systemOf } from "../system-mark";
 import { FindingDrawer, type FixState } from "./finding-drawer";
 
 type Props = {
@@ -199,7 +200,10 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
                       </span>
                     </span>
                   </TableCell>
-                  <TableCell className="max-w-96">
+                  <TableCell className="max-w-112 py-2.5">
+                    <span className="flex items-center gap-3">
+                    <SystemMark system={systemOf(f.testId)} />
+                    <span className="min-w-0">
                     <Link
                       href={findingsHref(orgSlug, { ...params, f: f.id })}
                       scroll={false}
@@ -213,7 +217,9 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
                     >
                       {f.headline}
                     </Link>
-                    {f.explained ? null : <span className="text-dense text-ink-muted">Explaining… · {f.testId}</span>}
+                    <span className="block truncate text-dense text-ink-muted">{f.explained ? f.title : `Explaining… ${f.testId}`}</span>
+                    </span>
+                    </span>
                   </TableCell>
                   <TableCell title={f.resourceRef} className="max-w-72 truncate font-mono text-mono text-ink-muted">
                     {resourceLabel(f.resourceRef)}
