@@ -1,3 +1,4 @@
+import { getWaiting } from "@assay/views";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { LiveUpdates } from "../../components/live/live-updates";
@@ -13,8 +14,9 @@ export default async function OrgLayout({ children, params }: Props) {
   const ctx = await getSessionContext(slug);
   if (ctx.role === "auditor") redirect(`/audit/${ctx.org.slug}`);
   const { name, slug: org } = ctx.org;
+  const waiting = await getWaiting(ctx.org.id);
   return (
-    <AppShell orgName={name} userEmail={ctx.user.email} homeHref={`/${org}`} nav={appNav(org)} footerNav={[settingsItem(org)]} commands={appCommands(org)}>
+    <AppShell orgName={name} userEmail={ctx.user.email} homeHref={`/${org}`} nav={appNav(org, waiting)} footerNav={[settingsItem(org)]} commands={appCommands(org)}>
       <LiveUpdates orgSlug={org}>{children}</LiveUpdates>
     </AppShell>
   );

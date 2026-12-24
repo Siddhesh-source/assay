@@ -1,6 +1,6 @@
 import { findings, integrations, withTenant } from "@assay/db";
 import { and, asc, count, inArray, ne, sql } from "drizzle-orm";
-import { CATALOGUE, FAMILIES, familiesOf, type FamilyId } from "./catalogue";
+import { CATALOGUE, FAMILIES, familiesOf, SEVERITY_RANK, type FamilyId } from "./catalogue";
 import { severityRank, toRow, type FindingRow } from "./findings";
 
 export const TREND_DAYS = 14;
@@ -11,9 +11,11 @@ export type FamilySummary = {
   passing: number;
   /** Tests with a pass or fail result; not-applicable ones don't count. */
   total: number;
-  /** Daily share passing, oldest first; null where nothing had run yet. */
-  trend: (number | null)[];
 };
+
+/** One check's standing: its worst latest result, and how many connected systems it fails on. */
+export type CheckLine = { id: string; title: string; status: "pass" | "fail" | "error"; failing: number; total: number };
+export type TrendDay = { day: string; passing: number; total: number };
 
 export type Readiness = {
   /** Active integrations (not revoked). */
@@ -27,7 +29,11 @@ export type Readiness = {
   /** Consecutive UTC days, up to today (or yesterday before today's first run), with evidence recorded. */
   evidenceDays: number;
   families: FamilySummary[];
-  /** The most urgent open finding: most severe, then open longest. */
+  /** Every check with a result, the ones needing work first, worst severity first. */
+  checks: CheckLine[];
+  /** Checks passing at the end of each day, oldest first; a total of 0 means nothing had run yet. */
+  trend: TrendDay[];
+  /** What to do next: most severe, then a fix waiting for approval, then open longest. */
   pinned: FindingRow | null;
 };
 
@@ -37,6 +43,20 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 function share(statuses: Status[]): { passing: number; total: number } {
   const counted = statuses.filter((s) => s !== "not_applicable");
   return { passing: counted.filter((s) => s === "pass").length, total: counted.length };
+}
+
+/** Latest results grouped by check. */
+export function checkLines(latest: { test_id: string; status: Status }[]): CheckLine[] {
+  const byTest = new Map<string, Status[]>();
+  for (const r of latest) if (r.status !== "not_applicable") byTest.set(r.test_id, [...(byTest.get(r.test_id) ?? []), r.status]);
+  const lines = [...byTest].flatMap(([id, statuses]) => {
+    const meta = CATALOGUE.get(id);
+    if (!meta) return [];
+    const status = statuses.includes("fail") ? "fail" : statuses.includes("error") ? "error" : "pass";
+    return [{ severity: SEVERITY_RANK[meta.severity], line: { id, title: meta.title, status, failing: statuses.filter((s) => s !== "pass").length, total: statuses.length } satisfies CheckLine }];
+  });
+  const order = { fail: 0, error: 1, pass: 2 } as const;
+  return lines.sort((a, b) => order[a.line.status] - order[b.line.status] || a.severity - b.severity || a.line.id.localeCompare(b.line.id, "en", { numeric: true })).map((l) => l.line);
 }
 
 /** Days in a row ending at today (or at yesterday, if today has nothing yet). */
@@ -97,7 +117,7 @@ export async function getReadiness(orgId: string, now: Date = new Date()): Promi
       .select()
       .from(findings)
       .where(inArray(findings.status, ["open", "fix_proposed"]))
-      .orderBy(severityRank, asc(findings.createdAt))
+      .orderBy(severityRank, sql`(${findings.status} = 'fix_proposed') desc`, asc(findings.createdAt))
       .limit(1);
 
     const known = latest.rows.filter((r) => CATALOGUE.has(r.test_id));
@@ -109,11 +129,7 @@ export async function getReadiness(orgId: string, now: Date = new Date()): Promi
 
     const families: FamilySummary[] = FAMILIES.map((family) => {
       const inFamily = (testId: string) => familiesOf(testId).includes(family.id);
-      const trend = dates.map((d) => {
-        const s = share(daily.rows.filter((r) => r.d === d && inFamily(r.test_id)).map((r) => r.status));
-        return s.total === 0 ? null : s.passing / s.total;
-      });
-      return { id: family.id, name: family.name, ...share(known.filter((r) => inFamily(r.test_id)).map((r) => r.status)), trend };
+      return { id: family.id, name: family.name, ...share(known.filter((r) => inFamily(r.test_id)).map((r) => r.status)) };
     });
 
     return {
@@ -124,6 +140,8 @@ export async function getReadiness(orgId: string, now: Date = new Date()): Promi
       openFindings: open?.n ?? 0,
       evidenceDays: evidenceStreak(evidenceDays.rows.map((r) => r.d), now),
       families,
+      checks: checkLines(known),
+      trend: dates.map((d) => ({ day: d, ...share(daily.rows.filter((r) => r.d === d && CATALOGUE.has(r.test_id)).map((r) => r.status)) })),
       pinned: mostUrgent ? toRow(mostUrgent) : null,
     };
   });

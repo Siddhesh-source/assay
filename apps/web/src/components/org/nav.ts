@@ -1,3 +1,4 @@
+import type { Waiting } from "@assay/views";
 import { CircleGauge, FileText, Fingerprint, Globe, Link2, ListChecks, MessageSquareText, Plug, Settings2, TriangleAlert, UsersRound, type LucideIcon } from "lucide-react";
 
 /** Icons by name: the auditor portal's items come from a server layout, which can't pass components. */
@@ -21,15 +22,19 @@ export type NavItem = {
   icon: keyof typeof NAV_ICONS;
   /** Pages under this path also count as here. Defaults to `href`. */
   within?: string;
+  /** How many things there need a person; nothing is shown for zero. */
+  count?: number;
 };
 
+const NOTHING_WAITING: Waiting = { findings: 0, policies: 0, answers: 0 };
+
 /** Daily work, in the order it happens. Everything you set up once is behind Settings. */
-export const appNav = (orgSlug: string): NavItem[] => [
+export const appNav = (orgSlug: string, waiting: Waiting = NOTHING_WAITING): NavItem[] => [
   { href: `/${orgSlug}/overview`, label: "Overview", icon: "overview" },
-  { href: `/${orgSlug}/findings`, label: "Findings", icon: "findings" },
+  { href: `/${orgSlug}/findings`, label: "Findings", icon: "findings", count: waiting.findings },
   { href: `/${orgSlug}/evidence`, label: "Evidence", icon: "evidence" },
-  { href: `/${orgSlug}/policies`, label: "Policies", icon: "policies" },
-  { href: `/${orgSlug}/questionnaires`, label: "Questionnaires", icon: "questionnaires" },
+  { href: `/${orgSlug}/policies`, label: "Policies", icon: "policies", count: waiting.policies },
+  { href: `/${orgSlug}/questionnaires`, label: "Questionnaires", icon: "questionnaires", count: waiting.answers },
 ];
 
 export const settingsItem = (orgSlug: string): NavItem => ({ href: `/${orgSlug}/settings/integrations`, label: "Settings", icon: "settings", within: `/${orgSlug}/settings` });

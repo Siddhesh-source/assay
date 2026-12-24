@@ -30,12 +30,12 @@ export function AppShell(props: Props) {
   const { orgName, homeHref, prefetch, children } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)]">
       <a href="#main" className={cn("sr-only z-50 rounded-control bg-surface px-3 py-2 text-body focus:not-sr-only focus:fixed focus:top-3 focus:left-3", focusRing)}>
         Skip to content
       </a>
 
-      <div className="flex h-14 items-center justify-between gap-4 px-4 lg:hidden">
+      <div className="flex h-14 items-center justify-between gap-4 border-b border-line bg-rail px-4 lg:hidden">
         <Link href={homeHref} prefetch={prefetch} className="flex min-w-0 items-center gap-2.5 text-body font-semibold">
           <LogoMark />
           <span className="truncate">{orgName}</span>
@@ -54,7 +54,7 @@ export function AppShell(props: Props) {
         </Drawer>
       </div>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto px-3 py-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-line bg-rail px-3 py-5 lg:flex">
         <Link href={homeHref} prefetch={prefetch} title={orgName} className={cn("flex items-center gap-2.5 rounded-control px-2 py-1", focusRing)}>
           <LogoMark className="size-7" />
           <span className="flex min-w-0 flex-col">
@@ -66,8 +66,8 @@ export function AppShell(props: Props) {
         <Navigation {...props} />
       </aside>
 
-      <main id="main" tabIndex={-1} className="min-w-0 border-line bg-surface outline-none max-lg:min-h-dvh max-lg:border-t lg:my-2 lg:mr-2 lg:min-h-[calc(100dvh-1rem)] lg:rounded-card lg:border lg:shadow-panel">
-        <div className="mx-auto w-full max-w-288 px-4 py-8 sm:px-6 lg:px-10">{children}</div>
+      <main id="main" tabIndex={-1} className="min-w-0 outline-none max-lg:min-h-dvh">
+        <div className="mx-auto w-full max-w-320 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{children}</div>
       </main>
     </div>
   );
@@ -87,13 +87,18 @@ function Navigation({ nav, footerNav = [], userEmail, prefetch, onNavigate }: Pr
               onClick={onNavigate}
               aria-current={here === item.href ? "page" : undefined}
               className={cn(
-                "flex h-9 items-center gap-2.5 rounded-control px-2 text-body text-ink-muted transition-colors duration-(--motion-instant-duration) ease-instant hover:bg-ink/5 hover:text-ink",
-                "aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-ink aria-[current=page]:shadow-raised max-lg:h-11 max-lg:aria-[current=page]:bg-bg",
+                "flex h-9 items-center gap-2.5 rounded-control px-2 text-body font-medium text-ink-muted transition-colors duration-(--motion-instant-duration) ease-instant hover:bg-ink/5 hover:text-ink",
+                "aria-[current=page]:bg-surface aria-[current=page]:text-ink aria-[current=page]:shadow-raised aria-[current=page]:ring-1 aria-[current=page]:ring-line max-lg:h-11",
                 focusRing,
               )}
             >
-              <Icon aria-hidden strokeWidth={1.5} className={cn("size-4.5 shrink-0", here === item.href && "text-accent")} />
+              <Icon aria-hidden strokeWidth={1.5} className={cn("size-4 shrink-0", here === item.href && "text-accent")} />
               {item.label}
+              {item.count ? (
+                <span className="ml-auto text-dense tabular-nums" aria-label={`${item.count} waiting`}>
+                  {item.count}
+                </span>
+              ) : null}
             </Link>
           </li>
         );

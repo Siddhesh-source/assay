@@ -1,14 +1,38 @@
-import { Button, PageHeader, Section, SegmentMeter, SeverityDot, Sparkline } from "@assay/ui";
-import type { FindingRow, Readiness } from "@assay/views";
+import { Button, Card, PageHeader, Proof } from "@assay/ui";
+import type { FindingDetail, FindingRow, Readiness, Waiting } from "@assay/views";
+import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatRelative, resourceLabel } from "../../lib/format";
-import { SystemMark, systemOf } from "../system-mark";
-import { ReadinessPlate } from "./readiness-plate";
+import { findingsHref } from "../../lib/findings-params";
+import { formatRelative } from "../../lib/format";
+import { ChecksPanel } from "./checks-panel";
+import { NextStep } from "./next-step";
+import { Queue } from "./queue";
 
-type Props = { orgSlug: string; readiness: Readiness; now: Date; canConnect: boolean; /** The "Run a scan now" control, for roles that may use it. */ scan?: ReactNode };
+type Props = {
+  orgSlug: string;
+  readiness: Readiness;
+  /** The finding to act on next, in full. */
+  next: FindingDetail | null;
+  /** Open findings, worst first. */
+  findings: FindingRow[];
+  waiting: Waiting;
+  now: Date;
+  canConnect: boolean;
+  canFix: boolean;
+  /** The "Run a scan now" control, for roles that may use it. */
+  scan?: ReactNode;
+};
 
-export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: Props) {
+/** The state of everything in one sentence. */
+export function headline({ passing, total }: Readiness["controls"]): string {
+  const work = total - passing;
+  if (total === 0) return "No checks have a result yet";
+  if (work === 0) return total === 1 ? "Your one check passes" : `All ${total} checks pass`;
+  return `${work} of ${total} checks ${work === 1 ? "needs" : "need"} work`;
+}
+
+export function OverviewView({ orgSlug, readiness: r, next, findings, waiting, now, canConnect, canFix, scan }: Props) {
   if (r.integrations === 0) {
     return (
       <Empty
@@ -22,70 +46,57 @@ export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: P
     return <Empty title="Your first scan is running." body="Results appear here as each check finishes. This page updates on its own." action={null} />;
   }
 
+  const findingHref = Object.fromEntries([...findings].reverse().map((f) => [f.testId, findingsHref(orgSlug, { status: "active", severity: [], f: f.id })]));
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title="Readiness" description={`Last checked ${formatRelative(r.lastRunAt, now)}.`} actions={scan} />
-
-      <div className="flex flex-col gap-4">
-      <ReadinessPlate passing={r.controls.passing} total={r.controls.total} urgentOpen={r.urgentOpen} openFindings={r.openFindings} evidenceDays={r.evidenceDays} />
-      {r.pinned ? <PinnedFinding orgSlug={orgSlug} finding={r.pinned} /> : <p className="border-y border-line py-5 text-body text-ink-muted">Nothing needs attention right now.</p>}
-      </div>
-
-      <Section id="families-heading" title="Control families">
-        <ul className="border-t border-line">
-          {r.families.map((f) => (
-            <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_7rem_auto]">
-              <div className="flex items-baseline gap-2">
-                <span className="text-body font-medium">{f.name}</span>
-                <span className="text-dense text-ink-muted">{f.id}</span>
+    <div className="flex flex-col gap-7">
+      <PageHeader title={headline(r.controls)} description={`Last checked ${formatRelative(r.lastRunAt, now)}.`} actions={scan} />
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <div className="xl:col-span-2">
+          {next ? (
+            <NextStep orgSlug={orgSlug} finding={next} canFix={canFix} />
+          ) : (
+            <Card className="flex items-center gap-4 p-6 sm:p-7">
+              <CircleCheck aria-hidden strokeWidth={1.5} className="size-6 shrink-0 text-pass" />
+              <div>
+                <p className="text-title">Nothing needs attention right now.</p>
+                <p className="text-body text-ink-muted">No open findings. Assay keeps checking and tells you when something changes.</p>
               </div>
-              {f.total > 0 ? <SegmentMeter label={`${f.name} checks passing`} value={f.passing} max={f.total} className="max-w-72 max-md:col-span-2 max-md:row-start-2 max-md:max-w-none" /> : <span aria-hidden className="max-md:hidden" />}
-              <span className="text-dense tabular-nums text-ink-muted md:text-right">{f.total === 0 ? "No checks yet" : `${f.passing} of ${f.total} passing`}</span>
-              <span className="max-md:hidden">
-                <Sparkline values={f.trend} label={`${f.name} passing, last 14 days`} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Section>
+            </Card>
+          )}
+        </div>
+        <ChecksPanel readiness={r} findingHref={findingHref} />
+        <Queue orgSlug={orgSlug} findings={findings.filter((f) => f.id !== next?.id)} waiting={waiting} />
+      </div>
     </div>
   );
 }
 
-/** The one loud thing on the page: the only element in the critical colour. */
-function PinnedFinding({ orgSlug, finding }: { orgSlug: string; finding: FindingRow }) {
-  const urgent = finding.severity === "critical" || finding.severity === "high";
-  return (
-    <section aria-label="Most urgent" data-testid="pinned-finding" className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card border px-6 py-5 ${urgent ? "border-critical/25 bg-critical/7" : "border-line bg-bg"}`}>
-      <div className="flex min-w-0 items-center gap-4">
-        <SystemMark system={systemOf(finding.testId)} className="size-10" />
-        <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="flex items-baseline gap-2.5 text-h2 font-semibold">
-          <SeverityDot severity={finding.severity} />
-          {finding.headline}
-        </h2>
-        <p title={finding.resourceRef} className="truncate text-dense text-ink-muted">
-          Fix this first. Found on <span className="font-mono text-mono">{resourceLabel(finding.resourceRef)}</span>
-        </p>
-        </div>
-      </div>
-      <Button asChild variant="primary">
-        <Link href={`/${orgSlug}/findings?f=${finding.id}`}>Open finding</Link>
-      </Button>
-    </section>
-  );
-}
+const FIRST_RUN = ["Assay reads your settings, never your customers' data.", "Each check passes, or becomes a finding with a reason and a fix.", "Every result is recorded as evidence your auditor can verify."];
 
+/** Before there is anything to show: the one thing to do, and what will happen after it. */
 function Empty({ title, body, action }: { title: string; body: string; action: { href: string; label: string } | null }) {
   return (
-    <div className="flex flex-col items-start gap-4 py-10">
-      <h1 className="font-display text-display">{title}</h1>
-      <p className="max-w-xl text-body text-ink-muted">{body}</p>
-      {action ? (
-        <Button asChild variant="primary">
-          <Link href={action.href}>{action.label}</Link>
-        </Button>
-      ) : null}
-    </div>
+    <Card className="grid overflow-hidden lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="flex flex-col items-start gap-3 px-6 py-12 sm:px-10 sm:py-16">
+        <h1 className="font-display text-display">{title}</h1>
+        <p className="max-w-120 text-read text-ink-muted">{body}</p>
+        {action ? (
+          <Button asChild variant="primary" size="lg" className="mt-4">
+            <Link href={action.href}>{action.label}</Link>
+          </Button>
+        ) : null}
+      </div>
+      <Proof className="flex flex-col justify-center gap-5 px-6 py-10 sm:px-10">
+        <h2 className="text-h2">What happens then</h2>
+        <ol className="flex flex-col">
+          {FIRST_RUN.map((step, i) => (
+            <li key={step} className="flex gap-4 border-t border-stone-line py-3.5 text-read">
+              <span className="text-ink-muted tabular-nums">{i + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
+      </Proof>
+    </Card>
   );
 }

@@ -48,17 +48,21 @@ test("triage from the keyboard: overview pins the worst finding, the drawer open
   await expect(page).toHaveURL(new RegExp(`/${slug}/overview$`));
   const pinned = page.getByTestId("pinned-finding");
   await expect(pinned).toContainText("Bucket customer-exports is public");
-  await expect(page.getByRole("meter", { name: "Open critical or high findings" })).toHaveAttribute("aria-valuenow", "2");
+  await expect(page.getByRole("region", { name: "Also waiting on you" }).getByRole("link", { name: /GuardDuty is off in ap-south-1/ })).toBeVisible();
   await expectAccessible(page, "overview");
   await shoot(page, "overview");
   await page.setViewportSize({ width: 390, height: 844 });
+  await expectNoSidewaysScroll(page);
   await page.goto(`/${slug}/findings`);
   await expect(page.getByTestId(`finding-${critical}`)).toBeVisible();
   await expectNoSidewaysScroll(page);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(`/${slug}/overview`);
 
-  // Findings, keyboard only.
+  // Findings, keyboard only. Focus has to be visible, which axe doesn't check.
+  await page.keyboard.press("Tab");
+  await pinned.getByRole("link", { name: "Open finding" }).focus();
+  await expect(pinned.getByRole("link", { name: "Open finding" })).toHaveCSS("outline-style", "solid");
   await pinned.getByRole("link", { name: "Open finding" }).click();
   await expect(page).toHaveURL(new RegExp(`/${slug}/findings\\?f=${critical}$`));
   const drawer = page.getByRole("dialog", { name: "Bucket customer-exports is public" });

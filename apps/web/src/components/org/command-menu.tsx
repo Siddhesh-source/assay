@@ -3,7 +3,7 @@
 import { cn, focusRing, Kbd, Palette, PaletteContent, PaletteTrigger } from "@assay/ui";
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { NAV_ICONS, type Command } from "./nav";
 
 /** Every word typed has to appear in the command's name or its other words. */
@@ -12,10 +12,14 @@ export function matching(commands: readonly Command[], query: string): Command[]
   return commands.filter((c) => words.every((w) => `${c.label} ${c.also ?? ""}`.toLowerCase().includes(w)));
 }
 
+const neverChanges = () => () => {};
+const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
 /** ⌘K or Ctrl K: go anywhere by typing a few letters (TDD principle 3). */
 export function CommandMenu({ commands }: { commands: Command[] }) {
   const router = useRouter();
   const listId = useId();
+  const onMac = useSyncExternalStore(neverChanges, isMac, () => true);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [at, setAt] = useState(0);
@@ -60,7 +64,7 @@ export function CommandMenu({ commands }: { commands: Command[] }) {
       <PaletteTrigger className={cn("flex h-9 w-full cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-2.5 text-dense text-ink-muted shadow-raised transition-colors hover:border-ink-muted/40 hover:text-ink", focusRing)}>
         <Search aria-hidden className="size-4" strokeWidth={1.5} />
         <span className="flex-1 text-left">Go to…</span>
-        <Kbd aria-hidden>⌘K</Kbd>
+        <Kbd aria-hidden>{onMac ? "⌘K" : "Ctrl K"}</Kbd>
       </PaletteTrigger>
       <PaletteContent title="Go to a page">
           <div className="flex items-center gap-3 border-b border-line px-4">
