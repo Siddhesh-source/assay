@@ -18,6 +18,8 @@ const row = (n: number, over: Partial<FindingRow> = {}): FindingRow => ({
   status: "open",
   firstSeenAt: "2026-12-10T00:00:00Z",
   explained: true,
+  why: `Anyone can read bucket ${n}.`,
+  effort: "minutes",
   fixable: true,
   ...over,
 });
@@ -127,17 +129,39 @@ describe("FindingsView states", () => {
   it("shows the populated table with severity, resource, first seen and status", () => {
     view({ findings: [row(1, { severity: "critical", status: "fix_proposed" })], more: true });
     const r = screen.getByTestId(`finding-${id(1)}`);
-    expect(within(r).getByRole("img", { name: "Critical severity" })).toBeTruthy();
+    // Severity and status appear twice: as columns, and under the headline on a phone.
+    expect(within(r).getAllByRole("img", { name: "Critical severity" })).toHaveLength(2);
     expect(within(r).getByTitle("arn:aws:s3:::bucket-1")).toBeTruthy();
     expect(within(r).getByText("10 Dec 2026")).toBeTruthy();
-    expect(within(r).getByText("Fix proposed")).toBeTruthy();
+    expect(within(r).getAllByText("Fix proposed")).toHaveLength(2);
     expect(within(r).queryByText(/Explaining/)).toBeNull();
     expect(screen.getByText("Showing the 1 most severe. Narrow the filters to see the rest.")).toBeTruthy();
   });
 
+  it("previews the selected finding beside the list, and follows j", () => {
+    view();
+    const preview = screen.getByRole("complementary", { name: "Selected finding" });
+    expect(within(preview).getByText("Anyone can read bucket 1.")).toBeTruthy();
+    expect(within(preview).getByText("A few minutes")).toBeTruthy();
+    press("j");
+    expect(within(preview).getByRole("heading", { name: "Bucket 2 is public" })).toBeTruthy();
+    fireEvent.click(within(preview).getByRole("button", { name: "Open finding" }));
+    expect(router.push).toHaveBeenCalledWith(`/acme/findings?f=${id(2)}`, { scroll: false });
+  });
+
+  it("offers the fix itself when one is waiting, to roles that can approve it", () => {
+    const findings = [row(1, { status: "fix_proposed" })];
+    const { unmount } = view({ findings });
+    fireEvent.click(screen.getByRole("button", { name: "Review the fix" }));
+    expect(router.push).toHaveBeenCalledWith(`/acme/findings?f=${id(1)}&view=fix`, { scroll: false });
+    unmount();
+    view({ findings, canFix: false });
+    expect(screen.queryByRole("button", { name: "Review the fix" })).toBeNull();
+  });
+
   it("marks findings still waiting for an explanation", () => {
-    view({ findings: [row(1, { explained: false, headline: "S3 buckets block public access" })] });
-    expect(within(screen.getByTestId(`finding-${id(1)}`)).getByText("Explaining… AWS-05")).toBeTruthy();
+    view({ findings: [row(1, { explained: false, why: null, effort: null, headline: "S3 buckets block public access" })] });
+    expect(within(screen.getByTestId(`finding-${id(1)}`)).getByText("Explaining… s3 bucket-1")).toBeTruthy();
   });
 
   it("says nothing needs attention when the default view is empty", () => {
@@ -162,7 +186,7 @@ describe("finding drawer", () => {
     expect(within(drawer).getByText("Anyone can read it.")).toBeTruthy();
     expect(within(drawer).getByText("blockPublicAcls")).toBeTruthy();
     expect(within(drawer).getByText("false")).toBeTruthy();
-    expect(within(drawer).getByText(/Latest run · #42/)).toBeTruthy();
+    expect(within(drawer).getByText(/#42, 17 Dec/)).toBeTruthy();
     expect(within(drawer).getByText("Failed")).toBeTruthy();
     expect(within(drawer).getByText("A few minutes")).toBeTruthy();
     await act(async () => void fireEvent.click(within(drawer).getByRole("button", { name: /Draft fix/ })));
@@ -205,6 +229,11 @@ describe("finding drawer", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/v1/orgs/acme/remediations/${fixOf().id}/approve`);
     expect(router.refresh).toHaveBeenCalled();
     expect(screen.getByText("Fix approved. Assay is opening the pull request.")).toBeTruthy();
+  });
+
+  it("opens on the fix when the link says so", () => {
+    view({ params: { ...base, f: id(1), fix: true }, detail: detail(1, { status: "fix_proposed", fix: fixOf() }) });
+    expect(screen.getByRole("tab", { name: "Proposed fix" }).getAttribute("aria-selected")).toBe("true");
   });
 
   it("explains a fix that needs a person, and shows other fix states without actions", async () => {

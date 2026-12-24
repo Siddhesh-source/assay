@@ -22,6 +22,9 @@ export type FindingRow = {
   status: FindingStatus;
   firstSeenAt: string;
   explained: boolean;
+  /** The explainer's reason it matters and rough effort; null until it has run. */
+  why: string | null;
+  effort: Explanation["effort"] | null;
   /** The remediation agent can draft a change for this test. */
   fixable: boolean;
 };
@@ -62,6 +65,8 @@ export function toRow(f: FindingRecord): FindingRow {
     status: f.status,
     firstSeenAt: f.createdAt.toISOString(),
     explained: explanation.success,
+    why: explanation.success ? explanation.data.why_it_matters : null,
+    effort: explanation.success ? explanation.data.effort : null,
     fixable: CATALOGUE.get(f.testId)?.fixable ?? false,
   };
 }

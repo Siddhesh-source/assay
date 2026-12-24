@@ -1,26 +1,23 @@
 "use client";
 
-import { Alert, Button, DrawerContent, HashChip, Kbd, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@assay/ui";
+import { Alert, Badge, Button, DrawerContent, HashChip, Kbd, Proof, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@assay/ui";
 import type { FindingDetail, FixDetail } from "@assay/views";
 import { type ReactNode } from "react";
 import { formatDateTime } from "../../lib/format";
+import { RUN_STATUS } from "../evidence/status";
+import { FactKey } from "./fact-key";
+import { observedFacts } from "./observed";
 import { ProposedFix } from "./proposed-fix";
+import { EFFORT } from "./status";
 
 export type FixAction = "draft" | "approve" | "discard";
 export type FixState = { kind: "idle" } | { kind: "sending"; action: FixAction } | { kind: "error"; message: string };
 
-type Props = { detail: FindingDetail | null; canFix: boolean; fixState: FixState; onDraftFix: () => void; onDecide: (fix: FixDetail, decision: "approve" | "discard") => void };
+type Props = { detail: FindingDetail | null; canFix: boolean; /** Open on the proposed fix. */ startOnFix?: boolean; fixState: FixState; onDraftFix: () => void; onDecide: (fix: FixDetail, decision: "approve" | "discard") => void };
 
 const RUN_LABEL = { first: "First seen", latest: "Latest run", resolved: "Resolved by" } as const;
-const EFFORT = { minutes: "A few minutes", hours: "A few hours", days: "A few days" } as const;
-const RUN_STATUS = { pass: "Passed", fail: "Failed", error: "Couldn't run", not_applicable: "Not applicable" } as const;
 
-/** Observed values as plain text: strings as they are, everything else as JSON. */
-export function formatObserved(value: unknown): string {
-  return typeof value === "string" ? value : JSON.stringify(value);
-}
-
-export function FindingDrawer({ detail, canFix, fixState, onDraftFix, onDecide }: Props) {
+export function FindingDrawer({ detail, canFix, startOnFix = false, fixState, onDraftFix, onDecide }: Props) {
   if (!detail) {
     return (
       <DrawerContent title="Loading finding…" aria-busy="true">
@@ -35,11 +32,12 @@ export function FindingDrawer({ detail, canFix, fixState, onDraftFix, onDecide }
   return (
     <DrawerContent
       title={detail.headline}
+      className={detail.fix ? "max-w-200" : undefined}
       description={<span className="font-mono text-mono break-all">{detail.resourceRef}</span>}
       footer={<FixFooter detail={detail} canFix={canFix} state={fixState} onDraftFix={onDraftFix} onDecide={onDecide} />}
     >
       {detail.fix ? (
-        <Tabs key={detail.id} defaultValue="details">
+        <Tabs key={detail.id} defaultValue={startOnFix ? "fix" : "details"}>
           <TabsList aria-label="Finding">
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="fix">Proposed fix</TabsTrigger>
@@ -59,90 +57,91 @@ export function FindingDrawer({ detail, canFix, fixState, onDraftFix, onDecide }
 }
 
 function Details({ detail }: { detail: FindingDetail }) {
+  const { explanation } = detail;
   return (
-      <div className="flex flex-col gap-6">
-        <section aria-labelledby="explain-heading" className="flex flex-col gap-3">
-          <h3 id="explain-heading" className="text-dense font-medium text-ink-muted">
-            What&apos;s wrong
-          </h3>
-          {detail.explanation ? (
-            <dl className="flex flex-col gap-3">
-              <Item term="Why it matters">{detail.explanation.why_it_matters}</Item>
-              <Item term="What we saw">{detail.explanation.what_we_saw}</Item>
-              <Item term="What an auditor looks for">{detail.explanation.auditor_angle}</Item>
-              <Item term="Effort to fix">{EFFORT[detail.explanation.effort]}</Item>
-            </dl>
-          ) : (
-            <p className="text-ink-muted" role="status">
-              Explaining… {detail.title} failed for this resource; a plain-English explanation appears here shortly.
-            </p>
-          )}
-        </section>
+    <div className="flex flex-col gap-8">
+      <Part id="explain-heading" title="Why it matters">
+        {explanation ? (
+          <p className="text-read">{explanation.why_it_matters}</p>
+        ) : (
+          <p className="text-read text-ink-muted" role="status">
+            Explaining… {detail.title} failed for this resource; a plain-English explanation appears here shortly.
+          </p>
+        )}
+      </Part>
 
-        <section aria-labelledby="observed-heading" className="flex flex-col gap-2">
-          <h3 id="observed-heading" className="text-dense font-medium text-ink-muted">
-            Observed
-          </h3>
+      <Proof className="flex flex-col gap-4 rounded-card p-5">
+        <Part id="observed-heading" title="What we saw">
+          {explanation ? <p className="text-read">{explanation.what_we_saw}</p> : null}
           {detail.observed.status === "ok" ? (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-mono">
-              {Object.entries(detail.observed.values).map(([key, value]) => (
-                <div key={key} className="contents">
-                  <dt className="text-ink-muted">{key}</dt>
-                  <dd className="break-all">{formatObserved(value)}</dd>
+            <dl aria-label="Observed values" className="font-mono text-mono">
+              {observedFacts(detail.observed.values).map(([key, value]) => (
+                <div key={key} className="flex flex-wrap justify-between gap-x-6 border-t border-stone-line py-2">
+                  <FactKey name={key} />
+                  <dd className="break-all">{value}</dd>
                 </div>
               ))}
             </dl>
           ) : (
             <p className="text-ink-muted">{detail.observed.reason}</p>
           )}
-        </section>
+        </Part>
+      </Proof>
 
-        <section aria-labelledby="evidence-heading" className="flex flex-col gap-2">
-          <h3 id="evidence-heading" className="text-dense font-medium text-ink-muted">
-            Evidence
-          </h3>
-          {detail.evidence.length === 0 ? (
-            <p className="text-ink-muted">No evidence records yet.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {detail.evidence.map((e) => (
-                <li key={e.id} className="flex items-center justify-between gap-3">
-                  <span className="text-dense">
-                    {RUN_LABEL[e.run]} · #{e.seq} · {formatDateTime(e.recordedAt)}
-                  </span>
-                  <HashChip hash={e.hash} label={`Evidence #${e.seq} hash`} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+      {explanation ? (
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-[minmax(0,1fr)_9rem]">
+          <Part id="auditor-heading" title="What an auditor looks for">
+            <p className="text-read text-ink-muted">{explanation.auditor_angle}</p>
+          </Part>
+          <Part id="effort-heading" title="Effort to fix">
+            <p className="text-read text-ink-muted">{EFFORT[explanation.effort]}</p>
+          </Part>
+        </div>
+      ) : null}
 
-        <section aria-labelledby="history-heading" className="flex flex-col gap-2">
-          <h3 id="history-heading" className="text-dense font-medium text-ink-muted">
-            Recent runs
-          </h3>
-          <ol className="flex flex-col gap-1 text-dense">
-            {detail.history.map((h) => (
-              <li key={h.id} className="flex justify-between gap-3">
-                <span>{RUN_STATUS[h.status]}</span>
-                <span className="text-ink-muted tabular-nums">{formatDateTime(h.finishedAt)}</span>
+      <Part id="evidence-heading" title="Evidence">
+        {detail.evidence.length === 0 ? (
+          <p className="text-ink-muted">No evidence records yet.</p>
+        ) : (
+          <ul className="divide-y divide-line border-y border-line text-dense">
+            {detail.evidence.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
+                <span className="font-medium">{RUN_LABEL[e.run]}</span>
+                <span className="text-ink-muted tabular-nums">
+                  #{e.seq}, {formatDateTime(e.recordedAt)}
+                </span>
+                <HashChip hash={e.hash} label={`Evidence #${e.seq} hash`} className="ml-auto" />
               </li>
             ))}
-          </ol>
-        </section>
-        <p className="text-dense text-ink-muted">
-          {detail.testId} · {detail.criteria.join(", ") || "No criteria mapped"}
-        </p>
-      </div>
+          </ul>
+        )}
+      </Part>
+
+      <Part id="history-heading" title="Recent runs">
+        <ol className="divide-y divide-line border-y border-line text-dense">
+          {detail.history.map((h) => (
+            <li key={h.id} className="flex items-center justify-between gap-3 py-2">
+              <Badge tone={RUN_STATUS[h.status].tone}>{RUN_STATUS[h.status].label}</Badge>
+              <span className="text-ink-muted tabular-nums">{formatDateTime(h.finishedAt)}</span>
+            </li>
+          ))}
+        </ol>
+      </Part>
+      <p className="text-dense text-ink-muted">
+        Check {detail.testId}, mapped to {detail.criteria.join(", ") || "no criteria"}.
+      </p>
+    </div>
   );
 }
 
-function Item({ term, children }: { term: string; children: string }) {
+function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-dense font-medium">{term}</dt>
-      <dd>{children}</dd>
-    </div>
+    <section aria-labelledby={id} className="flex flex-col gap-2.5">
+      <h3 id={id} className="text-h2">
+        {title}
+      </h3>
+      {children}
+    </section>
   );
 }
 
@@ -151,7 +150,7 @@ function Note({ children }: { children: ReactNode }) {
 }
 
 /** The drawer's actions: draft a fix, then approve or discard it. One primary action at a time. */
-function FixFooter({ detail, canFix, state, onDraftFix, onDecide }: Omit<Props, "detail" | "fixState"> & { detail: FindingDetail; state: FixState }) {
+function FixFooter({ detail, canFix, state, onDraftFix, onDecide }: Omit<Props, "detail" | "fixState" | "startOnFix"> & { detail: FindingDetail; state: FixState }) {
   const closed = detail.status === "resolved" || detail.status === "accepted_risk";
   const fix = detail.fix;
   const sending = state.kind === "sending" ? state.action : null;
@@ -192,7 +191,7 @@ function FixFooter({ detail, canFix, state, onDraftFix, onDecide }: Omit<Props, 
       ) : null}
       <Button variant="primary" onClick={onDraftFix} disabled={sending !== null}>
         {sending === "draft" ? "Requesting…" : fix ? "Draft again" : "Draft fix"}
-        <Kbd className="ml-2 border-on-accent/40 bg-transparent text-on-accent">f</Kbd>
+        <Kbd className="ml-2 border-bg/35 bg-transparent text-bg">f</Kbd>
       </Button>
     </div>
   );
