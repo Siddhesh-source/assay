@@ -76,4 +76,12 @@ describe("eventStream", () => {
     await reader.cancel();
     expect(hub.subscribers(A)).toBe(0);
   });
+
+  it("ends after its lifetime and unsubscribes, so access is checked again on reconnect", async () => {
+    const { hub } = hubWithSource();
+    const reader = eventStream(hub, A, new AbortController().signal, 1000, 20).getReader();
+    let done = false;
+    while (!done) done = (await reader.read()).done;
+    expect(hub.subscribers(A)).toBe(0);
+  });
 });

@@ -2,6 +2,7 @@ import { revokeGitHubInstallation, verifyWebhookSignature, webhookAction } from 
 import { findIntegrationsByRef } from "@assay/db";
 import { recordMerge } from "@assay/remediation";
 import { sendJob } from "@assay/db/queue";
+import { readText } from "../../../../lib/api/read-body";
 import { env } from "../../../../lib/server/env";
 import { getQueueClient } from "../../../../lib/server/ops";
 
@@ -15,8 +16,9 @@ const MAX_BODY = 1_000_000;
 export async function POST(request: Request): Promise<Response> {
   const secret = env().GITHUB_APP_WEBHOOK_SECRET;
   if (!secret) return new Response(null, { status: 404 });
-  const raw = await request.text();
-  if (raw.length > MAX_BODY || !verifyWebhookSignature(secret, raw, request.headers.get("x-hub-signature-256"))) {
+  const raw = await readText(request, MAX_BODY);
+  if (raw === null) return new Response(null, { status: 413 });
+  if (!verifyWebhookSignature(secret, raw, request.headers.get("x-hub-signature-256"))) {
     return new Response(null, { status: 401 });
   }
 

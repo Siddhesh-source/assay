@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { shoot, signIn } from "./helpers";
+import { shoot, signIn, signInHere } from "./helpers";
 
 const run = Date.now().toString(36);
 const slug = `sec-${run}`;
@@ -76,4 +76,15 @@ test("no page of the app needs anything the policy blocks", async ({ page }) => 
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
   expect(await blocked()).toEqual([]);
   await shoot(page, "security-dialog");
+});
+
+test("the health check answers strangers with a status and nothing else", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect([response.status(), await response.json()]).toEqual([200, { status: "ok" }]);
+});
+
+test("a sign-in link can't send someone to another site", async ({ page }) => {
+  await page.goto(`/sign-in?next=${encodeURIComponent("/\t/evil.example")}`);
+  await signInHere(page, `sec-next-${run}@example.com`);
+  expect(new URL(page.url()).hostname).toBe("localhost");
 });

@@ -1,6 +1,7 @@
 import { AppError, isRole, recordAuditorRequest, type ErrorCode, type Role } from "@assay/auth";
 import { newId } from "@assay/db";
 import type { z } from "zod";
+import { DEFAULT_MAX_BODY_BYTES, readText } from "./read-body";
 import { readSession, resolveOrgContext, type OrgContext, type SignedIn } from "../server/session";
 
 export const ROUTE_ACCESS = Symbol.for("assay.routeAccess");
@@ -25,20 +26,25 @@ type Args<I, C> = { input: I; params: Params; request: Request; ctx: C };
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+type Limits = {
+  /** Largest request body accepted, in bytes. Raise it only on the route that needs it. */
+  maxBytes?: number;
+};
+
 export function defineRoute<S extends z.ZodType>(
-  def: { input: S; roles: OrgRoles },
+  def: { input: S; roles: OrgRoles } & Limits,
   handler: (args: Args<z.output<S>, OrgContext>) => Promise<unknown>,
 ): RouteHandler;
 export function defineRoute<S extends z.ZodType>(
-  def: { input: S; roles: "signed-in" },
+  def: { input: S; roles: "signed-in" } & Limits,
   handler: (args: Args<z.output<S>, SignedIn>) => Promise<unknown>,
 ): RouteHandler;
 export function defineRoute<S extends z.ZodType>(
-  def: { input: S; roles: "public" },
+  def: { input: S; roles: "public" } & Limits,
   handler: (args: Args<z.output<S>, null>) => Promise<unknown>,
 ): RouteHandler;
 export function defineRoute(
-  def: { input: z.ZodType; roles: RouteAccess },
+  def: { input: z.ZodType; roles: RouteAccess } & Limits,
   handler: (args: Args<unknown, never>) => Promise<unknown>,
 ): RouteHandler {
   const access = def.roles;
@@ -74,7 +80,7 @@ export function defineRoute(
         ctx = lookup.ctx;
       }
 
-      const raw = MUTATING.has(request.method) ? await readJson(request) : Object.fromEntries(new URL(request.url).searchParams);
+      const raw = MUTATING.has(request.method) ? await readJson(request, def.maxBytes ?? DEFAULT_MAX_BODY_BYTES) : Object.fromEntries(new URL(request.url).searchParams);
       const parsed = def.input.safeParse(raw);
       if (!parsed.success) {
         const issue = parsed.error.issues[0];
@@ -84,6 +90,8 @@ export function defineRoute(
       const result = await handler({ input: parsed.data, params, request, ctx: ctx as never });
       const response = result instanceof Response ? result : Response.json(result ?? { ok: true });
       response.headers.set("x-request-id", requestId);
+      // Tenant data: never kept by a browser or proxy unless the route says otherwise.
+      if (!response.headers.has("cache-control")) response.headers.set("cache-control", "no-store");
       return response;
     } catch (error) {
       return errorResponse(error, requestId);
@@ -107,7 +115,7 @@ function errorResponse(error: unknown, requestId: string): Response {
   const message = known?.message ?? "Something went wrong on our side. Try again.";
   return Response.json(errorBody(code, message, requestId), {
     status: known?.status ?? 500,
-    headers: { "x-request-id": requestId },
+    headers: { "x-request-id": requestId, "cache-control": "no-store" },
   });
 }
 
@@ -121,8 +129,9 @@ function assertSameSite(request: Request): void {
   }
 }
 
-async function readJson(request: Request): Promise<unknown> {
-  const text = await request.text();
+async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  const text = await readText(request, maxBytes);
+  if (text === null) throw new AppError("too_large", "That is too large to send. Make it smaller and try again.");
   if (!text) return {};
   try {
     return JSON.parse(text);

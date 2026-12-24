@@ -6,6 +6,7 @@ export const ERROR_STATUS = {
   not_found: 404,
   invite_invalid: 404,
   invalid_input: 400,
+  too_large: 413,
   expiry_required: 400,
   expiry_invalid: 400,
   slug_taken: 409,

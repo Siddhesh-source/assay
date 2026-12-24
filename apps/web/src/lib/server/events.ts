@@ -41,12 +41,15 @@ export function getEventHub(): EventHub {
 }
 
 const HEARTBEAT_MS = 25_000;
+/** The browser reconnects by itself, and access is checked again then. */
+export const STREAM_LIFE_MS = 10 * 60_000;
 
 /**
  * A server-sent event stream of one org's events: ids only, the org never echoed. A comment line
- * every 25 s keeps proxies from closing it; aborting the request unsubscribes.
+ * every 25 s keeps proxies from closing it; aborting the request unsubscribes. The stream ends after
+ * ten minutes, so someone removed from the org stops hearing from it.
  */
-export function eventStream(hub: EventHub, orgId: string, signal: AbortSignal, heartbeatMs = HEARTBEAT_MS): ReadableStream<Uint8Array> {
+export function eventStream(hub: EventHub, orgId: string, signal: AbortSignal, heartbeatMs = HEARTBEAT_MS, lifeMs = STREAM_LIFE_MS): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   let cleanup = () => {};
   return new ReadableStream<Uint8Array>({
@@ -61,20 +64,23 @@ export function eventStream(hub: EventHub, orgId: string, signal: AbortSignal, h
       send(": connected\nretry: 5000\n\n");
       const unsubscribe = await hub.subscribe(orgId, (e) => send(`event: ${e.type}\ndata: ${JSON.stringify({ type: e.type, ids: e.ids, more: e.more })}\n\n`));
       const beat = setInterval(() => send(": heartbeat\n\n"), heartbeatMs);
-      cleanup = () => {
-        clearInterval(beat);
-        unsubscribe();
-        cleanup = () => {};
-      };
-      if (signal.aborted) cleanup();
-      signal.addEventListener("abort", () => {
+      const end = () => {
         cleanup();
         try {
           controller.close();
         } catch {
           // already closed
         }
-      });
+      };
+      const life = setTimeout(end, lifeMs);
+      cleanup = () => {
+        clearInterval(beat);
+        clearTimeout(life);
+        unsubscribe();
+        cleanup = () => {};
+      };
+      if (signal.aborted) cleanup();
+      signal.addEventListener("abort", end);
     },
     cancel() {
       cleanup();
