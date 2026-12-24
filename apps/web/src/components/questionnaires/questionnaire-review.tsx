@@ -1,7 +1,7 @@
 "use client";
 
 import { sourceLabel, type AnswerCitation } from "@assay/ai/questionnaires";
-import { Alert, Badge, Button, Card, Field, Select, Skeleton, Textarea } from "@assay/ui";
+import { Alert, Badge, Button, Field, PageHeader, Select, Skeleton, Textarea } from "@assay/ui";
 import type { AnswerRow, QuestionnaireDetail } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -44,27 +44,31 @@ export function QuestionnaireReview({ orgSlug, detail, canReview }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <Link href={`/${orgSlug}/questionnaires`} className="text-dense text-ink-muted hover:text-ink">
-            ← Questionnaires
+      <PageHeader
+        title={detail.title}
+        back={
+          <Link href={`/${orgSlug}/questionnaires`} className="hover:text-ink">
+            Back to questionnaires
           </Link>
-          <h1 className="text-h1 font-semibold">{detail.title}</h1>
-          <p role="status" className="flex items-center gap-2 text-dense text-ink-muted tabular-nums">
+        }
+        meta={
+          <p role="status" className="flex items-center gap-3 text-dense text-ink-muted">
             <Badge tone={progress.tone}>{progress.label}</Badge>
             {detail.counts.ready + detail.counts.approved} of {detail.total} answered
           </p>
-        </div>
-        {open === 0 ? (
-          <Button asChild variant="primary">
-            <a href={`${base}/export`} download>
-              Export CSV
-            </a>
-          </Button>
-        ) : (
-          <p className="text-dense text-ink-muted">Export opens when every question is settled.</p>
-        )}
-      </header>
+        }
+        actions={
+          open === 0 ? (
+            <Button asChild variant="primary">
+              <a href={`${base}/export`} download>
+                Export CSV
+              </a>
+            </Button>
+          ) : (
+            <p className="text-dense text-ink-muted">Export opens when every question is settled.</p>
+          )
+        }
+      />
 
       {detail.status === "failed" ? (
         <Alert tone="info">
@@ -88,9 +92,9 @@ export function QuestionnaireReview({ orgSlug, detail, canReview }: Props) {
       </div>
 
       {rows.length === 0 ? (
-        <Card className="px-6 py-6 text-body text-ink-muted">{detail.counts.pending ? "Nothing needs you yet. Answers appear here as the agent works." : "Nothing left to review."}</Card>
+        <p className="border-y border-line py-6 text-body text-ink-muted">{detail.counts.pending ? "Nothing needs you yet. Answers appear here as the agent works." : "Nothing left to review."}</p>
       ) : (
-        <ol className="flex flex-col gap-3" aria-label="Questions">
+        <ol className="border-t border-line" aria-label="Questions">
           {rows.map((a) => (
             <li key={a.id}>
               {/* A new status is a new card: a finished review never keeps a stale draft. */}
@@ -129,7 +133,7 @@ function AnswerCard({ orgSlug, row, url, canReview }: { orgSlug: string; row: An
   }
 
   return (
-    <Card className="flex flex-col gap-3 p-5" data-testid={`question-${row.position}`}>
+    <div className="flex flex-col gap-3 border-b border-line py-6" data-testid={`question-${row.position}`}>
       <div className="flex items-start justify-between gap-4">
         <h2 className="text-body font-medium">
           <span className="mr-2 text-ink-muted tabular-nums">{row.position}.</span>
@@ -171,7 +175,7 @@ function AnswerCard({ orgSlug, row, url, canReview }: { orgSlug: string; row: An
       ) : (
         <>
           {row.body ? (
-            <p className="text-body">
+            <p className="max-w-180 text-body">
               {row.answer ? <span className="font-medium">{ANSWER_LABEL[row.answer]}. </span> : null}
               {row.body}
             </p>
@@ -211,6 +215,6 @@ function AnswerCard({ orgSlug, row, url, canReview }: { orgSlug: string; row: An
         </>
       )}
       {error ? <Alert tone="critical">{error}</Alert> : null}
-    </Card>
+    </div>
   );
 }

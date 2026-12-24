@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, Card, Field, Input } from "@assay/ui";
+import { Alert, Button, Field, Input, SettingsSection } from "@assay/ui";
 import type { CompanyProfile } from "@assay/views";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -34,20 +34,16 @@ export function ProfileForm({ orgSlug, profile, canEdit }: { orgSlug: string; pr
 
   const empty = profile.headcount === null && profile.stack.length === 0;
   return (
-    <Card className="flex flex-col gap-4 p-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-body font-semibold">Company profile</h2>
-        <p className="text-dense text-ink-muted">Drafts cite these facts. Anything missing is left as a question for you to answer before approving.</p>
-      </div>
+    <SettingsSection id="profile-heading" title="Company profile" description="Drafts cite these facts. Anything missing is left as a question for you to answer before approving.">
       {canEdit ? (
-        <form onSubmit={save} className="flex flex-wrap items-end gap-3">
+        <form onSubmit={save} className="flex flex-wrap items-start gap-3">
           <Field id="profile-headcount" label="People" className="w-32">
             <Input type="number" inputMode="numeric" min={1} max={100000} value={headcount} onChange={(e) => setHeadcount(e.target.value)} />
           </Field>
           <Field id="profile-stack" label="Stack" hint="Comma-separated, e.g. AWS, GitHub, Google Workspace, Linear" className="min-w-80 flex-1">
             <Input value={stack} onChange={(e) => setStack(e.target.value)} maxLength={600} />
           </Field>
-          <Button type="submit" disabled={state.kind === "saving"}>
+          <Button type="submit" className="sm:mt-6.5" disabled={state.kind === "saving"}>
             {state.kind === "saving" ? "Saving…" : "Save profile"}
           </Button>
           <p role="status" className="w-full text-dense text-ink-muted">
@@ -63,6 +59,6 @@ export function ProfileForm({ orgSlug, profile, canEdit }: { orgSlug: string; pr
           <dd>{profile.stack.length ? profile.stack.join(", ") : "Not given"}</dd>
         </dl>
       )}
-    </Card>
+    </SettingsSection>
   );
 }

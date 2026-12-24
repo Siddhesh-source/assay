@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Alert, Badge, Button, PageHeader, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -37,13 +37,7 @@ export function OpsView({ queues, dead }: Props) {
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-h1 font-semibold">Ops</h1>
-        <p className="text-body text-ink-muted">Queue health and jobs that failed every retry, across all orgs. Ids only.</p>
-        <Link href="/ops/evals" className="text-body underline underline-offset-2">
-          Agent evals
-        </Link>
-      </div>
+      <PageHeader title="Ops" description="Queue health and jobs that failed every retry, across all orgs. Ids only." actions={<Button asChild size="sm"><Link href="/ops/evals">Agent evals</Link></Button>} />
 
       {message ? <Alert tone={message.tone}>{message.text}</Alert> : null}
 
@@ -52,11 +46,9 @@ export function OpsView({ queues, dead }: Props) {
           Dead-lettered jobs
         </h2>
         {dead.length === 0 ? (
-          <Card className="px-6 py-8 text-center">
-            <p className="text-body text-ink-muted">No dead-lettered jobs. Every job finished or is still retrying.</p>
-          </Card>
+          <p className="text-body text-ink-muted">No dead-lettered jobs. Every job finished or is still retrying.</p>
         ) : (
-          <Card>
+          <TableFrame>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -93,7 +85,7 @@ export function OpsView({ queues, dead }: Props) {
                 ))}
               </TableBody>
             </Table>
-          </Card>
+          </TableFrame>
         )}
       </section>
 
@@ -101,7 +93,7 @@ export function OpsView({ queues, dead }: Props) {
         <h2 id="queues-heading" className="text-h2 font-semibold">
           Queues
         </h2>
-        <Card>
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -126,7 +118,7 @@ export function OpsView({ queues, dead }: Props) {
               ))}
             </TableBody>
           </Table>
-        </Card>
+        </TableFrame>
       </section>
     </div>
   );

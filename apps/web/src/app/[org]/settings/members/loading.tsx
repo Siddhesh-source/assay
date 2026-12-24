@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@assay/ui";
+import { Skeleton } from "@assay/ui";
 
 /** Same shape as the populated page, so nothing jumps when data arrives. */
 export default function MembersLoading() {
@@ -11,7 +11,7 @@ export default function MembersLoading() {
         </div>
         <Skeleton className="h-8 w-28" />
       </div>
-      <Card>
+      <div className="border-y border-line">
         <div className="border-b border-line px-3 py-2">
           <Skeleton className="h-4 w-1/2" />
         </div>
@@ -23,7 +23,7 @@ export default function MembersLoading() {
             <Skeleton className="ml-auto h-4 w-24" />
           </div>
         ))}
-      </Card>
+      </div>
     </div>
   );
 }

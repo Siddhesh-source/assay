@@ -8,6 +8,7 @@ const { PoliciesView } = await import("./policies-view");
 const { ProfileForm } = await import("./profile-form");
 
 const row = (key: string, over: Partial<PolicyRow> = {}): PolicyRow => ({ key, title: `${key} policy`, purpose: "Why", criteria: ["CC6.1"], status: "not_drafted", latestVersion: null, approvedVersion: null, updatedAt: null, ...over });
+const approved = (key: string) => row(key, { status: "approved", latestVersion: 1, approvedVersion: 1 });
 const ok = () => new Response(JSON.stringify({ id: "d", version: 1, status: "drafting", created: true }), { status: 200, headers: { "content-type": "application/json" } });
 let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -22,9 +23,9 @@ const bodies = () => fetchMock.mock.calls.map((c) => JSON.parse(String((c[1] as 
 describe("PoliciesView", () => {
   it("counts acceptances and what is waiting for you", () => {
     const acceptance = { a: { version: 1, accepted: 2, people: 3, mineAt: null }, b: { version: 1, accepted: 3, people: 3, mineAt: "2026-12-20T00:00:00Z" } };
-    render(<PoliciesView orgSlug="acme" policies={[row("a"), row("b")]} acceptance={acceptance} canDraft={false} />);
+    render(<PoliciesView orgSlug="acme" policies={[approved("a"), approved("b")]} acceptance={acceptance} canDraft={false} />);
     expect(screen.getByTestId("policies-summary").textContent).toContain("1 waiting for you to accept");
-    expect(screen.getByTestId("policy-a").textContent).toContain("Accepted by 2 of 3");
+    expect(screen.getByTestId("policy-a").textContent).toContain("Version 1, accepted by 2 of 3");
   });
 
   it("drafts the whole set from the empty state, one request per policy", async () => {
@@ -45,7 +46,7 @@ describe("PoliciesView", () => {
     );
     const b = within(screen.getByTestId("policy-b"));
     expect(b.getByText("Needs review")).toBeTruthy();
-    expect(b.getByText("v3 · v2 approved")).toBeTruthy();
+    expect(b.getByText("Version 3, version 2 approved")).toBeTruthy();
     expect(b.getByRole("link", { name: "b policy" }).getAttribute("href")).toBe("/acme/policies/b");
     expect(within(screen.getByTestId("policy-a")).queryByRole("button")).toBeNull();
     expect(within(screen.getByTestId("policy-c")).getByRole("button", { name: "Draft c policy" })).toBeTruthy();

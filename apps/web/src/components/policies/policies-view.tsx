@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Alert, Badge, Button, EmptyState, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import type { PolicyAcceptance, PolicyRow } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,9 +36,9 @@ export function PoliciesView({ orgSlug, policies, acceptance = {}, canDraft }: P
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-dense text-ink-muted tabular-nums" data-testid="policies-summary">
+        <p className="text-body font-medium" data-testid="policies-summary">
           {approved} of {policies.length} approved
-          {toAccept > 0 ? ` · ${toAccept} waiting for you to accept` : ""}
+          {toAccept > 0 ? `, ${toAccept} waiting for you to accept` : ""}
         </p>
         {canDraft && undrafted.length > 0 ? (
           <Button variant="secondary" size="sm" onClick={() => draft(undrafted.map((p) => p.key))} disabled={busy !== null}>
@@ -48,23 +48,18 @@ export function PoliciesView({ orgSlug, policies, acceptance = {}, canDraft }: P
       </div>
       {error ? <Alert tone="critical">{error}</Alert> : null}
       {undrafted.length === policies.length ? (
-        <Card className="flex flex-col items-start gap-2 px-6 py-6">
-          <p className="text-body font-medium">No policies drafted yet.</p>
-          <p className="text-body text-ink-muted">
-            {canDraft ? "Fill in the company profile, then draft the set. Each draft cites your real settings and asks you about anything it can't see." : "An owner or admin drafts and approves policies."}
-          </p>
-        </Card>
+        <EmptyState title="No policies drafted yet.">{canDraft ? "Fill in the company profile, then draft the set. Each draft cites your real settings and asks you about anything it can't see." : "An owner or admin drafts and approves policies."}</EmptyState>
       ) : null}
-      <Card>
+      <TableFrame>
         <Table aria-label="Policies">
           <TableHeader>
             <TableRow>
               <TableHead>Policy</TableHead>
-              <TableHead className="w-36">Criteria</TableHead>
-              <TableHead className="w-36">Status</TableHead>
+              <TableHead className="w-28">Criteria</TableHead>
+              <TableHead className="w-44">Status</TableHead>
               <TableHead className="w-32">Updated</TableHead>
               {canDraft ? (
-                <TableHead className="w-28">
+                <TableHead className="w-24">
                   <span className="sr-only">Actions</span>
                 </TableHead>
               ) : null}
@@ -78,23 +73,19 @@ export function PoliciesView({ orgSlug, policies, acceptance = {}, canDraft }: P
               return (
                 <TableRow key={p.key} data-testid={`policy-${p.key}`}>
                   <TableCell className="max-w-96">
-                    <Link href={`/${orgSlug}/policies/${p.key}`} className="block truncate font-medium hover:underline">
+                    <Link href={`/${orgSlug}/policies/${p.key}`} className="block truncate text-body font-medium hover:underline">
                       {p.title}
                     </Link>
                     <span className="block truncate text-dense text-ink-muted">{p.purpose}</span>
                   </TableCell>
-                  <TableCell className="font-mono text-mono text-ink-muted">{p.criteria.join(" ")}</TableCell>
+                  <TableCell className="text-ink-muted">{p.criteria.join(", ")}</TableCell>
                   <TableCell>
                     <Badge tone={status.tone}>{status.label}</Badge>
                     {p.latestVersion ? (
                       <span className="mt-0.5 block text-dense text-ink-muted tabular-nums">
-                        v{p.latestVersion}
-                        {newerDraft ? ` · v${p.approvedVersion} approved` : ""}
-                      </span>
-                    ) : null}
-                    {accepted ? (
-                      <span className="block text-dense text-ink-muted tabular-nums">
-                        Accepted by {accepted.accepted} of {accepted.people}
+                        Version {p.latestVersion}
+                        {newerDraft ? `, version ${p.approvedVersion} approved` : ""}
+                        {accepted ? `, accepted by ${accepted.accepted} of ${accepted.people}` : ""}
                       </span>
                     ) : null}
                   </TableCell>
@@ -113,7 +104,7 @@ export function PoliciesView({ orgSlug, policies, acceptance = {}, canDraft }: P
             })}
           </TableBody>
         </Table>
-      </Card>
+      </TableFrame>
     </div>
   );
 }

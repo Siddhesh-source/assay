@@ -1,5 +1,6 @@
 import { can } from "@assay/auth";
 import { listQuestionnaires } from "@assay/views";
+import { PageHeader } from "@assay/ui";
 import type { Metadata } from "next";
 import { NewQuestionnaire } from "../../../components/questionnaires/new-questionnaire";
 import { QuestionnairesView } from "../../../components/questionnaires/questionnaires-view";
@@ -14,12 +15,10 @@ export default async function QuestionnairesPage({ params }: { params: Promise<{
   const canCreate = can(ctx.role, "document:create");
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-h1 font-semibold">Questionnaires</h1>
-        <p className="text-dense text-ink-muted">Buyers&apos; security questions, answered from your approved policies, test results and earlier answers, with the source for each.</p>
-      </header>
+      <PageHeader title="Questionnaires" description="Buyers' security questions, answered from your approved policies, test results and earlier answers, with the source for each." />
+      {questionnaires.length > 0 ? <QuestionnairesView orgSlug={ctx.org.slug} questionnaires={questionnaires} canCreate={canCreate} /> : null}
       {canCreate ? <NewQuestionnaire orgSlug={ctx.org.slug} /> : null}
-      <QuestionnairesView orgSlug={ctx.org.slug} questionnaires={questionnaires} canCreate={canCreate} />
+      {questionnaires.length === 0 ? <QuestionnairesView orgSlug={ctx.org.slug} questionnaires={questionnaires} canCreate={canCreate} /> : null}
     </div>
   );
 }

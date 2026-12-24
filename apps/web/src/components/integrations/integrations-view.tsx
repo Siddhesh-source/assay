@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
+import { Badge, Button, PageHeader, SettingsSection, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
 import { useState, type ReactNode } from "react";
 import { formatDate } from "../../lib/format";
 import { AwsConnect } from "./aws-connect";
@@ -24,36 +24,32 @@ export function IntegrationsView({ orgSlug, canConnect, integrations, children }
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-h1 font-semibold">Integrations</h1>
-          <p className="text-body text-ink-muted">Systems Assay reads to test your controls, always read-only, and the Slack channel it posts alerts to.</p>
-        </div>
-        {canConnect && !open ? (
-          <Button variant="primary" onClick={() => setOpen({ resume: null })}>
-            Connect AWS account
-          </Button>
-        ) : null}
-      </div>
+      <PageHeader title="Integrations" description="The systems Assay reads to test your controls, always read-only, and the Slack channel it posts to." />
 
       {open ? (
         <AwsConnect key={open.resume?.id ?? "new"} orgSlug={orgSlug} resume={open.resume} onDone={() => setOpen(null)} />
       ) : null}
 
-      <section aria-labelledby="aws-heading" className="flex flex-col gap-3">
-        <h2 id="aws-heading" className="text-h2 font-semibold">
-          AWS accounts
-        </h2>
+      <SettingsSection
+        id="aws-heading"
+        title="AWS accounts"
+        description="Sign-in, encryption, public storage, logging and backups, through a role you create."
+        actions={
+          canConnect && !open ? (
+            <Button size="sm" onClick={() => setOpen({ resume: null })}>
+              Connect AWS account
+            </Button>
+          ) : null
+        }
+      >
         {integrations.length === 0 ? (
-          <Card className="px-6 py-8 text-center">
-            <p className="text-body text-ink-muted">
+          <p className="text-body text-ink-muted">
               {canConnect
                 ? "No AWS accounts yet. Connect one above to start testing."
                 : "No AWS accounts yet. An owner or admin can connect one."}
             </p>
-          </Card>
         ) : (
-          <Card>
+          <TableFrame>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -86,9 +82,9 @@ export function IntegrationsView({ orgSlug, canConnect, integrations, children }
                 ))}
               </TableBody>
             </Table>
-          </Card>
+          </TableFrame>
         )}
-      </section>
+      </SettingsSection>
       {children}
     </div>
   );
