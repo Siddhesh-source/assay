@@ -18,7 +18,7 @@ const ERRORS: Record<string, string> = {
   forbidden: "Your GitHub account can't access that installation, or your role here can't connect integrations.",
 };
 
-function NoticeBanner({ notice }: { notice: GitHubNotice }) {
+export function GitHubNoticeBanner({ notice }: { notice: GitHubNotice }) {
   if (!notice) return null;
   if (notice.kind === "error") return <Alert tone="critical">{ERRORS[notice.code] ?? "GitHub didn't finish connecting. Try again from here."}</Alert>;
   if (notice.kind === "connected") return <Alert tone="success">GitHub is connected. The first scan has started.</Alert>;
@@ -40,7 +40,7 @@ export function GitHubSection({ orgSlug, canConnect, configured, installs, notic
         </h2>
         {installs.length > 0 ? install : null}
       </div>
-      <NoticeBanner notice={notice} />
+      <GitHubNoticeBanner notice={notice} />
       {installs.length === 0 ? (
         <Card className="flex flex-col items-center gap-4 px-6 py-8 text-center">
           <p className="text-body text-ink-muted">

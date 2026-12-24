@@ -64,7 +64,7 @@ describe("OverviewView", () => {
   it("guides a new org to connect, or to ask an admin", () => {
     const { unmount } = view({ integrations: 0, lastRunAt: null });
     expect(screen.getByRole("heading", { name: "Nothing connected yet." })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Connect a system" }).getAttribute("href")).toBe("/acme/settings/integrations");
+    expect(screen.getByRole("link", { name: "Connect a system" }).getAttribute("href")).toBe("/acme/setup");
     unmount();
     view({ integrations: 0, lastRunAt: null }, false);
     expect(screen.queryByRole("link", { name: "Connect a system" })).toBeNull();

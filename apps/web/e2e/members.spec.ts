@@ -25,6 +25,8 @@ test("sign in, create org, invite, accept in a second browser, change role", asy
   await expect(ownerPage.getByLabel("Address")).toHaveValue(slug);
   await expect(ownerPage.getByText(`assay.app/${slug} is available.`)).toBeVisible();
   await ownerPage.getByRole("button", { name: "Create organisation" }).click();
+  await expect(ownerPage).toHaveURL(new RegExp(`/${slug}/setup$`));
+  await ownerPage.getByRole("link", { name: "Invite your team" }).click();
   await expect(ownerPage).toHaveURL(new RegExp(`/${slug}/settings/members$`));
   await expect(ownerPage.getByTestId(`member-${owner}`)).toContainText("Owner");
   await expect(ownerPage.getByText("No pending invites.")).toBeVisible();

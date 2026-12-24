@@ -2,11 +2,12 @@ import { getSlackChannel } from "@assay/alerts";
 import { can } from "@assay/auth";
 import { listIntegrations } from "@assay/connectors";
 import type { Metadata } from "next";
-import { GitHubSection, type GitHubNotice } from "../../../../components/integrations/github-section";
-import { GoogleSection, type GoogleNotice } from "../../../../components/integrations/google-section";
+import { GitHubSection } from "../../../../components/integrations/github-section";
+import { GoogleSection } from "../../../../components/integrations/google-section";
 import { IntegrationsView } from "../../../../components/integrations/integrations-view";
 import { SlackSection } from "../../../../components/integrations/slack-section";
-import { stackLinkFor } from "../../../../lib/server/aws";
+import { githubNotice, googleNotice } from "../../../../lib/connect-notices";
+import { awsRow } from "../../../../lib/server/integration-rows";
 import { githubApp } from "../../../../lib/server/github";
 import { canSealSecrets, googleWorkspaceClient } from "../../../../lib/server/google";
 import { getSessionContext } from "../../../../lib/server/session";
@@ -14,20 +15,6 @@ import { getSessionContext } from "../../../../lib/server/session";
 export const metadata: Metadata = { title: "Integrations" };
 
 type Props = { params: Promise<{ org: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
-
-/** The ?github= query GitHub's callback sends back. */
-function githubNotice(query: Record<string, string | string[] | undefined>): GitHubNotice {
-  const value = typeof query.github === "string" ? query.github : null;
-  if (value === "connected" || value === "requested") return { kind: value };
-  if (value === "error") return { kind: "error", code: typeof query.code === "string" ? query.code : "unknown" };
-  return null;
-}
-
-function googleNotice(query: Record<string, string | string[] | undefined>): GoogleNotice {
-  if (query.google === "connected") return { kind: "connected" };
-  if (query.google === "error") return { kind: "error", code: typeof query.code === "string" ? query.code : "unknown" };
-  return null;
-}
 
 export default async function IntegrationsPage({ params, searchParams }: Props) {
   const { org: slug } = await params;
@@ -39,18 +26,7 @@ export default async function IntegrationsPage({ params, searchParams }: Props) 
     <IntegrationsView
       orgSlug={ctx.org.slug}
       canConnect={canConnect}
-      integrations={integrations
-        .filter((i) => i.kind === "aws")
-        .map((i) => ({
-          id: i.id,
-          kind: i.kind,
-          accountId: i.accountId,
-          status: i.status,
-          externalId: i.externalId,
-          verifiedAt: i.verifiedAt,
-          lastError: i.lastError ?? null,
-          stackLink: stackLinkFor(i),
-        }))}
+      integrations={integrations.filter((i) => i.kind === "aws").map(awsRow)}
     >
       <GitHubSection
         orgSlug={ctx.org.slug}

@@ -15,7 +15,7 @@ export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: P
       <Empty
         title="Nothing connected yet."
         body={canConnect ? "Connect AWS, GitHub or Google Workspace and Assay runs its first checks within minutes." : "An owner or admin connects your systems; the first checks run within minutes."}
-        action={canConnect ? { href: `/${orgSlug}/settings/integrations`, label: "Connect a system" } : null}
+        action={canConnect ? { href: `/${orgSlug}/setup`, label: "Connect a system" } : null}
       />
     );
   }

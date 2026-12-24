@@ -19,6 +19,12 @@ const ERRORS: Record<string, string> = {
   forbidden: "Your role here can't connect integrations.",
 };
 
+export function GoogleNoticeBanner({ notice }: { notice: GoogleNotice }) {
+  if (!notice) return null;
+  if (notice.kind === "connected") return <Alert tone="success">Google Workspace is connected. The first scan has started.</Alert>;
+  return <Alert tone="critical">{ERRORS[notice.code] ?? "Google Workspace didn't finish connecting. Try again from here."}</Alert>;
+}
+
 export function GoogleSection({ orgSlug, canConnect, configured, workspaces, notice }: Props) {
   const connect =
     canConnect && configured ? (
@@ -35,8 +41,7 @@ export function GoogleSection({ orgSlug, canConnect, configured, workspaces, not
         </h2>
         {workspaces.length > 0 ? connect : null}
       </div>
-      {notice?.kind === "connected" ? <Alert tone="success">Google Workspace is connected. The first scan has started.</Alert> : null}
-      {notice?.kind === "error" ? <Alert tone="critical">{ERRORS[notice.code] ?? "Google Workspace didn't finish connecting. Try again from here."}</Alert> : null}
+      <GoogleNoticeBanner notice={notice} />
       {workspaces.length === 0 ? (
         <Card className="flex flex-col items-center gap-4 px-6 py-8 text-center">
           <p className="text-body text-ink-muted">

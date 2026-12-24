@@ -5,7 +5,7 @@ import { z } from "zod";
  * Signed, expiring state for a third-party redirect (GitHub install, Google consent). It ties the
  * callback to the org and user that started it; the callback still checks the session matches.
  */
-const State = z.object({ purpose: z.string(), orgId: z.uuid(), slug: z.string(), userId: z.string(), exp: z.number().int(), nonce: z.string() });
+const State = z.object({ purpose: z.string(), orgId: z.uuid(), slug: z.string(), userId: z.string(), exp: z.number().int(), nonce: z.string(), /** Where to come back to; the integrations page when absent. */ from: z.enum(["setup"]).optional() });
 export type ConnectState = z.infer<typeof State>;
 
 const TTL_MS = 15 * 60_000;

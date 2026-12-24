@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getFinding, listFindings } from "./findings";
 import { evidenceStreak, getReadiness } from "./readiness";
+import { getScanProgress } from "./scan";
 
 let testDb: TestDatabase;
 const storage = createMemoryStorage();
@@ -203,5 +204,21 @@ describe("getFinding", () => {
 
     expect((await getFinding(orgId, id, null))?.observed).toEqual({ status: "unavailable", reason: "The evidence store isn't configured on this server." });
     expect(await getFinding(await org(), id, storage)).toBeNull();
+  });
+});
+
+describe("getScanProgress", () => {
+  it("lists every check by connector, and words a failure as what is wrong", async () => {
+    const orgId = await org();
+    const before = await getScanProgress(orgId);
+    expect(before.map((c) => [c.kind, c.ran, c.lines.length])).toEqual([["aws", 0, 8], ["github", 0, 6], ["google", 0, 4]]);
+    const github = await integration(orgId, "github");
+    await run(orgId, github, "GH-06", "fail", daysAgo(0));
+    await run(orgId, github, "GH-03", "pass", daysAgo(0));
+    await run(orgId, github, "GH-04", "not_applicable", daysAgo(0));
+    const scan = (await getScanProgress(orgId))[1];
+    expect(scan).toMatchObject({ kind: "github", ran: 3, passing: 1, failing: 1 });
+    expect(scan?.lines.find((l) => l.id === "GH-06")).toEqual({ id: "GH-06", status: "fail", text: "Secret scanning is off" });
+    expect(scan?.lines.find((l) => l.id === "GH-03")?.text).toBe("Force pushes to default branch blocked");
   });
 });

@@ -7,5 +7,5 @@ import { requireSignedIn } from "../lib/server/session";
 export default async function HomePage() {
   const { user } = await requireSignedIn("/");
   const [first] = await listUserOrgs(getGlobalDb(), user.id);
-  redirect(first ? `/${first.org.slug}/settings/members` : "/onboarding/org");
+  redirect(first ? `/${first.org.slug}/overview` : "/onboarding/org");
 }
