@@ -20,7 +20,7 @@ describe("ChainDemo", () => {
 
   it("breaks the changed record and every one after it, and mends when it's put back", async () => {
     render(<ChainDemo records={SAMPLE_RECORDS} hashes={hashes} />);
-    fireEvent.change(screen.getByLabelText("Record 42"), { target: { value: "Bucket invoices blocks public access: pass" } });
+    fireEvent.change(screen.getByLabelText("Record 42"), { target: { value: "Invoices bucket is private: pass" } });
     await waitFor(() => expect(states()).toEqual(["verified", "broken", "broken", "broken", "broken"]));
     expect(screen.getByRole("status").textContent).toBe("Record 42 was changed. Nothing after it matches.");
     fireEvent.click(screen.getByRole("button", { name: "Put it back" }));

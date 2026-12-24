@@ -34,22 +34,25 @@ export function ChainDemo({ records, hashes }: { records: SampleRecord[]; hashes
         {records.map((r, i) => {
           const bad = broken !== -1 && i >= broken;
           return (
-            <li key={r.seq} data-testid={`sample-${r.seq}`} data-state={bad ? "broken" : "verified"} className="relative flex gap-4 pb-3">
-              {i < records.length - 1 ? <span aria-hidden className={cn("absolute top-6 bottom-0 left-3 w-px -translate-x-1/2", broken !== -1 && i + 1 >= broken ? "bg-critical" : "bg-pass")} /> : null}
-              <span className={cn("relative mt-2 flex size-6 shrink-0 items-center justify-center rounded-full border bg-surface", bad ? "border-critical text-critical" : "border-pass text-pass")}>
-                {bad ? <X aria-label="Broken" className="size-3.5" strokeWidth={2.5} /> : <Check aria-label="Verified" className="size-3.5" strokeWidth={2.5} />}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <input
-                  aria-label={`Record ${r.seq}`}
-                  value={texts[i]}
-                  maxLength={80}
-                  spellCheck={false}
-                  autoComplete="off"
-                  onChange={(e) => void change(texts.map((t, j) => (j === i ? e.target.value : t)))}
-                  className={cn("h-10 w-full rounded-control border border-line bg-surface px-3 text-body text-ink hover:border-ink-muted/40", focusRing)}
-                />
-                <span className={cn("pl-3 font-mono text-mono", bad ? "text-critical" : "text-ink-muted")}>{formatHash(current[i] ?? "")}</span>
+            <li key={r.seq} data-testid={`sample-${r.seq}`} data-state={bad ? "broken" : "verified"} className="relative pb-5 last:pb-0">
+              {i < records.length - 1 ? <span aria-hidden className={cn("absolute bottom-0 left-9 h-5 w-1 -translate-x-1/2", broken !== -1 && i + 1 >= broken ? "bg-critical/50" : "bg-plate-line")} /> : null}
+              <div className={cn("plate-surface relative flex items-center gap-4 rounded-control border border-plate-line py-3 pr-5 pl-4 max-sm:gap-2 max-sm:pr-3 text-on-plate shadow-panel transition-[filter,transform] duration-(--motion-settle-duration) ease-settle motion-reduce:transition-none", bad && "brightness-90 sepia-[.35] motion-safe:-rotate-[.4deg]")}>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-plate-line bg-plate-low/60 inset-shadow-xs">{bad ? <X aria-label="Broken" className="size-5" strokeWidth={2} /> : <Check aria-label="Verified" className="size-5" strokeWidth={2} />}</span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <input
+                    aria-label={`Record ${r.seq}`}
+                    value={texts[i]}
+                    maxLength={80}
+                    spellCheck={false}
+                    autoComplete="off"
+                    onChange={(e) => void change(texts.map((t, j) => (j === i ? e.target.value : t)))}
+                    className={cn("h-8 w-full rounded-control border border-transparent bg-transparent px-2 text-lead font-medium max-sm:text-body hover:border-plate-line hover:bg-plate/70 focus:bg-plate", focusRing)}
+                  />
+                  <span className="flex justify-between gap-3 px-2 font-mono text-mono">
+                    <span>#{r.seq}</span>
+                    <span className={bad ? "line-through" : undefined}>{formatHash(current[i] ?? "")}</span>
+                  </span>
+                </div>
               </div>
             </li>
           );

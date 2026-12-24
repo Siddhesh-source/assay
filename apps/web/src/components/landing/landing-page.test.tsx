@@ -12,7 +12,7 @@ describe("LandingPage", () => {
     const lists = ["AWS checks", "GitHub checks", "Google Workspace checks"].flatMap((name) => within(screen.getByRole("region", { name })).getAllByRole("listitem"));
     expect(lists).toHaveLength(tests.length);
     for (const id of SAMPLE_FAILING) expect(CATALOGUE.has(id), id).toBe(true);
-    expect(screen.getAllByText("Needs work")).toHaveLength(SAMPLE_FAILING.size);
+    expect(screen.getAllByText("Needs work")).toHaveLength(SAMPLE_FAILING.length);
   });
 
   it("has one h1 and sends people to sign in", () => {

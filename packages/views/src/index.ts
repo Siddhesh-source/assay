@@ -1,4 +1,5 @@
 // @assay/views: what the screens and the read API show. Reads only, always through withTenant.
+export { FAILING_HEADLINES } from "@assay/controls";
 export { CATALOGUE, FAMILIES, familiesOf, SEVERITY_RANK, type FamilyId, type TestMeta } from "./catalogue";
 export {
   FINDING_STATUSES,
