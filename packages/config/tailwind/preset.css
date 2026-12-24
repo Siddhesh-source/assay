@@ -22,10 +22,14 @@
 @theme inline {
   /* Colour (TDD "Colour tokens") */
   --color-bg: var(--bg);
+  --color-rail: var(--rail);
   --color-surface: var(--surface);
+  --color-band: var(--band);
+  --color-scrim: var(--scrim);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-pass: var(--pass);
@@ -43,7 +47,7 @@
   --color-plate-line: var(--plate-line);
   --color-on-plate: var(--on-plate);
 
-  /* Shape: 6 controls, 10 cards, 999 pills */
+  /* Shape: 8 controls, 12 panels, 999 pills */
   --radius-control: var(--shape-control);
   --radius-card: var(--shape-card);
   --radius-pill: var(--shape-pill);
@@ -55,31 +59,43 @@
   --shadow-overlay: var(--depth-overlay);
 
   /* Type: families come from next/font variables */
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  /* The same family, wider: headings read as stamped, not as a second voice. */
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display--font-variation-settings: "wdth" 112;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  /* The same family: headings differ by size, weight and tracking, not by a second voice. */
+  --font-display: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --text-hero: clamp(38px, 6.2vw, 84px);
-  --text-hero--line-height: 1.02;
-  --text-hero--letter-spacing: -0.025em;
-  --text-hero--font-weight: 600;
-  --text-display-xl: clamp(32px, 4vw, 52px);
-  --text-display-xl--line-height: 1.08;
-  --text-display-xl--letter-spacing: -0.02em;
-  --text-display-xl--font-weight: 600;
-  --text-display: 32px;
-  --text-display--line-height: 38px;
-  --text-display--letter-spacing: -0.015em;
-  --text-display--font-weight: 600;
+  --text-hero: clamp(40px, 6.4vw, 88px);
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.045em;
+  --text-hero--font-weight: 450;
+  --text-display-xl: clamp(32px, 4vw, 54px);
+  --text-display-xl--line-height: 1.06;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-xl--font-weight: 450;
+  --text-figure: 52px;
+  --text-figure--line-height: 52px;
+  --text-figure--letter-spacing: -0.045em;
+  --text-figure--font-weight: 450;
+  --text-display: 34px;
+  --text-display--line-height: 40px;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 450;
   --text-lead: 18px;
   --text-lead--line-height: 28px;
-  --text-h1: 26px;
-  --text-h1--line-height: 32px;
-  --text-h1--letter-spacing: -0.015em;
-  --text-h2: 17px;
-  --text-h2--line-height: 24px;
+  --text-h1: 28px;
+  --text-h1--line-height: 34px;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 450;
+  --text-h2: 16px;
+  --text-h2--line-height: 22px;
+  --text-h2--letter-spacing: -0.006em;
+  --text-h2--font-weight: 600;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 500;
+  --text-read: 15px;
+  --text-read--line-height: 24px;
   --text-body: 14px;
   --text-body--line-height: 20px;
   --text-dense: 13px;
@@ -116,12 +132,12 @@
     to { opacity: 0; }
   }
   @keyframes drawer-in {
-    from { transform: translateX(100%); }
+    from { transform: translateX(calc(100% + 24px)); }
     to { transform: translateX(0); }
   }
   @keyframes drawer-out {
     from { transform: translateX(0); }
-    to { transform: translateX(100%); }
+    to { transform: translateX(calc(100% + 24px)); }
   }
   @keyframes pop-in {
     from { opacity: 0; transform: scale(0.97); }

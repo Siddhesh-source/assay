@@ -21,7 +21,7 @@ export function Field({ id, label, hint, error, children, className, inline = fa
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cn(inline ? "flex items-center gap-2" : "flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className={inline ? "text-dense text-ink-muted" : "text-body font-medium text-ink"}>
+      <label htmlFor={id} className={inline ? "text-dense text-ink-muted max-sm:sr-only" : "text-body font-medium text-ink"}>
         {label}
       </label>
       {cloneElement(children, { id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}

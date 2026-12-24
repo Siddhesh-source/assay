@@ -7,6 +7,7 @@ import {
   DrawerTrigger,
   HashChip,
   Kbd,
+  Proof,
   Ring,
   SeverityDot,
   Sparkline,
@@ -19,6 +20,7 @@ import {
   TableRow,
   ThemeScope,
   Tooltip,
+  UnifiedDiff,
   type BadgeTone,
   type Theme,
 } from "@assay/ui";
@@ -35,11 +37,14 @@ const THEMES: readonly Theme[] = ["light", "dark"];
 
 // Static class names so Tailwind can see every swatch.
 const SWATCHES = [
+  { token: "rail", className: "bg-rail" },
   { token: "bg", className: "bg-bg" },
   { token: "surface", className: "bg-surface" },
+  { token: "band", className: "bg-band" },
   { token: "ink", className: "bg-ink" },
   { token: "ink-muted", className: "bg-ink-muted" },
   { token: "line", className: "bg-line" },
+  { token: "line-strong", className: "bg-line-strong" },
   { token: "accent", className: "bg-accent" },
   { token: "pass", className: "bg-pass" },
   { token: "warn", className: "bg-warn" },
@@ -94,7 +99,7 @@ export default function DesignPage() {
     <main className="min-h-dvh bg-bg text-ink">
       <header className="border-b border-line px-8 py-10">
         <p className="font-mono text-mono text-ink-muted">packages/ui</p>
-        <h1 className="mt-2 font-display text-display">The quiet ledger</h1>
+        <h1 className="mt-2 font-display text-display">Assay design system</h1>
         <p className="mt-2 max-w-160 text-body text-ink-muted">
           Every primitive, in light and dark. Values come from tokens.css: change a token there, never a component.
         </p>
@@ -108,7 +113,7 @@ export default function DesignPage() {
             aria-label={`${theme} theme`}
             className="flex flex-col gap-10 px-8 py-10 xl:even:border-l xl:even:border-line"
           >
-            <p className="text-dense font-medium tracking-wide text-ink-muted uppercase">{theme}</p>
+            <p className="text-h2">{theme === "light" ? "Light" : "Dark"}</p>
             <Showcase />
           </ThemeScope>
         ))}
@@ -122,11 +127,13 @@ function Showcase() {
     <>
       <Section title="Type">
         <div className="flex flex-col gap-3">
-          <p className="font-display text-display">No open findings.</p>
-          <p className="text-h1 font-semibold">Overview</p>
-          <p className="text-h2 font-semibold">Access control · CC6</p>
+          <p className="font-display text-figure tabular-nums">5/8</p>
+          <p className="font-display text-display">Bucket can be made public</p>
+          <p className="font-display text-h1">3 of 8 checks need work</p>
+          <p className="text-title">Database storage isn&apos;t encrypted</p>
+          <p className="text-h2">Also waiting on you</p>
           <p className="text-body">Your last scan was 12 minutes ago. 17 of 20 controls are passing.</p>
-          <p className="text-dense text-ink-muted">Dense 13/18 for tables and criteria ids · 1,204 records</p>
+          <p className="text-dense text-ink-muted">Dense 13/18 for tables and notes</p>
           <p className="font-mono text-mono text-ink-muted">arn:aws:iam::123456789012:role/AssayReadOnly</p>
         </div>
       </Section>
@@ -171,6 +178,18 @@ function Showcase() {
             </Badge>
           ))}
         </div>
+      </Section>
+
+      <Section title="Proof">
+        <Proof className="rounded-card p-5">
+          <UnifiedDiff
+            label="Example change"
+            rows={[
+              { kind: "row", left: { no: 5, text: "block_public_acls = false", kind: "del" }, right: { no: 5, text: "block_public_acls = true", kind: "add" } },
+              { kind: "row", left: null, right: { no: 6, text: "block_public_policy = true", kind: "add" } },
+            ]}
+          />
+        </Proof>
       </Section>
 
       <Section title="Kbd">

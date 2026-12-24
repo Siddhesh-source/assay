@@ -11,69 +11,81 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #eef1f3;
+  --bg: #f8f6f1;
+  --rail: #f1eee6;
   --surface: #ffffff;
-  --ink: #0f1a20;
-  --ink-muted: #4e5c64;
-  --line: #d9e0e4;
-  --accent: #0b5c73;
+  --band: #f4f1ea;
+  --ink: #1b1a17;
+  --ink-muted: #645f55;
+  --line: #e5e0d5;
+  --line-strong: #cbc4b5;
+  --accent: #0d5c63;
   --on-accent: #ffffff;
-  --pass: #1b7547;
-  --warn: #8f5400;
-  --critical: #b8321f;
-  --depth-raised: 0 1px 2px rgb(15 26 32 / 0.07);
-  --depth-primary: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(8 48 61 / 0.35);
-  --depth-panel: 0 1px 2px rgb(15 26 32 / 0.05), 0 16px 40px -24px rgb(15 26 32 / 0.28);
-  --depth-overlay: 0 24px 64px -16px rgb(15 26 32 / 0.32), 0 2px 8px rgb(15 26 32 / 0.08);
+  --pass: #17704a;
+  --warn: #855000;
+  --critical: #b03a20;
+  --scrim: rgb(40 32 18 / 0.38);
+  --depth-raised: 0 1px 1px rgb(60 48 28 / 0.05);
+  --depth-primary: 0 1px 2px rgb(27 26 23 / 0.24);
+  --depth-panel: 0 1px 2px rgb(60 48 28 / 0.04), 0 8px 24px -16px rgb(60 48 28 / 0.14);
+  --depth-overlay: 0 32px 72px -20px rgb(40 32 18 / 0.36), 0 4px 16px rgb(40 32 18 / 0.08);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1216;
-  --surface: #121b20;
-  --ink: #e6ecef;
-  --ink-muted: #94a3ab;
-  --line: #26343c;
-  --accent: #6fc3db;
-  --on-accent: #08161c;
-  --pass: #4cc38a;
-  --warn: #e5a23c;
-  --critical: #ff7a66;
-  --depth-raised: 0 1px 2px rgb(0 0 0 / 0.3);
-  --depth-primary: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.4);
-  --depth-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -24px rgb(0 0 0 / 0.7);
-  --depth-overlay: 0 24px 64px -16px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4);
+  --bg: #0f0e0c;
+  --rail: #0a0908;
+  --surface: #1b1916;
+  --band: #24211d;
+  --ink: #f4f0e7;
+  --ink-muted: #aba497;
+  --line: #322e28;
+  --line-strong: #4d483f;
+  --accent: #83cbc6;
+  --on-accent: #0b1d1c;
+  --pass: #6fcf9a;
+  --warn: #e9b25c;
+  --critical: #ff8a70;
+  --scrim: rgb(0 0 0 / 0.62);
+  --depth-raised: 0 1px 1px rgb(0 0 0 / 0.3);
+  --depth-primary: 0 1px 2px rgb(0 0 0 / 0.5);
+  --depth-panel: inset 0 1px 0 rgb(255 250 240 / 0.03), 0 8px 24px -16px rgb(0 0 0 / 0.6);
+  --depth-overlay: 0 32px 72px -20px rgb(0 0 0 / 0.85), 0 4px 16px rgb(0 0 0 / 0.4);
 }
 
 /* System default: dark when the OS asks and nothing pinned the theme. Keep in step with [data-theme="dark"]. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0b1216;
-    --surface: #121b20;
-    --ink: #e6ecef;
-    --ink-muted: #94a3ab;
-    --line: #26343c;
-    --accent: #6fc3db;
-    --on-accent: #08161c;
-    --pass: #4cc38a;
-    --warn: #e5a23c;
-    --critical: #ff7a66;
-    --depth-raised: 0 1px 2px rgb(0 0 0 / 0.3);
-    --depth-primary: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.4);
-    --depth-panel: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -24px rgb(0 0 0 / 0.7);
-    --depth-overlay: 0 24px 64px -16px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4);
+    --bg: #0f0e0c;
+    --rail: #0a0908;
+    --surface: #1b1916;
+    --band: #24211d;
+    --ink: #f4f0e7;
+    --ink-muted: #aba497;
+    --line: #322e28;
+    --line-strong: #4d483f;
+    --accent: #83cbc6;
+    --on-accent: #0b1d1c;
+    --pass: #6fcf9a;
+    --warn: #e9b25c;
+    --critical: #ff8a70;
+    --scrim: rgb(0 0 0 / 0.62);
+    --depth-raised: 0 1px 1px rgb(0 0 0 / 0.3);
+    --depth-primary: 0 1px 2px rgb(0 0 0 / 0.5);
+    --depth-panel: inset 0 1px 0 rgb(255 250 240 / 0.03), 0 8px 24px -16px rgb(0 0 0 / 0.6);
+    --depth-overlay: 0 32px 72px -20px rgb(0 0 0 / 0.85), 0 4px 16px rgb(0 0 0 / 0.4);
   }
 }
 
 :root {
-  /* The touchstone: the dark stone assayers rub metal on. The same in both themes; a few surfaces only:
-     the logo, the landing page, sign-in and the overview's readiness plate. */
-  --stone: #10242c;
-  --on-stone: #eaf0f2;
-  --on-stone-muted: #a3b7bf;
-  --stone-line: #2a4650;
-  --stone-deep: #0a181e;
+  /* The touchstone: the dark stone assayers rub metal on. The same in both themes. In the app it is the
+     ground for proof (a proposed change, what a check saw); outside it, the logo, landing page and sign-in. */
+  --stone: #152e2c;
+  --on-stone: #f3f0e8;
+  --on-stone-muted: #a9bdb6;
+  --stone-line: #2f4d49;
+  --stone-deep: #0d1f1e;
   --metal: #e2b659;
   --metal-bright: #f6dfa4;
   /* Evidence records on the landing page: stamped plates of silver. */
@@ -96,8 +108,8 @@
   --space-16: 64px;
 
   /* Shape */
-  --shape-control: 6px;
-  --shape-card: 10px;
+  --shape-control: 8px;
+  --shape-card: 12px;
   --shape-pill: 999px;
 
   /* Motion */

@@ -18,7 +18,7 @@ describe("Button", () => {
       </Button>,
     );
     const button = screen.getByRole("button", { name: "Approve" });
-    expect(button.className).toContain("bg-accent");
+    expect(button.className).toContain("bg-ink");
     expect(button.className).toContain("h-8");
   });
 

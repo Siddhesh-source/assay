@@ -28,7 +28,7 @@ export function SplitDiff({ rows, label, className }: SplitDiffProps) {
         <tbody>
           {rows.map((row, i) =>
             row.kind === "gap" ? (
-              <tr key={i} className="bg-bg text-ink-muted">
+              <tr key={i} className="bg-ink/5 text-ink-muted">
                 <td colSpan={4} className="px-3 py-1 text-dense">
                   {row.lines} unchanged {row.lines === 1 ? "line" : "lines"}
                 </td>
@@ -47,7 +47,7 @@ export function SplitDiff({ rows, label, className }: SplitDiffProps) {
 }
 
 function Cell({ cell, divider = false }: { cell: SplitDiffCell; divider?: boolean }) {
-  const tone = cell?.kind === "add" ? "bg-pass/10" : cell?.kind === "del" ? "bg-critical/10" : cell ? "" : "bg-bg";
+  const tone = cell?.kind === "add" ? "bg-pass/10" : cell?.kind === "del" ? "bg-critical/10" : cell ? "" : "bg-ink/4";
   const sign = cell?.kind === "add" ? "+" : cell?.kind === "del" ? "-" : " ";
   return (
     <>
