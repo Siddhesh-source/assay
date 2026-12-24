@@ -28,10 +28,13 @@ const routes: Record<string, Route> = {
   "GET /orgs/acme": { body: { two_factor_requirement_enabled: false } },
   "GET /orgs/acme/members?filter=2fa_disabled&per_page=100": { body: [{ login: "zed" }, { login: "amy" }] },
   "GET /installation/repositories?per_page=100": {
-    body: { repositories: [repo("web", { security_and_analysis: { secret_scanning: { status: "enabled" } } })] },
+    body: { repositories: [repo("web")] },
     headers: { link: '<https://api.github.com/installation/repositories?per_page=100&page=2>; rel="next"' },
   },
   "GET /installation/repositories?per_page=100&page=2": { body: { repositories: [repo("api")] } },
+  // The real list has no security_and_analysis; only each repository's own page does.
+  "GET /repos/acme/api": { status: 403, body: { message: "Resource not accessible by integration" } },
+  "GET /repos/acme/web": { body: repo("web", { security_and_analysis: { secret_scanning: { status: "enabled" } } }) },
   // api: no protection, rulesets block force pushes and need 2 approvals; alerts refused.
   "GET /repos/acme/api/branches/main/protection": { status: 404, body: { message: "Branch not protected" } },
   "GET /repos/acme/api/rules/branches/main?per_page=100": { body: [{ type: "non_fast_forward" }, { type: "pull_request", parameters: { required_approving_review_count: 2 } }] },
@@ -79,7 +82,10 @@ describe("snapshotGitHub", () => {
         { number: 10, author: "bo", mergedAt: daysAgo(3), approvedBy: ["bo"] },
       ],
     });
-    expect(snap.unreadable).toEqual([{ scope: "acme/api:vulnerability-alerts", status: 403 }]);
+    expect(snap.unreadable).toEqual([
+      { scope: "acme/api:vulnerability-alerts", status: 403 },
+      { scope: "acme/api:settings", status: 403 },
+    ]);
     expect(calls.some((c) => c.url.includes("/pulls/3/"))).toBe(false);
     expect(calls.every((c) => c.auth === "Bearer ghs_test")).toBe(true);
     expect(JSON.stringify(snap)).not.toContain("ghs_test");

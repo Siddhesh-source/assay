@@ -46,6 +46,7 @@ const fakeGitHub: typeof fetch = async (input, init) => {
     "/orgs/acme": () => json({ two_factor_requirement_enabled: true }),
     "/orgs/acme/members?filter=2fa_disabled&per_page=100": () => json([]),
     "/installation/repositories?per_page=100": () => json({ repositories: [{ full_name: "acme/api", archived: false, private: true, default_branch: "main" }] }),
+    "/repos/acme/api": () => json({ full_name: "acme/api", security_and_analysis: { secret_scanning: { status: "disabled" } } }),
     "/repos/acme/api/branches/main/protection": () => json({ message: "Branch not protected" }, 404),
     "/repos/acme/api/rules/branches/main?per_page=100": () => json([]),
     "/repos/acme/api/vulnerability-alerts": () => new Response(null, { status: 404 }),

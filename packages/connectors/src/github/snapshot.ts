@@ -21,7 +21,8 @@ async function optional<T>(scope: string, unreadable: Unreadable, read: () => Pr
   }
 }
 
-type RawRepo = { full_name: string; archived: boolean; private: boolean; default_branch: string; security_and_analysis?: { secret_scanning?: { status?: string } } | null };
+type RawRepo = { full_name: string; archived: boolean; private: boolean; default_branch: string };
+type RepoSettings = { security_and_analysis?: { secret_scanning?: { status?: string } } | null };
 type RawRule = { type: string; parameters?: { required_approving_review_count?: number } };
 type RawPull = { number: number; user: { login: string } | null; merged_at: string | null; updated_at: string };
 
@@ -69,7 +70,9 @@ async function readRepo(fetchFn: Fetch, token: string, repo: RawRepo, since: Dat
     items.push({ number: p.number, author: p.user?.login ?? "ghost", mergedAt: new Date(p.merged_at ?? "").toISOString(), approvedBy });
   }
 
-  const scanning = repo.security_and_analysis?.secret_scanning?.status;
+  // Only the repository's own page has this: the installation's list leaves it out.
+  const settings = await optional(`${repo.full_name}:settings`, unreadable, () => gh(fetchFn, token, base));
+  const scanning = (settings?.body as RepoSettings | undefined)?.security_and_analysis?.secret_scanning?.status;
   return {
     fullName: repo.full_name,
     archived: repo.archived,
