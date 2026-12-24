@@ -4,8 +4,6 @@
 identity systems, tests them every hour, keeps tamper-evident proof of every result,
 and drafts the fix when something is wrong. A person approves; Assay re-tests.
 
-[![CI](https://github.com/Siddhesh-source/assay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Siddhesh-source/assay/actions/workflows/ci.yml)
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/07-overview.png">
   <img alt="The readiness overview: the most urgent finding, checks passing, and control families" src="screenshots/light/07-overview.png">

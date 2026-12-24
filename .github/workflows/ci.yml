@@ -1,9 +1,8 @@
 name: CI
 
+# Pull requests only: main is protected, so everything on it has already passed here.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
