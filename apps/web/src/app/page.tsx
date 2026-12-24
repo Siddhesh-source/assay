@@ -1,5 +1,5 @@
 import { listUserOrgs } from "@assay/auth";
-import { CATALOGUE } from "@assay/views";
+import { CATALOGUE, FAILING_HEADLINES } from "@assay/views";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createHash } from "node:crypto";
@@ -19,7 +19,7 @@ export default async function HomePage() {
   const signedIn = await getSignedIn();
   if (!signedIn) {
     const hashes = await chainHashes(SAMPLE_RECORDS, SAMPLE_GENESIS, (text) => createHash("sha256").update(text).digest("hex"));
-    return <LandingPage tests={[...CATALOGUE.values()]} hashes={hashes} />;
+    return <LandingPage tests={[...CATALOGUE.values()]} headlines={FAILING_HEADLINES} hashes={hashes} />;
   }
   const [first] = await listUserOrgs(getGlobalDb(), signedIn.user.id);
   redirect(first ? `/${first.org.slug}/overview` : "/onboarding/org");
