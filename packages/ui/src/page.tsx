@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { cn } from "./cn";
+import { Streak } from "./streak";
 
 export type PageHeaderProps = {
   title: ReactNode;
@@ -48,10 +49,11 @@ export function Section({ id, title, description, actions, children, className }
 }
 
 /** One setting per row: what it is on the left, the controls on the right, a rule between rows. */
-export function SettingsSection({ id, title, description, actions, children, className }: SectionProps) {
+export function SettingsSection({ id, title, description, actions, mark, children, className }: SectionProps & { /** A logo above the title. */ mark?: ReactNode }) {
   return (
     <section aria-labelledby={id} className={cn("grid gap-x-10 gap-y-5 border-t border-line pt-8 xl:grid-cols-[17rem_minmax(0,1fr)]", className)}>
       <div className="flex flex-col items-start gap-3">
+        {mark}
         <div className="flex flex-col gap-1.5">
           <h2 id={id} className="text-h2 font-semibold">
             {title}
@@ -70,10 +72,17 @@ type EmptyStateProps = { title: ReactNode; children?: ReactNode; action?: ReactN
 /** What belongs here, why it's empty, and the one thing to do about it. */
 export function EmptyState({ title, children, action, className }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-start gap-1.5 border-y border-line py-10", className)}>
-      <p className="text-h2 font-semibold">{title}</p>
-      {children ? <p className="max-w-160 text-body text-ink-muted">{children}</p> : null}
-      {action ? <div className="mt-3">{action}</div> : null}
+    <div className={cn("flex items-center gap-6 border-y border-line py-10 max-sm:flex-col max-sm:items-start", className)}>
+      <div aria-hidden className="flex w-28 shrink-0 -rotate-6 flex-col gap-1.5 rounded-card bg-stone px-4 py-5 shadow-panel">
+        {[4, 9, 14].map((seed) => (
+          <Streak key={seed} short seed={seed} tone="empty" />
+        ))}
+      </div>
+      <div className="flex flex-col items-start gap-1.5">
+        <p className="text-h2 font-semibold">{title}</p>
+        {children ? <p className="max-w-160 text-body text-ink-muted">{children}</p> : null}
+        {action ? <div className="mt-3">{action}</div> : null}
+      </div>
     </div>
   );
 }

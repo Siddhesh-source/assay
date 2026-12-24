@@ -56,6 +56,10 @@ export function Sparkline({ values, label, width = 112, height = 24, tone = "mut
   return (
     <svg role="img" aria-label={sparklineSummary(label, values)} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={cn("shrink-0 overflow-visible", className)}>
       <line x1={0} x2={width} y1={height - 1} y2={height - 1} strokeWidth={1} className="stroke-line" />
+      {segments.filter((points) => points.includes(" ")).map((points) => {
+        const [first, last] = [points.split(",")[0], points.split(" ").at(-1)?.split(",")[0]];
+        return <polygon key={`area-${points}`} points={`${first},${height - 1} ${points} ${last},${height - 1}`} className={cn(fillClass[tone], "opacity-10")} />;
+      })}
       {segments.map((points) =>
         points.includes(" ") ? (
           <polyline key={points} points={points} fill="none" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={strokeClass[tone]} />

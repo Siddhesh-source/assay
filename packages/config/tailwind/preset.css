@@ -36,13 +36,22 @@
   --color-on-stone-muted: var(--on-stone-muted);
   --color-stone-line: var(--stone-line);
   --color-metal: var(--metal);
+  --color-metal-bright: var(--metal-bright);
+  --color-stone-deep: var(--stone-deep);
+  --color-plate: var(--plate);
+  --color-plate-low: var(--plate-low);
+  --color-plate-line: var(--plate-line);
+  --color-on-plate: var(--on-plate);
 
   /* Shape: 6 controls, 10 cards, 999 pills */
   --radius-control: var(--shape-control);
   --radius-card: var(--shape-card);
   --radius-pill: var(--shape-pill);
 
-  /* Depth: one shadow, overlays only */
+  /* Depth: controls sit on the page, panels above it, overlays above everything */
+  --shadow-raised: var(--depth-raised);
+  --shadow-primary: var(--depth-primary);
+  --shadow-panel: var(--depth-panel);
   --shadow-overlay: var(--depth-overlay);
 
   /* Type: families come from next/font variables */
@@ -91,7 +100,7 @@
   --animate-overlay-out: fade-out var(--motion-quick-duration) var(--motion-quick-easing);
   --animate-pop-in: pop-in var(--motion-quick-duration) var(--motion-quick-easing);
 
-  /* Landing page only: metal rubbed along the stone, left to right. */
+  /* Metal rubbed along the stone, left to right. */
   --animate-rub: rub 900ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
 
   @keyframes rub {

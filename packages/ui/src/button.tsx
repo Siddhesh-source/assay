@@ -17,12 +17,12 @@ export type ButtonProps = ComponentPropsWithRef<"button"> & {
 
 const base =
   "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer rounded-control font-medium select-none " +
-  "transition-colors duration-(--motion-instant-duration) ease-instant " +
+  "transition-[color,background-color,border-color,box-shadow,transform] duration-(--motion-instant-duration) ease-instant active:translate-y-px motion-reduce:active:translate-y-0 " +
   "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent/90 active:bg-accent/80",
-  secondary: "border border-line bg-surface text-ink hover:border-ink-muted/40 hover:bg-bg active:bg-ink/5",
+  primary: "bg-accent text-on-accent shadow-primary hover:bg-accent/90 active:bg-accent/80",
+  secondary: "border border-line bg-surface text-ink shadow-raised hover:border-ink-muted/40 hover:bg-bg active:bg-ink/5",
   ghost: "text-ink hover:bg-ink/5 active:bg-ink/10",
 };
 
