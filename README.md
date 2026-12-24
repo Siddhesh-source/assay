@@ -187,4 +187,4 @@ is [docs/tdd.md](docs/tdd.md), which still uses the working name *Tripwire*
 **Setup guides:** [database](docs/setup/local-database.md) · [email](docs/setup/email.md) ·
 [GitHub](docs/setup/github-app.md) · [AWS](docs/setup/aws.md) ·
 [Google Workspace](docs/setup/google-workspace.md) · [Slack](docs/setup/slack.md) ·
-[evals](docs/setup/evals.md)
+[evals](docs/setup/evals.md) · [deployment](docs/setup/deployment.md)
