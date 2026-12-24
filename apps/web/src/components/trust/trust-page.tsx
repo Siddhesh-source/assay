@@ -8,7 +8,7 @@ import { RequestReport } from "./request-report";
 export function TrustPage({ trust }: { trust: PublicTrust }) {
   const { controls, verified, policies } = trust;
   return (
-    <div className="min-h-dvh bg-surface">
+    <div className="min-h-dvh bg-bg">
       <main className="mx-auto flex w-full max-w-240 flex-col gap-12 px-5 py-12 sm:px-8 sm:py-20">
         <header className="flex flex-col gap-4">
           <p className="text-h2 font-semibold">{trust.name}</p>

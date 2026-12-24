@@ -16,9 +16,13 @@ export function QuestionnairesView({ orgSlug, questionnaires, canCreate }: { org
         <TableHeader>
           <TableRow>
             <TableHead>Questionnaire</TableHead>
-            <TableHead className="w-28">Questions</TableHead>
+            <TableHead numeric className="w-28 max-sm:hidden">
+              Questions
+            </TableHead>
             <TableHead className="w-44">Status</TableHead>
-            <TableHead className="w-32">Started</TableHead>
+            <TableHead numeric className="w-32 max-sm:hidden">
+              Started
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -26,16 +30,20 @@ export function QuestionnairesView({ orgSlug, questionnaires, canCreate }: { org
             const p = progressOf(q);
             return (
               <TableRow key={q.id}>
-                <TableCell className="max-w-96">
-                  <Link href={`/${orgSlug}/questionnaires/${q.id}`} className="block truncate text-body font-medium hover:underline">
+                <TableCell className="w-full max-w-0">
+                  <Link href={`/${orgSlug}/questionnaires/${q.id}`} className="block truncate text-body font-medium underline-offset-4 hover:underline">
                     {q.title}
                   </Link>
                 </TableCell>
-                <TableCell>{q.total}</TableCell>
+                <TableCell numeric className="max-sm:hidden">
+                  {q.total}
+                </TableCell>
                 <TableCell>
                   <Badge tone={p.tone}>{p.label}</Badge>
                 </TableCell>
-                <TableCell className="whitespace-nowrap text-ink-muted">{formatDate(q.createdAt)}</TableCell>
+                <TableCell numeric className="whitespace-nowrap text-ink-muted max-sm:hidden">
+                  {formatDate(q.createdAt)}
+                </TableCell>
               </TableRow>
             );
           })}

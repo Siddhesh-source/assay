@@ -65,7 +65,7 @@ export function PolicyMarkdown({ text, citations, evidenceBase }: { text: string
   const byId = new Map(citations.map((c) => [c.id, c]));
   const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   return (
-    <div className="flex flex-col gap-3 text-body leading-relaxed">
+    <div className="flex flex-col gap-3 text-read">
       {blocks.map((block, i) => {
         const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
         if (lines.every((l) => /^[-*]\s+/.test(l))) {

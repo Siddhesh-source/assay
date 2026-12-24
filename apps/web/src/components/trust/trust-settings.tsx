@@ -39,8 +39,8 @@ export function TrustSettingsForm({ orgSlug, orgName, saved }: { orgSlug: string
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-bg px-5 py-4">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-4 shadow-panel sm:px-6">
         <p className="flex items-center gap-3 text-body">
           <Badge tone={saved.published ? "pass" : "neutral"}>{saved.published ? "Public" : "Not public"}</Badge>
           {saved.published ? (
@@ -60,7 +60,7 @@ export function TrustSettingsForm({ orgSlug, orgName, saved }: { orgSlug: string
           {saved.published ? "Unpublish" : "Publish"}
         </Button>
       </div>
-      <form onSubmit={submit} className="flex max-w-160 flex-col gap-6" aria-label="Trust page">
+      <form onSubmit={submit} className="flex flex-col gap-6 rounded-card border border-line bg-surface p-5 shadow-panel sm:p-6 [&>*]:max-w-160" aria-label="Trust page">
         <Field id="trust-headline" label="Headline" hint={`Empty: "Security at ${orgName}"`}>
           <Input value={form.headline} maxLength={120} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
         </Field>

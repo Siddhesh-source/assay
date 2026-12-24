@@ -55,11 +55,13 @@ export function PoliciesView({ orgSlug, policies, acceptance = {}, canDraft }: P
           <TableHeader>
             <TableRow>
               <TableHead>Policy</TableHead>
-              <TableHead className="w-28">Criteria</TableHead>
-              <TableHead className="w-44">Status</TableHead>
-              <TableHead className="w-32">Updated</TableHead>
+              <TableHead className="w-44 max-lg:hidden">Criteria</TableHead>
+              <TableHead className="w-52 max-md:hidden">Status</TableHead>
+              <TableHead numeric className="w-32 max-md:hidden">
+                Updated
+              </TableHead>
               {canDraft ? (
-                <TableHead className="w-24">
+                <TableHead className="w-0">
                   <span className="sr-only">Actions</span>
                 </TableHead>
               ) : null}
@@ -72,26 +74,31 @@ export function PoliciesView({ orgSlug, policies, acceptance = {}, canDraft }: P
               const newerDraft = p.approvedVersion !== null && p.status !== "approved";
               return (
                 <TableRow key={p.key} data-testid={`policy-${p.key}`}>
-                  <TableCell className="max-w-96">
-                    <Link href={`/${orgSlug}/policies/${p.key}`} className="block truncate text-body font-medium hover:underline">
+                  <TableCell className="w-full max-w-0">
+                    <Link href={`/${orgSlug}/policies/${p.key}`} className="block text-body font-medium underline-offset-4 hover:underline md:truncate">
                       {p.title}
                     </Link>
-                    <span className="block truncate text-dense text-ink-muted">{p.purpose}</span>
+                    <span className="block text-dense text-ink-muted md:truncate">{p.purpose}</span>
+                    <span className="block pt-2 md:hidden">
+                      <Badge tone={status.tone}>{status.label}</Badge>
+                    </span>
                   </TableCell>
-                  <TableCell className="text-ink-muted">{p.criteria.join(", ")}</TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap text-ink-muted max-lg:hidden">{p.criteria.join(", ")}</TableCell>
+                  <TableCell className="max-md:hidden">
                     <Badge tone={status.tone}>{status.label}</Badge>
                     {p.latestVersion ? (
-                      <span className="mt-0.5 block text-dense text-ink-muted tabular-nums">
+                      <span className="mt-1 block whitespace-nowrap text-dense text-ink-muted tabular-nums">
                         Version {p.latestVersion}
                         {newerDraft ? `, version ${p.approvedVersion} approved` : ""}
                         {accepted ? `, accepted by ${accepted.accepted} of ${accepted.people}` : ""}
                       </span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{p.updatedAt ? formatDate(p.updatedAt) : "—"}</TableCell>
+                  <TableCell numeric className="whitespace-nowrap text-ink-muted max-md:hidden">
+                    {p.updatedAt ? formatDate(p.updatedAt) : "—"}
+                  </TableCell>
                   {canDraft ? (
-                    <TableCell>
+                    <TableCell className="text-right">
                       {p.status === "not_drafted" || p.status === "failed" ? (
                         <Button size="sm" variant="ghost" onClick={() => draft([p.key])} disabled={busy !== null} aria-label={`Draft ${p.title}`}>
                           {busy === p.key ? "Starting…" : "Draft"}

@@ -19,13 +19,13 @@ export default async function EvidencePage({ params, searchParams }: Props) {
   const p = parseEvidenceParams(await searchParams);
   const [page, blocks] = await Promise.all([listEvidence(ctx.org.id, filtersOf(p)), chainBlocks(ctx.org.id)]);
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       <PageHeader
         title="Evidence"
         description="Every test run, recorded in a hash chain. Open a record to see exactly what was checked."
         actions={
           ctx.role === "owner" || ctx.role === "admin" ? (
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild size="sm">
               <Link href={`/audit/${ctx.org.slug}`} prefetch={false}>
                 Preview the auditor portal
               </Link>
@@ -33,9 +33,9 @@ export default async function EvidencePage({ params, searchParams }: Props) {
           ) : null
         }
       />
-      <div className="grid items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_17.5rem]">
         <EvidenceExplorer orgSlug={ctx.org.slug} basePath={`/${ctx.org.slug}/evidence`} records={page.records} next={page.next} params={p} criteria={CRITERIA} tests={TEST_OPTIONS} actions={<ExportButtons orgSlug={ctx.org.slug} from={p.from} to={p.to} />} />
-        <aside aria-label="Evidence chain" className="xl:sticky xl:top-8">
+        <aside aria-label="Evidence chain" className="xl:sticky xl:top-9">
           <ChainView orgSlug={ctx.org.slug} blocks={blocks} canVerify={can(ctx.role, "ledger:verify")} />
         </aside>
       </div>

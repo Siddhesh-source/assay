@@ -5,18 +5,18 @@ import { PolicyMarkdown } from "./policy-markdown";
 /** An approved policy as an auditor reads it: the text, and the evidence each [En] points to. */
 export function PolicyReadonly({ doc, evidenceBase }: { doc: PolicyDocument; evidenceBase: string }) {
   return (
-    <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_17rem]">
-      <div className="flex max-w-180 flex-col gap-8">
+    <div className="grid items-start grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex flex-col gap-8 rounded-card border border-line bg-surface px-5 py-7 shadow-panel sm:px-10 sm:py-9">
         {doc.sections.map((s) => (
-          <section key={s.heading} className="flex flex-col gap-2">
+          <section key={s.heading} className="flex max-w-170 flex-col gap-2.5">
             <h2 className="text-h2 font-semibold">{s.heading}</h2>
             <PolicyMarkdown text={s.body_md} citations={doc.citations} evidenceBase={evidenceBase} />
           </section>
         ))}
       </div>
-      <aside aria-label="Evidence cited" className="xl:sticky xl:top-8">
-        <div className="flex flex-col gap-2 border-t border-line pt-4">
-          <h2 className="text-dense font-semibold">Evidence cited</h2>
+      <aside aria-label="Evidence cited" className="xl:sticky xl:top-9">
+        <div className="flex flex-col gap-2.5 rounded-card border border-line bg-surface p-5 shadow-panel">
+          <h2 className="text-body font-semibold">Evidence cited</h2>
           {doc.citations.length ? (
             <ol className="flex flex-col gap-2 text-dense">
               {doc.citations.map((c) => (

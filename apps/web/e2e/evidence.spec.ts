@@ -4,7 +4,7 @@ import { expect, test, type Browser } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { APP_DATABASE_URL, EVIDENCE_DIR } from "./env";
-import { emailedLink, expectAccessible, shoot, signIn } from "./helpers";
+import { emailedLink, expectAccessible, expectNoSidewaysScroll, shoot, signIn } from "./helpers";
 
 const run = Date.now().toString(36);
 const owner = `ledger-${run}@example.com`;
@@ -57,6 +57,9 @@ test("evidence: explore, verify, export; the auditor portal is read-only, audite
   await expect(ownerPage.getByTestId("record-6")).toContainText("AWS-05");
   await expectAccessible(ownerPage, "evidence explorer");
   await shoot(ownerPage, "evidence");
+  await ownerPage.setViewportSize({ width: 390, height: 844 });
+  await expectNoSidewaysScroll(ownerPage); // with records: an empty explorer always fits
+  await ownerPage.setViewportSize({ width: 1280, height: 720 });
   await ownerPage.getByRole("link", { name: "Open record 4" }).click();
   await expect(ownerPage).toHaveURL(new RegExp(`/${slug}/evidence\\?r=${rows[3]?.id}$`));
   await expect(ownerPage.getByLabel("Payload of record 4")).toContainText('"status": "fail"');

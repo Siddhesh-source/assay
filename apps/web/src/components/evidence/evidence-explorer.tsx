@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Drawer, EmptyState, Field, HashChip, Input, Select, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Badge, Button, cn, Drawer, EmptyState, Field, focusRing, HashChip, Input, Select, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import type { EvidenceRecord } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -44,9 +44,9 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
   const filtered = isFiltered(params);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end gap-3">
-        <Field id="evidence-criterion" label="Control" className="w-36">
+    <div className="flex flex-col gap-5">
+      <div className="grid grid-cols-2 items-end gap-3 md:flex md:flex-wrap">
+        <Field id="evidence-criterion" label="Control" className="max-md:col-span-2 md:w-34">
           <Select id="evidence-criterion" value={params.criterion ?? ""} onChange={(e) => filter({ criterion: e.target.value || null })}>
             <option value="">Any control</option>
             {criteria.map((c) => (
@@ -56,7 +56,7 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
             ))}
           </Select>
         </Field>
-        <Field id="evidence-test" label="Test" className="min-w-48 flex-1">
+        <Field id="evidence-test" label="Test" className="min-w-0 max-md:col-span-2 md:min-w-48 md:flex-1">
           <Select id="evidence-test" value={params.test ?? ""} onChange={(e) => filter({ test: e.target.value || null })}>
             <option value="">Any test</option>
             {tests.map((t) => (
@@ -66,13 +66,13 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
             ))}
           </Select>
         </Field>
-        <Field id="evidence-from" label="From" className="w-40">
+        <Field id="evidence-from" label="From" className="min-w-0 md:w-37">
           <Input id="evidence-from" type="date" value={params.from ?? ""} max={params.to ?? undefined} onChange={(e) => filter({ from: e.target.value || null })} />
         </Field>
-        <Field id="evidence-to" label="To" className="w-40">
+        <Field id="evidence-to" label="To" className="min-w-0 md:w-37">
           <Input id="evidence-to" type="date" value={params.to ?? ""} min={params.from ?? undefined} onChange={(e) => filter({ to: e.target.value || null })} />
         </Field>
-        {actions ? <div className="flex w-full">{actions}</div> : null}
+        {actions ? <div className="flex max-md:col-span-2 md:w-full">{actions}</div> : null}
       </div>
 
       {records.length === 0 ? (
@@ -94,11 +94,13 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
             <TableHeader>
               <TableRow>
                 <TableHead className="w-20">Seq</TableHead>
-                <TableHead>Recorded</TableHead>
                 <TableHead>Test</TableHead>
                 <TableHead>Result</TableHead>
-                <TableHead>Hash</TableHead>
+                <TableHead className="max-md:hidden">Hash</TableHead>
                 <TableHead className={WIDE}>Previous hash</TableHead>
+                <TableHead numeric className="max-md:hidden">
+                  Recorded
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -114,32 +116,36 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
                         e.preventDefault();
                         go({ r: r.id }, "push");
                       }}
-                      className="hover:underline"
+                      className={cn("inline-flex min-h-8 items-center rounded-sm font-medium underline-offset-4 hover:underline", focusRing)}
                     >
                       #{r.seq}
                     </Link>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{formatDateTime(r.recordedAt)}</TableCell>
-                  <TableCell className="max-w-72">
-                    <span className="block truncate">
-                      <span className="font-mono text-mono">{r.testId}</span> <span className="text-ink-muted">{r.testTitle}</span>
+                  <TableCell className="w-full max-w-0">
+                    <span className="block truncate font-medium">{r.testTitle}</span>
+                    <span className="block truncate text-ink-muted">
+                      <span className="font-mono text-mono">{r.testId}</span>
+                      <span className="md:hidden">, {formatDateTime(r.recordedAt)}</span>
                     </span>
                   </TableCell>
                   <TableCell>
                     <Badge tone={RUN_STATUS[r.status].tone}>{RUN_STATUS[r.status].label}</Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-md:hidden">
                     <HashChip hash={r.hash} label={`Record ${r.seq} hash`} />
                   </TableCell>
                   <TableCell className={WIDE}>
                     <HashChip hash={r.prevHash} label={`Record ${r.seq} previous hash`} />
+                  </TableCell>
+                  <TableCell numeric className="whitespace-nowrap text-ink-muted max-md:hidden">
+                    {formatDateTime(r.recordedAt)}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
           {next || params.before ? (
-            <nav aria-label="Evidence pages" className="flex justify-between border-t border-line px-3 py-2 text-dense">
+            <nav aria-label="Evidence pages" className="flex justify-between border-t border-line px-5 py-3 text-dense font-medium">
               {params.before ? (
                 <Link className="text-accent hover:underline" href={href({ before: null, r: null })}>
                   Newest records

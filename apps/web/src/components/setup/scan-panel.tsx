@@ -21,25 +21,25 @@ export function ScanPanel({ scan, connected }: { scan: ConnectorScan[]; connecte
   return (
     <section aria-labelledby="scan-heading" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="scan-heading" className="font-display text-h1 font-semibold">
+        <h2 id="scan-heading" className="font-display text-h1">
           Your first scan
         </h2>
         <p role="status" className="text-body text-ink-muted">
           {ran === 0 ? "Reading your settings. Results land here as they arrive; you can leave this page." : ran < total ? "Results are arriving." : "Every check has a result."}
         </p>
       </div>
-      <dl className="grid grid-cols-3 divide-x divide-line border-y border-line">
+      <dl className="grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-surface shadow-panel">
         <Count label={`of ${total} checks run`} value={ran} />
         <Count label="passing" value={sum((c) => c.passing)} />
         <Count label="need work" value={sum((c) => c.failing)} />
       </dl>
       {shown.map((c) => (
-        <div key={c.kind} data-testid={`scan-${c.kind}`}>
-          <div className="flex items-center justify-between gap-4 border-b border-line py-3">
+        <div key={c.kind} data-testid={`scan-${c.kind}`} className="overflow-hidden rounded-card border border-line bg-surface shadow-panel">
+          <div className="flex items-center justify-between gap-4 border-b border-line bg-band px-5 py-3">
             <h3 className="text-body font-semibold">{NAME[c.kind]}</h3>
             <Badge tone={c.ran === 0 ? "accent" : "neutral"}>{c.ran === 0 ? "Reading" : `${c.ran} of ${c.lines.length} checked`}</Badge>
           </div>
-          <ul className="flex flex-col divide-y divide-line border-b border-line">
+          <ul className="flex flex-col divide-y divide-line px-5">
             {c.lines.map((line) => (
               <Line key={line.id} line={line} />
             ))}
@@ -52,7 +52,7 @@ export function ScanPanel({ scan, connected }: { scan: ConnectorScan[]; connecte
 
 function Count({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col-reverse gap-0.5 px-5 py-4 first:pl-0">
+    <div className="flex flex-col-reverse gap-0.5 px-5 py-4">
       <dt className="text-dense text-ink-muted">{label}</dt>
       <dd className="font-display text-display">
         <CountUp value={value} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, DrawerContent, HashChip, Skeleton } from "@assay/ui";
+import { Alert, cn, DrawerContent, focusRing, HashChip, Proof, Skeleton } from "@assay/ui";
 import type { EvidencePayload } from "@assay/views";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../../lib/client/api";
@@ -71,15 +71,17 @@ export function PayloadDrawer({ orgSlug, recordId }: { orgSlug: string; recordId
         </dl>
 
         <section aria-labelledby="payload-heading" className="flex flex-col gap-2">
-          <h3 id="payload-heading" className="text-dense font-medium text-ink-muted">
+          <h3 id="payload-heading" className="text-h2">
             Payload
           </h3>
           {payload.status === "ok" ? (
             <>
               <p className="text-dense text-ink-muted">Matches the sha256 recorded in the ledger. Read-only.</p>
-              <pre tabIndex={0} aria-label={`Payload of record ${record.seq}`} className="max-h-[60vh] overflow-auto rounded-card border border-line bg-bg p-3 font-mono text-mono whitespace-pre">
-                {JSON.stringify(payload.json, null, 2)}
-              </pre>
+              <Proof className="overflow-hidden rounded-card">
+                <pre tabIndex={0} aria-label={`Payload of record ${record.seq}`} className={cn("max-h-[60vh] overflow-auto rounded-card p-5 font-mono text-mono whitespace-pre", focusRing)}>
+                  {JSON.stringify(payload.json, null, 2)}
+                </pre>
+              </Proof>
             </>
           ) : (
             <Alert tone="critical">{payload.reason}</Alert>

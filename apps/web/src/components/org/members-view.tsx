@@ -31,8 +31,8 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
               <TableRow>
                 <TableHead>Person</TableHead>
                 <TableHead>Role</TableHead>
-                <TableHead>Access ends</TableHead>
-                <TableHead>Joined</TableHead>
+                <TableHead className="max-md:hidden">Access ends</TableHead>
+                <TableHead className="max-md:hidden">Joined</TableHead>
                 {viewer.canManage ? <TableHead className="w-0"><span className="sr-only">Actions</span></TableHead> : null}
               </TableRow>
             </TableHeader>
@@ -41,16 +41,16 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
                 const manageable = viewer.canManage && canManageMember(viewer.role, m.role);
                 return (
                   <TableRow key={m.userId} data-testid={`member-${m.email}`}>
-                    <TableCell>
-                      <span className="font-medium">{m.name || m.email}</span>
-                      {m.userId === viewer.userId ? <span className="ml-2 text-ink-muted">(you)</span> : null}
-                      {m.name ? <span className="ml-2 text-ink-muted">{m.email}</span> : null}
+                    <TableCell className="max-md:w-full max-md:max-w-0">
+                      <span className="font-medium max-md:block max-md:truncate">{m.name || m.email}</span>
+                      {m.userId === viewer.userId ? <span className="whitespace-nowrap text-ink-muted md:ml-2">(you)</span> : null}
+                      {m.name ? <span className="block truncate text-ink-muted">{m.email}</span> : null}
                     </TableCell>
                     <TableCell>
                       <Badge>{ROLE_LABEL[m.role]}</Badge>
                     </TableCell>
-                    <TableCell className="text-ink-muted">{m.role === "auditor" ? formatDate(m.accessExpiresAt) : "—"}</TableCell>
-                    <TableCell className="text-ink-muted">{formatDate(m.joinedAt)}</TableCell>
+                    <TableCell className="text-ink-muted max-md:hidden">{m.role === "auditor" ? formatDate(m.accessExpiresAt) : "—"}</TableCell>
+                    <TableCell className="text-ink-muted max-md:hidden">{formatDate(m.joinedAt)}</TableCell>
                     {viewer.canManage ? (
                       <TableCell className="text-right">
                         {manageable ? (
@@ -71,7 +71,7 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
       {viewer.canManage ? (
         <Section id="invites-heading" title="Pending invites">
           {invites.length === 0 ? (
-            <p className="text-body text-ink-muted">No pending invites. People you invite show up here until they accept.</p>
+            <p className="rounded-card border border-line bg-surface px-5 py-6 text-body text-ink-muted shadow-panel">No pending invites. People you invite show up here until they accept.</p>
           ) : (
             <TableFrame>
               <Table>
@@ -79,7 +79,7 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
                   <TableRow>
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
-                    <TableHead>Access ends</TableHead>
+                    <TableHead className="max-md:hidden">Access ends</TableHead>
                     <TableHead>Link expires</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -90,7 +90,7 @@ export function MembersView({ orgSlug, orgName, viewer, members, invites }: Prop
                       <TableCell>
                         <Badge>{ROLE_LABEL[i.role]}</Badge>
                       </TableCell>
-                      <TableCell className="text-ink-muted">{i.role === "auditor" ? formatDate(i.accessExpiresAt) : "—"}</TableCell>
+                      <TableCell className="text-ink-muted max-md:hidden">{i.role === "auditor" ? formatDate(i.accessExpiresAt) : "—"}</TableCell>
                       <TableCell className="text-ink-muted">{formatDate(i.expiresAt)}</TableCell>
                     </TableRow>
                   ))}

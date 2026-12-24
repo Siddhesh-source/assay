@@ -82,19 +82,19 @@ export function QuestionnaireReview({ orgSlug, detail, canReview }: Props) {
       ) : null}
       {error ? <Alert tone="critical">{error}</Alert> : null}
 
-      <div role="group" aria-label="Show" className="flex gap-2">
-        <Button size="sm" variant={show === "open" ? "secondary" : "ghost"} aria-pressed={show === "open"} onClick={() => setShow("open")}>
+      <div role="group" aria-label="Show" className="flex gap-1 self-start rounded-control border border-line bg-rail p-1">
+        <Button size="sm" variant="ghost" className="rounded-sm text-ink-muted aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-raised aria-pressed:ring-1 aria-pressed:ring-line" aria-pressed={show === "open"} onClick={() => setShow("open")}>
           Needs a person ({detail.counts.needs_review})
         </Button>
-        <Button size="sm" variant={show === "all" ? "secondary" : "ghost"} aria-pressed={show === "all"} onClick={() => setShow("all")}>
+        <Button size="sm" variant="ghost" className="rounded-sm text-ink-muted aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-raised aria-pressed:ring-1 aria-pressed:ring-line" aria-pressed={show === "all"} onClick={() => setShow("all")}>
           All ({detail.total})
         </Button>
       </div>
 
       {rows.length === 0 ? (
-        <p className="border-y border-line py-6 text-body text-ink-muted">{detail.counts.pending ? "Nothing needs you yet. Answers appear here as the agent works." : "Nothing left to review."}</p>
+        <p className="rounded-card border border-line bg-surface p-6 text-body text-ink-muted shadow-panel">{detail.counts.pending ? "Nothing needs you yet. Answers appear here as the agent works." : "Nothing left to review."}</p>
       ) : (
-        <ol className="border-t border-line" aria-label="Questions">
+        <ol className="flex flex-col gap-4" aria-label="Questions">
           {rows.map((a) => (
             <li key={a.id}>
               {/* A new status is a new card: a finished review never keeps a stale draft. */}
@@ -133,9 +133,9 @@ function AnswerCard({ orgSlug, row, url, canReview }: { orgSlug: string; row: An
   }
 
   return (
-    <div className="flex flex-col gap-3 border-b border-line py-6" data-testid={`question-${row.position}`}>
+    <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-panel sm:p-6" data-testid={`question-${row.position}`}>
       <div className="flex items-start justify-between gap-4">
-        <h2 className="text-body font-medium">
+        <h2 className="text-h2">
           <span className="mr-2 text-ink-muted tabular-nums">{row.position}.</span>
           {row.question}
         </h2>
@@ -164,7 +164,7 @@ function AnswerCard({ orgSlug, row, url, canReview }: { orgSlug: string; row: An
             <Textarea rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
           </Field>
           <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={busy || !body.trim()}>
+            <Button type="submit" variant="primary" size="sm" disabled={busy || !body.trim()}>
               {busy ? "Saving…" : "Save and approve"}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)} disabled={busy}>
@@ -175,7 +175,7 @@ function AnswerCard({ orgSlug, row, url, canReview }: { orgSlug: string; row: An
       ) : (
         <>
           {row.body ? (
-            <p className="max-w-180 text-body">
+            <p className="max-w-170 text-read">
               {row.answer ? <span className="font-medium">{ANSWER_LABEL[row.answer]}. </span> : null}
               {row.body}
             </p>
