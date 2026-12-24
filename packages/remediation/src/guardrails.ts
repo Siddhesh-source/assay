@@ -6,7 +6,7 @@ export type Edit = { path: string; before: string; after: string };
 export type RepoFile = { path: string; content: string };
 export type FileChange = { path: string; before: string; after: string; created: boolean };
 
-export type GuardrailRule = "no_edits" | "target" | "path" | "exact_match" | "size" | "iam";
+export type GuardrailRule = "no_edits" | "target" | "path" | "exact_match" | "size" | "iam" | "weaker";
 export type GuardrailResult = { ok: true; changes: FileChange[]; changedLines: number } | { ok: false; rule: GuardrailRule; reason: string };
 
 /** Folders a fix may touch when the repo has no setting; "" is the repository root (top level only). */
@@ -50,7 +50,7 @@ export function applyEdits(files: readonly RepoFile[], edits: readonly Edit[], f
       created.add(edit.path);
       continue;
     }
-    if (edit.before === "") return fail("exact_match", `${edit.path} exists, but the edit gives no "before" text to replace.`);
+    if (edit.before === "") return fail("exact_match", `${edit.path} exists, but the edit gives no "before" text to replace. To add to the file, copy its last block into "before" and repeat it at the start of "after".`);
     const n = count(content, edit.before);
     if (n !== 1) return fail("exact_match", `The "before" text for ${edit.path} matches ${n === 0 ? "nothing" : `${n} places`}; it must match exactly once.`);
     current.set(edit.path, content.replace(edit.before, () => edit.after));
@@ -130,6 +130,35 @@ export function iamCheck(changes: readonly FileChange[]): GuardrailResult | null
   return null;
 }
 
+// Settings a fix may not lose or loosen. A template carries one safe value; the customer's may be stronger.
+const STRICT_ON = /^\s*"?(kms_\w+|storage_encrypted|encrypted|enable_log_file_validation|is_multi_region_trail|deletion_protection|require_code_owner_reviews|dismiss_stale_reviews|require_signed_commits|enforce_admins|bucket_key_enabled|mfa_delete)"?\s*=\s*(.+?)\s*$/;
+const KMS = /^\s*"?sse_algorithm"?\s*=\s*"aws:kms(:dsse)?"/;
+const AT_LEAST = /^\s*"?(backup_retention_period|required_approving_review_count)"?\s*=\s*(\d+)\s*$/;
+
+/** How much protection a file sets, by setting: how often it is on, or the numbers it asks for. */
+function protection(text: string): Map<string, number> {
+  const found = new Map<string, number>();
+  const add = (key: string, n: number) => found.set(key, (found.get(key) ?? 0) + n);
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\s+(#|\/\/).*$/, "");
+    if (KMS.test(line)) add("KMS encryption", 1);
+    const [, name = "", value = ""] = STRICT_ON.exec(line) ?? [];
+    if (name && !/^("?(false|disabled|)"?|null)$/i.test(value)) add(name, 1);
+    const [, setting = "", amount = ""] = AT_LEAST.exec(line) ?? [];
+    if (setting) add(setting, Number(amount));
+  }
+  return found;
+}
+
+/** Null when no protection the customer already had is lost, across all the changed files together. */
+export function weakerCheck(changes: readonly FileChange[]): GuardrailResult | null {
+  const after = protection(changes.map((c) => c.after).join("\n"));
+  for (const [setting, n] of protection(changes.map((c) => c.before).join("\n"))) {
+    if ((after.get(setting) ?? 0) < n) return fail("weaker", `The change removes or lowers ${setting}, which is stronger than the template asks for. Keep the customer's existing value and change only what fails the check.`);
+  }
+  return null;
+}
+
 /**
  * All code guardrails in order. `target` is the resource's name (bucket, database, repository):
  * a fix may only touch Terraform that already defines it, as a quoted string in a file Assay read.
@@ -141,5 +170,5 @@ export function runGuardrails(files: readonly RepoFile[], edits: readonly Edit[]
   }
   const applied = applyEdits(files, edits, folders);
   if (!applied.ok) return applied;
-  return iamCheck(applied.changes) ?? applied;
+  return iamCheck(applied.changes) ?? weakerCheck(applied.changes) ?? applied;
 }

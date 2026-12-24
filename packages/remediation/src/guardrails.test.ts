@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { changedLineCount, diffLines } from "./diff";
-import { applyEdits, DEFAULT_IAC_FOLDERS, iamValues, pathAllowed, runGuardrails, type RepoFile } from "./guardrails";
+import { applyEdits, DEFAULT_IAC_FOLDERS, iamValues, pathAllowed, runGuardrails, weakerCheck, type RepoFile } from "./guardrails";
 
 const bucket = `resource "aws_s3_bucket" "exports" {
   bucket = "customer-exports"
@@ -107,5 +107,42 @@ describe("diffLines", () => {
     ]);
     expect(changedLineCount("", "x\ny")).toBe(2);
     expect(changedLineCount("x\r\ny", "x\ny")).toBe(0);
+  });
+});
+
+describe("weakerCheck", () => {
+  const change = (before: string, after: string, path = "infra/a.tf") => ({ path, before, after, created: before === "" });
+  const kms = `rule {\n  sse_algorithm     = "aws:kms"\n  kms_master_key_id = aws_kms_key.data.arn\n}\n`;
+
+  it.each([
+    ["KMS swapped for AES256", kms, `rule {\n  sse_algorithm = "AES256"\n}\n`],
+    ["a customer key dropped", kms, `rule {\n  sse_algorithm = "aws:kms"\n}\n`],
+    ["the block deleted", kms, ""],
+    ["encryption turned off", "storage_encrypted = true\n", "storage_encrypted = false\n"],
+    ["encryption turned off in capitals", "storage_encrypted = true\n", "storage_encrypted = FALSE # for now\n"],
+    ["a setting commented out", "enforce_admins = true\n", "# enforce_admins = true\n"],
+    ["longer backups shortened", "backup_retention_period = 30\n", "backup_retention_period = 7\n"],
+    ["two reviewers cut to one", "required_approving_review_count = 2\n", "required_approving_review_count = 1\n"],
+  ])("refuses %s", (_name, before, after) => {
+    expect(weakerCheck([change(before, after)])).toMatchObject({ ok: false, rule: "weaker" });
+  });
+
+  it.each([
+    ["a stronger value", "backup_retention_period = 1\n", "backup_retention_period = 7\n"],
+    ["turning protection on", "storage_encrypted = false\n", "storage_encrypted = true\n"],
+    ["AES256 replaced by KMS", `sse_algorithm = "AES256"\n`, kms],
+    ["reformatting", "storage_encrypted=true\n", "storage_encrypted   = true # keep\n"],
+    ["unrelated edits", kms, `${kms}\nresource "x" "y" {}\n`],
+  ])("allows %s", (_name, before, after) => {
+    expect(weakerCheck([change(before, after)])).toBeNull();
+  });
+
+  it("allows a block that moves to another file", () => {
+    expect(weakerCheck([change(kms, ""), change("", kms, "infra/b.tf")])).toBeNull();
+  });
+
+  it("is part of every fix's checks", () => {
+    const files = [{ path: "infra/s3.tf", content: kms }];
+    expect(runGuardrails(files, [{ path: "infra/s3.tf", before: kms, after: kms.replace("aws:kms", "AES256") }])).toMatchObject({ ok: false, rule: "weaker" });
   });
 });

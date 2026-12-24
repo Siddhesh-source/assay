@@ -3,6 +3,7 @@
 # Add both resources next to the aws_s3_bucket that defines this bucket. When the
 # bucket is defined in the same module, use that resource's id in place of the
 # quoted name. If either resource already exists for the bucket, edit it instead.
+# Encryption that is already on stays as it is: never replace aws:kms with AES256.
 resource "aws_s3_bucket_public_access_block" "{{resource_label}}" {
   bucket                  = "{{resource_name}}"
   block_public_acls       = true
