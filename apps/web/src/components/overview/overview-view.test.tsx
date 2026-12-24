@@ -25,7 +25,7 @@ const base: Readiness = {
     severity: "critical",
     status: "open",
     firstSeenAt: "2026-12-16T00:00:00Z",
-    explained: true,
+    explained: true, why: null, effort: null,
     fixable: false,
   },
 };

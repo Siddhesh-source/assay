@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Drawer, EmptyState, Field, Kbd, PageHeader, Select, SeverityDot, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
+import { Badge, Button, cn, Drawer, EmptyState, Field, focusRing, PageHeader, Select, SeverityDot, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import type { FindingDetail, FindingRow, FixDetail } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,6 +10,8 @@ import { formatDate, resourceLabel } from "../../lib/format";
 import { findingsHref, SEVERITY_OPTIONS, STATUS_OPTIONS, type FindingsParams } from "../../lib/findings-params";
 import { SystemMark, systemOf } from "../system-mark";
 import { FindingDrawer, type FixState } from "./finding-drawer";
+import { FindingPreview } from "./finding-preview";
+import { STATUS_BADGE } from "./status";
 
 type Props = {
   orgSlug: string;
@@ -20,13 +22,6 @@ type Props = {
   /** The finding named by `f`, loaded on the server; null while it loads or if it's gone. */
   detail: FindingDetail | null;
   canFix: boolean;
-};
-
-const STATUS_BADGE: Record<FindingRow["status"], { label: string; tone: BadgeTone }> = {
-  open: { label: "Open", tone: "neutral" },
-  fix_proposed: { label: "Fix proposed", tone: "accent" },
-  resolved: { label: "Resolved", tone: "pass" },
-  accepted_risk: { label: "Risk accepted", tone: "neutral" },
 };
 
 /** True when a key press belongs to a form control, not the screen's shortcuts. */
@@ -48,7 +43,7 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
 
   const navigate = useCallback(
     (next: Partial<FindingsParams>, mode: "push" | "replace" = "push") => {
-      const href = findingsHref(orgSlug, { ...params, ...next });
+      const href = findingsHref(orgSlug, { ...params, fix: false, ...next });
       startTransition(() => {
         if (next.f !== undefined) setOpenId(next.f);
         router[mode](href, { scroll: false });
@@ -58,9 +53,9 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
   );
 
   const open = useCallback(
-    (id: string) => {
+    (id: string, fix = false) => {
       setFixState({ kind: "idle" });
-      navigate({ f: id });
+      navigate({ f: id, fix });
     },
     [navigate],
   );
@@ -129,16 +124,18 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
     document.querySelector(`[data-finding-index="${index}"]`)?.scrollIntoView?.({ block: "nearest" });
   }, [index]);
 
+  const current = findings[index];
+  const systems = new Set(findings.map((f) => systemOf(f.testId))).size;
   const filtered = params.status !== "active" || params.severity.length > 0;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Findings"
-        description="What failed, worst first. Open one to see why it matters and how to fix it."
+        description="What failed, worst first. Each one says why it matters and how to fix it."
         actions={
         <>
-          <Field id="filter-status" label="Status" inline>
+          <Field id="filter-status" label="Status" inline className="max-sm:flex-1">
             <Select id="filter-status" value={params.status} onChange={(e) => navigate({ status: e.target.value as FindingsParams["status"], f: null }, "replace")}>
               {STATUS_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -147,7 +144,7 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
               ))}
             </Select>
           </Field>
-          <Field id="filter-severity" label="Severity" inline>
+          <Field id="filter-severity" label="Severity" inline className="max-sm:flex-1">
             <Select
               id="filter-severity"
               value={params.severity.join(",")}
@@ -178,69 +175,67 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
           {filtered ? "Try a wider status or severity." : "Every check Assay runs is passing, or its findings are resolved."}
         </EmptyState>
       ) : (
-        <TableFrame>
-          <Table aria-label="Findings">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-28">Severity</TableHead>
-                <TableHead>Finding</TableHead>
-                <TableHead>Resource</TableHead>
-                <TableHead>First seen</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {findings.map((f, i) => (
-                <TableRow key={f.id} data-finding-index={i} data-testid={`finding-${f.id}`} selected={i === index} onClick={() => setSelected(i)}>
-                  <TableCell>
-                    <span className="flex items-center gap-2 text-ink-muted">
-                      <SeverityDot severity={f.severity} />
-                      <span aria-hidden className="capitalize">
-                        {f.severity}
-                      </span>
-                    </span>
-                  </TableCell>
-                  <TableCell className="max-w-112 py-2.5">
-                    <span className="flex items-center gap-3">
-                    <SystemMark system={systemOf(f.testId)} />
-                    <span className="min-w-0">
-                    <Link
-                      href={findingsHref(orgSlug, { ...params, f: f.id })}
-                      scroll={false}
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                        e.preventDefault();
-                        setSelected(i);
-                        open(f.id);
-                      }}
-                      className="block truncate text-body font-medium hover:underline"
-                    >
-                      {f.headline}
-                    </Link>
-                    <span className="block truncate text-dense text-ink-muted">{f.explained ? f.title : `Explaining… ${f.testId}`}</span>
-                    </span>
-                    </span>
-                  </TableCell>
-                  <TableCell title={f.resourceRef} className="max-w-72 truncate font-mono text-mono text-ink-muted">
-                    {resourceLabel(f.resourceRef)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{formatDate(f.firstSeenAt)}</TableCell>
-                  <TableCell>
-                    <Badge tone={STATUS_BADGE[f.status].tone}>{STATUS_BADGE[f.status].label}</Badge>
-                  </TableCell>
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_25rem]">
+          <TableFrame>
+            <Table aria-label="Findings">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Finding</TableHead>
+                  <TableHead className="w-28 max-md:hidden">Severity</TableHead>
+                  <TableHead className="w-32 max-md:hidden">Status</TableHead>
+                  <TableHead numeric className="w-32 max-md:hidden">
+                    First seen
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          {more ? <p className="border-t border-line px-3 py-2 text-dense text-ink-muted">Showing the {findings.length} most severe. Narrow the filters to see the rest.</p> : null}
-        </TableFrame>
+              </TableHeader>
+              <TableBody>
+                {findings.map((f, i) => (
+                  <TableRow key={f.id} data-finding-index={i} data-testid={`finding-${f.id}`} selected={i === index} onClick={() => setSelected(i)} className="cursor-default">
+                    <TableCell className="w-full max-w-0 py-3.5">
+                      <span className="flex items-center gap-3.5">
+                        {systems > 1 ? <SystemMark system={systemOf(f.testId)} /> : null}
+                        <span className="flex min-w-0 flex-col gap-0.5">
+                          <Link
+                            href={findingsHref(orgSlug, { ...params, f: f.id })}
+                            scroll={false}
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                              e.preventDefault();
+                              setSelected(i);
+                              open(f.id);
+                            }}
+                            className={cn("rounded-sm text-body font-medium underline-offset-4 hover:underline md:truncate", focusRing)}
+                          >
+                            {f.headline}
+                          </Link>
+                          <span title={f.resourceRef} className="truncate font-mono text-mono text-ink-muted">
+                            {f.explained ? resourceLabel(f.resourceRef) : `Explaining… ${resourceLabel(f.resourceRef)}`}
+                          </span>
+                          <span className="flex items-center gap-3 pt-1.5 md:hidden">
+                            <Severity severity={f.severity} />
+                            <Badge tone={STATUS_BADGE[f.status].tone}>{STATUS_BADGE[f.status].label}</Badge>
+                          </span>
+                        </span>
+                      </span>
+                    </TableCell>
+                    <TableCell className="max-md:hidden">
+                      <Severity severity={f.severity} />
+                    </TableCell>
+                    <TableCell className="max-md:hidden">
+                      <Badge tone={STATUS_BADGE[f.status].tone}>{STATUS_BADGE[f.status].label}</Badge>
+                    </TableCell>
+                    <TableCell numeric className="whitespace-nowrap text-ink-muted max-md:hidden">
+                      {formatDate(f.firstSeenAt)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {more ? <p className="border-t border-line px-5 py-3 text-dense text-ink-muted">Showing the {findings.length} most severe. Narrow the filters to see the rest.</p> : null}
+          </TableFrame>
+          {current ? <FindingPreview finding={current} canFix={canFix} onOpen={(fix) => open(current.id, fix)} /> : null}
+        </div>
       )}
-
-      {findings.length > 0 ? (
-        <p className="text-dense text-ink-muted max-md:hidden">
-          <Kbd>j</Kbd> <Kbd>k</Kbd> to move, <Kbd>Enter</Kbd> to open, <Kbd>f</Kbd> to draft a fix
-        </p>
-      ) : null}
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
@@ -252,8 +247,19 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
           if (!isOpen) navigate({ f: null }, "replace");
         }}
       >
-        {openId !== null ? <FindingDrawer detail={detail?.id === openId ? detail : null} canFix={canFix} fixState={fixState} onDraftFix={() => detail && void draftFix(detail)} onDecide={(fix, decision) => void decideFix(fix, decision)} /> : null}
+        {openId !== null ? <FindingDrawer detail={detail?.id === openId ? detail : null} startOnFix={params.fix === true} canFix={canFix} fixState={fixState} onDraftFix={() => detail && void draftFix(detail)} onDecide={(fix, decision) => void decideFix(fix, decision)} /> : null}
       </Drawer>
     </div>
+  );
+}
+
+function Severity({ severity }: { severity: FindingRow["severity"] }) {
+  return (
+    <span className="flex items-center gap-2 text-dense">
+      <SeverityDot severity={severity} />
+      <span aria-hidden className="capitalize">
+        {severity}
+      </span>
+    </span>
   );
 }

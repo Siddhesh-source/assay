@@ -1,4 +1,4 @@
-import { Alert, Badge, type BadgeTone, Skeleton, SplitDiff } from "@assay/ui";
+import { Alert, Badge, type BadgeTone, Proof, Skeleton, SplitDiff, UnifiedDiff } from "@assay/ui";
 import type { FixDetail } from "@assay/views";
 
 const RISK: Record<NonNullable<FixDetail["risk"]>, { label: string; tone: BadgeTone }> = {
@@ -57,7 +57,7 @@ export function ProposedFix({ fix }: { fix: FixDetail }) {
 
       {fix.files.length > 0 ? (
         <section aria-labelledby="fix-diff-heading" className="flex flex-col gap-3">
-          <h3 id="fix-diff-heading" className="text-dense font-medium text-ink-muted">
+          <h3 id="fix-diff-heading" className="text-h2">
             Change
           </h3>
           {fix.files.map((file) => (
@@ -69,7 +69,10 @@ export function ProposedFix({ fix }: { fix: FixDetail }) {
                   +{file.added} −{file.removed}
                 </span>
               </p>
-              <SplitDiff label={`Changes to ${file.path}`} rows={file.rows} />
+              <Proof className="overflow-hidden rounded-card">
+                <SplitDiff label={`Changes to ${file.path}`} rows={file.rows} className="border-stone-line max-sm:hidden" />
+                <UnifiedDiff label={`Changes to ${file.path}, one column`} rows={file.rows} limit={400} className="p-4 sm:hidden" />
+              </Proof>
             </div>
           ))}
         </section>
@@ -77,7 +80,7 @@ export function ProposedFix({ fix }: { fix: FixDetail }) {
 
       {fix.checks.length > 0 ? (
         <section aria-labelledby="fix-checks-heading" className="flex flex-col gap-2">
-          <h3 id="fix-checks-heading" className="text-dense font-medium text-ink-muted">
+          <h3 id="fix-checks-heading" className="text-h2">
             Checks
           </h3>
           <ul className="flex flex-col gap-2">
@@ -95,10 +98,10 @@ export function ProposedFix({ fix }: { fix: FixDetail }) {
 
       {fix.prTitle ? (
         <section aria-labelledby="fix-pr-heading" className="flex flex-col gap-2">
-          <h3 id="fix-pr-heading" className="text-dense font-medium text-ink-muted">
+          <h3 id="fix-pr-heading" className="text-h2">
             Pull request
           </h3>
-          <div className="flex flex-col gap-2 rounded-card border border-line p-3">
+          <div className="flex flex-col gap-2 rounded-card border border-line bg-bg p-4">
             <p className="font-medium">{fix.prTitle}</p>
             {/* Shown as text: the model wrote it, so it is never rendered as HTML or markdown here. */}
             <p className="whitespace-pre-wrap text-dense text-ink-muted">{fix.prBody}</p>

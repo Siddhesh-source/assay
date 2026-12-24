@@ -1,7 +1,7 @@
 import { closeTenantPool, findings, integrations, newId, testRuns, withTenant } from "@assay/db";
 import { expect, test } from "@playwright/test";
 import { APP_DATABASE_URL } from "./env";
-import { expectAccessible, shoot, signIn } from "./helpers";
+import { expectAccessible, expectNoSidewaysScroll, shoot, signIn } from "./helpers";
 
 const run = Date.now().toString(36);
 const owner = `triage-${run}@example.com`;
@@ -51,6 +51,12 @@ test("triage from the keyboard: overview pins the worst finding, the drawer open
   await expect(page.getByRole("meter", { name: "Open critical or high findings" })).toHaveAttribute("aria-valuenow", "2");
   await expectAccessible(page, "overview");
   await shoot(page, "overview");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/${slug}/findings`);
+  await expect(page.getByTestId(`finding-${critical}`)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`/${slug}/overview`);
 
   // Findings, keyboard only.
   await pinned.getByRole("link", { name: "Open finding" }).click();
@@ -67,6 +73,7 @@ test("triage from the keyboard: overview pins the worst finding, the drawer open
 
   await page.keyboard.press("j");
   await expect(page.getByTestId(`finding-${high}`)).toHaveAttribute("data-state", "selected");
+  await expect(page.getByRole("complementary", { name: "Selected finding" })).toContainText("GuardDuty is off in ap-south-1");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(new RegExp(`f=${high}$`));
   const guardDuty = page.getByRole("dialog", { name: "GuardDuty is off in ap-south-1" });
