@@ -63,9 +63,9 @@ test("publish a trust page, let a buyer ask for the report, then take it down", 
   await expect(page.getByRole("table", { name: "Report requests" })).toContainText("dana@globex.example");
   await expectAccessible(page, "trust settings");
   await shoot(page, "trust-settings");
-  const nav = await page.getByRole("navigation", { name: "Organisation" }).boundingBox();
   const email = await page.getByTitle(`trust-${run}@example.com`).boundingBox();
-  expect((nav?.x ?? 0) + (nav?.width ?? 0), "nav runs into the email").toBeLessThanOrEqual(email?.x ?? 0);
+  const main = await page.getByRole("main").boundingBox();
+  expect((email?.x ?? 0) + (email?.width ?? 0), "the email runs out of the sidebar").toBeLessThanOrEqual(main?.x ?? 0);
   await page.setViewportSize({ width: 1024, height: 768 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
   await visitor.setViewportSize({ width: 1440, height: 900 });
