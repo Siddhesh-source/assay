@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError } from "../../lib/client/api";
 import { endOfDayIso, toDateInput } from "../../lib/format";
+import { ActionError } from "./action-error";
 import { defaultAccessUntil, RoleFields } from "./role-fields";
 import type { MemberRow, Viewer } from "./types";
 
@@ -83,7 +84,7 @@ function MemberDrawerBody({ orgSlug, viewer, member, onClose }: Props & { member
       }
     >
       <div className="flex flex-col gap-5">
-        {error ? <Alert tone="critical">{error.message}</Alert> : null}
+        {error ? <ActionError error={error} /> : null}
         {confirmRemove ? (
           <Alert tone="info">
             {isSelf

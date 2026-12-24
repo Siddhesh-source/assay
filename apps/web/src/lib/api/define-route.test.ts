@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type * as AuthModule from "@assay/auth";
-import type { Role } from "@assay/auth";
+import { AppError, type Role } from "@assay/auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { OrgLookup, SignedIn } from "../server/session";
@@ -10,7 +10,12 @@ const session = vi.hoisted(() => ({
   readSession: vi.fn<(h: Headers) => Promise<SignedIn | null>>(),
   resolveOrgContext: vi.fn<(h: Headers, slug: string) => Promise<OrgLookup>>(),
 }));
-vi.mock("../server/session", () => session);
+vi.mock("../server/session", () => ({
+  ...session,
+  requireRecentAuth: (c: SignedIn) => {
+    if (Date.now() - c.session.createdAt.getTime() > 600_000) throw new AppError("reauth_required", "Sign in again.");
+  },
+}));
 const trail = vi.hoisted(() => ({ recordAuditorRequest: vi.fn<(orgId: string, userId: string, request: { method: string; path: string; query?: Record<string, string> }) => Promise<void>>() }));
 vi.mock("@assay/auth", async (original) => ({ ...(await original<typeof AuthModule>()), recordAuditorRequest: trail.recordAuditorRequest }));
 
@@ -176,5 +181,19 @@ describe("defineRoute requests", () => {
     expect((await inviteRoute(post("{oops"), ctx())).headers.get("cache-control")).toBe("no-store");
     const own = defineRoute({ input: z.object({}), roles: ["owner"] }, async () => new Response("x", { headers: { "cache-control": "private, max-age=5" } }));
     expect((await own(get(), ctx())).headers.get("cache-control")).toBe("private, max-age=5");
+  });
+
+  it("asks an old session to sign in again, but only where the route says so, and only after the role check", async () => {
+    const handler = vi.fn(async () => null);
+    const sensitive = defineRoute({ input: z.object({}), roles: ["owner"], recentAuth: true }, handler);
+    const old = (role: Role): OrgLookup => ({ status: "ok", ctx: { ...signedIn, session: { ...signedIn.session, createdAt: new Date(Date.now() - 11 * 60_000) }, org, role } });
+    session.resolveOrgContext.mockResolvedValue(old("owner"));
+    expect(await errorOf(await sensitive(post({}), ctx()))).toMatchObject({ status: 401, code: "reauth_required" });
+    expect(handler).not.toHaveBeenCalled();
+    expect((await readRoute(get(), ctx())).status).toBe(200);
+    session.resolveOrgContext.mockResolvedValue(old("engineer"));
+    expect((await sensitive(post({}), ctx())).status).toBe(403);
+    session.resolveOrgContext.mockResolvedValue(asMember("owner"));
+    expect((await sensitive(post({}), ctx())).status).toBe(200);
   });
 });
