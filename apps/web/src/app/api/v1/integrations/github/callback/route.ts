@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineRoute } from "../../../../../../lib/api/define-route";
 import { env } from "../../../../../../lib/server/env";
 import { GITHUB_INSTALL_PURPOSE, githubApp } from "../../../../../../lib/server/github";
+import { startFirstScan } from "../../../../../../lib/server/first-scan";
 import { resolveOrgContext } from "../../../../../../lib/server/session";
 
 const Input = z.object({
@@ -28,7 +29,7 @@ export const GET = defineRoute({ input: Input, roles: "signed-in" }, async ({ in
   // An org member without admin rights on GitHub can only request the install; an owner approves it there.
   if (input.setup_action === "request" || !input.installation_id || !input.code) return back("github=requested");
   try {
-    await completeGitHubInstall({
+    const { integrationId } = await completeGitHubInstall({
       fetch,
       app,
       code: input.code,
@@ -36,6 +37,7 @@ export const GET = defineRoute({ input: Input, roles: "signed-in" }, async ({ in
       actor: { userId: ctx.user.id, role: lookup.ctx.role },
       orgId: state.orgId,
     });
+    await startFirstScan({ orgId: state.orgId, integrationId, user: ctx.user, role: lookup.ctx.role });
     return back("github=connected");
   } catch (error) {
     if (error instanceof AppError) return back(`github=error&code=${error.code}`);

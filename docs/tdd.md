@@ -575,7 +575,7 @@ The UI talks to typed route handlers under `/api/v1`, and the same API is what a
 | --- | --- | --- | --- |
 | `POST /api/v1/integrations/aws` | Register an AWS account; returns external ID and stack link | owner, admin | Status `pending` until verify passes |
 | `POST /api/v1/integrations/:id/verify` | Test the connection now | owner, admin | Synchronous, 10 s timeout |
-| `POST /api/v1/integrations/:id/sync` | Run a sync and tests now | owner, admin, engineer | Returns job id; rate limit 1 per 2 min |
+| `POST /api/v1/integrations/:id/sync` | Run a sync and tests now | owner, admin, engineer | Returns job id, or null when one is already waiting; rate limit 1 per 2 min |
 | `GET /api/v1/controls` | Controls with pass/fail counts and trend | all members, auditor | Cached 30 s |
 | `GET /api/v1/findings?status=&severity=&cursor=` | Paged findings | all members, auditor | Cursor = UUIDv7 |
 | `GET /api/v1/findings/:id` | Finding, explanation, history, evidence links | all members, auditor |  |

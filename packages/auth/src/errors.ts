@@ -13,6 +13,7 @@ export const ERROR_STATUS = {
   already_member: 409,
   last_owner: 409,
   integration_claimed: 409,
+  integration_unverified: 409,
   finding_closed: 409,
   not_fixable: 409,
   fix_not_open: 409,

@@ -35,7 +35,7 @@ export function GoogleSection({ orgSlug, canConnect, configured, workspaces, not
         </h2>
         {workspaces.length > 0 ? connect : null}
       </div>
-      {notice?.kind === "connected" ? <Alert tone="success">Google Workspace is connected. The first check runs within a few minutes.</Alert> : null}
+      {notice?.kind === "connected" ? <Alert tone="success">Google Workspace is connected. The first scan has started.</Alert> : null}
       {notice?.kind === "error" ? <Alert tone="critical">{ERRORS[notice.code] ?? "Google Workspace didn't finish connecting. Try again from here."}</Alert> : null}
       {workspaces.length === 0 ? (
         <Card className="flex flex-col items-center gap-4 px-6 py-8 text-center">
