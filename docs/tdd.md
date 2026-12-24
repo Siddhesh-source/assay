@@ -796,7 +796,7 @@ Every pull request gets a preview deploy with its own database branch, and `main
 | Staging | Vercel | Fly.io/Railway, 1 instance | Neon staging | Our own sandbox account | Free tier |
 | Production | Vercel | 2 instances | Neon production, PITR on | Customer accounts | Configured providers |
 
-**Pipeline** (`.github/workflows/ci.yml`):
+**Pipeline** (`.github/workflows/ci.yml`), on pull requests only, so a merge doesn't repeat it:
 
 1. Install with the frozen lockfile; cache Turborepo.
 2. Lint, typecheck, `pnpm audit --audit-level=high`.
