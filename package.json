@@ -10,6 +10,7 @@
     "dev": "turbo run dev --filter=@assay/web",
     "worker": "pnpm --filter @assay/worker dev",
     "seed:demo": "pnpm --filter @assay/worker seed:demo",
+    "screenshots": "turbo run build --filter=@assay/web && pnpm --filter @assay/web screenshots",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
