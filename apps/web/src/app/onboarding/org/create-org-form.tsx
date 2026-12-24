@@ -64,7 +64,7 @@ export function CreateOrgForm() {
         method: "POST",
         body: { name: name.trim(), slug: effectiveSlug },
       });
-      router.push(`/${org.slug}/settings/members`);
+      router.push(`/${org.slug}/setup`);
     } catch (error) {
       setSubmitError(error instanceof ApiError ? error : new ApiError("internal", "Something went wrong. Try again.", null, 500));
       setSubmitting(false);

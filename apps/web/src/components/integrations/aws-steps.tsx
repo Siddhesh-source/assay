@@ -8,10 +8,10 @@ import { api, ApiError } from "../../lib/client/api";
 import { CopyButton } from "./copy-button";
 import type { IntegrationRow } from "./types";
 
-type Props = { orgSlug: string; resume: IntegrationRow | null; /** Called once AWS lets us in. */ onConnected?: () => void };
+type Props = { orgSlug: string; resume: IntegrationRow | null; /** Called once AWS lets us in. */ onConnected?: () => void; /** Letter the steps, for use inside a numbered step of its own. */ lettered?: boolean };
 
 /** Account → stack → verify (TDD "Key screens → Onboarding"), wherever it is shown. */
-export function AwsSteps({ orgSlug, resume, onConnected }: Props) {
+export function AwsSteps({ orgSlug, resume, onConnected, lettered = false }: Props) {
   const router = useRouter();
   const [integration, setIntegration] = useState<IntegrationRow | null>(resume);
   const [accountId, setAccountId] = useState("");
@@ -67,7 +67,7 @@ export function AwsSteps({ orgSlug, resume, onConnected }: Props) {
     <div className="flex flex-col gap-6">
       {error ? <Alert tone="critical">{error}</Alert> : null}
 
-      <Step n={1} title="Your AWS account ID" done={integration !== null}>
+      <Step mark={lettered ? "a" : "1"} title="Your AWS account ID" done={integration !== null}>
         {integration ? (
           <p className="font-mono text-mono">{integration.accountId}</p>
         ) : (
@@ -91,7 +91,7 @@ export function AwsSteps({ orgSlug, resume, onConnected }: Props) {
       </Step>
 
       {integration ? (
-        <Step n={2} title="Create the read-only role" done={connected}>
+        <Step mark={lettered ? "b" : "2"} title="Create the read-only role" done={connected}>
           <p className="text-body text-ink-muted">
             Launch the stack in account {integration.accountId}, tick the IAM acknowledgement and create it. It takes about a minute.
           </p>
@@ -123,7 +123,7 @@ export function AwsSteps({ orgSlug, resume, onConnected }: Props) {
       ) : null}
 
       {integration ? (
-        <Step n={3} title="Verify the connection" done={connected}>
+        <Step mark={lettered ? "c" : "3"} title="Verify the connection" done={connected}>
           {connected ? (
             <p role="status" className="flex items-center gap-2 text-body">
               <CircleCheck aria-hidden strokeWidth={1.5} className="size-4 text-pass" />
@@ -145,14 +145,14 @@ export function AwsSteps({ orgSlug, resume, onConnected }: Props) {
   );
 }
 
-function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: ReactNode }) {
+function Step({ mark, title, done, children }: { mark: string; title: string; done: boolean; children: ReactNode }) {
   return (
-    <section aria-label={`Step ${n}: ${title}`} className="flex gap-4">
+    <section aria-label={`Step ${mark}: ${title}`} className="flex gap-4">
       <span
         aria-hidden
         className="flex size-6 shrink-0 items-center justify-center rounded-pill border border-line text-dense text-ink-muted tabular-nums"
       >
-        {done ? <CircleCheck strokeWidth={1.5} className="size-4 text-pass" /> : n}
+        {done ? <CircleCheck strokeWidth={1.5} className="size-4 text-pass" /> : mark}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <h3 className="text-body font-semibold">{title}</h3>
