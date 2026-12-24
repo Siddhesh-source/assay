@@ -5,8 +5,8 @@ identity systems, tests them every hour, keeps tamper-evident proof of every res
 and drafts the fix when something is wrong. A person approves; Assay re-tests.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/07-overview.png">
-  <img alt="The readiness overview: the most urgent finding, checks passing, and control families" src="screenshots/light/07-overview.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/08-overview.png">
+  <img alt="The readiness overview: the most urgent finding, checks passing, and control families" src="screenshots/light/08-overview.png">
 </picture>
 
 [Get started](docs/getting-started.md) · [All screens](screenshots/) ·
@@ -38,8 +38,8 @@ drafts and suggests. Nothing it writes takes effect until a person says so.
 Sign up, connect a system with read-only access, and results appear as they land.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/06-first-scan-results.png">
-  <img alt="The setup page after a first scan: eight checks run, six passing, two need work" src="screenshots/light/06-first-scan-results.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/07-first-scan-results.png">
+  <img alt="The setup page after a first scan: eight checks run, six passing, two need work" src="screenshots/light/07-first-scan-results.png">
 </picture>
 
 ### 2. See what is wrong, and why it matters
@@ -47,8 +47,8 @@ Sign up, connect a system with read-only access, and results appear as they land
 Each finding says what Assay saw, what could happen, and what an auditor will ask.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/09-finding-explained.png">
-  <img alt="A finding open beside the list, with its explanation and the observed settings" src="screenshots/light/09-finding-explained.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/10-finding-explained.png">
+  <img alt="A finding open beside the list, with its explanation and the observed settings" src="screenshots/light/10-finding-explained.png">
 </picture>
 
 ### 3. Approve a fix
@@ -57,8 +57,8 @@ Assay writes a small Terraform change from a reviewed template. Code checks it b
 see it. Approving opens a pull request; Assay never merges.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/10-proposed-fix.png">
-  <img alt="A proposed fix: the change, the checks it passed, and the pull request text" src="screenshots/light/10-proposed-fix.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/11-proposed-fix.png">
+  <img alt="A proposed fix: the change, the checks it passed, and the pull request text" src="screenshots/light/11-proposed-fix.png">
 </picture>
 
 ### 4. Prove nothing was changed
@@ -67,8 +67,8 @@ Every result is chained to the one before it. Change one record and every hash a
 breaks. Anyone with access can press **Verify**.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/12-evidence-verified.png">
-  <img alt="The evidence page after verifying 112 records" src="screenshots/light/12-evidence-verified.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/13-evidence-verified.png">
+  <img alt="The evidence page after verifying 112 records" src="screenshots/light/13-evidence-verified.png">
 </picture>
 
 ### 5. Policies and questionnaires, with sources
@@ -77,8 +77,8 @@ Drafts are built from your real settings, and every fact cites where it came fro
 Assay can't back up, it asks you.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/17-questionnaire-review.png">
-  <img alt="A buyer questionnaire with two answers that need a person" src="screenshots/light/17-questionnaire-review.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/18-questionnaire-review.png">
+  <img alt="A buyer questionnaire with two answers that need a person" src="screenshots/light/18-questionnaire-review.png">
 </picture>
 
 ### 6. Show buyers and auditors
@@ -86,11 +86,11 @@ Assay can't back up, it asks you.
 A public trust page for buyers, and a read-only portal for your auditor.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/21-trust-page.png">
-  <img alt="The public trust page of a made-up company" src="screenshots/light/21-trust-page.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/22-trust-page.png">
+  <img alt="The public trust page of a made-up company" src="screenshots/light/22-trust-page.png">
 </picture>
 
-There are 26 screens in [light](screenshots/light) and [dark](screenshots/dark).
+There are 27 screens in [light](screenshots/light) and [dark](screenshots/dark).
 `pnpm screenshots` retakes them all.
 
 ## Quick start
