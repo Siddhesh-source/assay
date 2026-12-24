@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Card, Drawer, Field, HashChip, Input, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@assay/ui";
+import { Badge, Button, Drawer, EmptyState, Field, HashChip, Input, Select, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@assay/ui";
 import type { EvidenceRecord } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,9 @@ type Props = {
   /** Export buttons and the like, shown beside the filters. */
   actions?: ReactNode;
 };
+
+/** The chain beside the table and the open record both show the previous hash, so narrow screens drop the column. */
+const WIDE = "hidden 2xl:table-cell";
 
 /**
  * The evidence explorer (TDD T12): every ledger record, newest first, filtered by control, test
@@ -53,7 +56,7 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
             ))}
           </Select>
         </Field>
-        <Field id="evidence-test" label="Test" className="w-72">
+        <Field id="evidence-test" label="Test" className="min-w-48 flex-1">
           <Select id="evidence-test" value={params.test ?? ""} onChange={(e) => filter({ test: e.target.value || null })}>
             <option value="">Any test</option>
             {tests.map((t) => (
@@ -69,23 +72,24 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
         <Field id="evidence-to" label="To" className="w-40">
           <Input id="evidence-to" type="date" value={params.to ?? ""} min={params.from ?? undefined} onChange={(e) => filter({ to: e.target.value || null })} />
         </Field>
-        {actions ? <div className="ml-auto flex gap-2">{actions}</div> : null}
+        {actions ? <div className="flex w-full">{actions}</div> : null}
       </div>
 
       {records.length === 0 ? (
-        <Card className="flex flex-col items-start gap-3 px-6 py-8">
-          <p className="text-body font-medium">{filtered ? "No records match these filters." : params.before ? "No older records." : "No evidence yet."}</p>
-          <p className="text-body text-ink-muted">
-            {filtered ? "Try another control, test or a wider date range." : "Each test run adds a hash-chained record here. Connect an integration and the first run writes one."}
-          </p>
-          {filtered || params.before ? (
-            <Button asChild variant="secondary" size="sm">
-              <Link href={evidenceHref(basePath, { criterion: null, test: null, from: null, to: null, before: null, r: null })}>Show all records</Link>
-            </Button>
-          ) : null}
-        </Card>
+        <EmptyState
+          title={filtered ? "No records match these filters." : params.before ? "No older records." : "No evidence yet."}
+          action={
+            filtered || params.before ? (
+              <Button asChild variant="secondary" size="sm">
+                <Link href={evidenceHref(basePath, { criterion: null, test: null, from: null, to: null, before: null, r: null })}>Show all records</Link>
+              </Button>
+            ) : null
+          }
+        >
+          {filtered ? "Try another control, test or a wider date range." : "Each test run adds a hash-chained record here. Connect an integration and the first run writes one."}
+        </EmptyState>
       ) : (
-        <Card>
+        <TableFrame>
           <Table aria-label="Evidence records">
             <TableHeader>
               <TableRow>
@@ -94,7 +98,7 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
                 <TableHead>Test</TableHead>
                 <TableHead>Result</TableHead>
                 <TableHead>Hash</TableHead>
-                <TableHead>Previous hash</TableHead>
+                <TableHead className={WIDE}>Previous hash</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -116,7 +120,7 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
                     </Link>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{formatDateTime(r.recordedAt)}</TableCell>
-                  <TableCell className="max-w-56">
+                  <TableCell className="max-w-72">
                     <span className="block truncate">
                       <span className="font-mono text-mono">{r.testId}</span> <span className="text-ink-muted">{r.testTitle}</span>
                     </span>
@@ -127,7 +131,7 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
                   <TableCell>
                     <HashChip hash={r.hash} label={`Record ${r.seq} hash`} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className={WIDE}>
                     <HashChip hash={r.prevHash} label={`Record ${r.seq} previous hash`} />
                   </TableCell>
                 </TableRow>
@@ -150,7 +154,7 @@ export function EvidenceExplorer({ orgSlug, basePath, records, next, params, cri
               ) : null}
             </nav>
           ) : null}
-        </Card>
+        </TableFrame>
       )}
 
       <Drawer open={openId !== null} onOpenChange={(open) => (open ? null : go({ r: null }))} modal={false}>

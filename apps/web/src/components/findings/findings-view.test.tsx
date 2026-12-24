@@ -128,7 +128,7 @@ describe("FindingsView states", () => {
     view({ findings: [row(1, { severity: "critical", status: "fix_proposed" })], more: true });
     const r = screen.getByTestId(`finding-${id(1)}`);
     expect(within(r).getByRole("img", { name: "Critical severity" })).toBeTruthy();
-    expect(within(r).getByText("arn:aws:s3:::bucket-1")).toBeTruthy();
+    expect(within(r).getByTitle("arn:aws:s3:::bucket-1")).toBeTruthy();
     expect(within(r).getByText("10 Dec 2026")).toBeTruthy();
     expect(within(r).getByText("Fix proposed")).toBeTruthy();
     expect(within(r).queryByText(/Explaining/)).toBeNull();

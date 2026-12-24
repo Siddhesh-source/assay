@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, Card, cn, HashChip, useReducedMotion } from "@assay/ui";
+import { Alert, Button, cn, HashChip, useReducedMotion } from "@assay/ui";
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { VerifyEvent } from "../../lib/server/verify-stream";
@@ -79,9 +79,9 @@ export function ChainView({ orgSlug, blocks, canVerify }: { orgSlug: string; blo
         : null;
 
   return (
-    <Card className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-body font-semibold">Chain</h2>
+        <h2 className="text-h2 font-semibold">Chain</h2>
         {canVerify ? (
           <Button size="sm" variant="secondary" onClick={verify} disabled={run.phase === "running"}>
             {run.phase === "running" ? "Verifying…" : "Verify"}
@@ -98,24 +98,18 @@ export function ChainView({ orgSlug, blocks, canVerify }: { orgSlug: string; blo
             const isBroken = b.seq === broken;
             const ok = i < ticked && !isBroken;
             return (
-              <li key={b.seq} data-testid={`block-${b.seq}`} data-state={isBroken ? "broken" : ok ? "verified" : "unverified"} className="flex flex-col items-stretch">
-                {i > 0 ? <span aria-hidden className={cn("mx-auto h-3 w-px", ok ? "bg-pass" : "bg-line")} /> : null}
-                <div
+              <li key={b.seq} data-testid={`block-${b.seq}`} data-state={isBroken ? "broken" : ok ? "verified" : "unverified"} className="relative flex h-9 items-center gap-3">
+                {i > 0 ? <span aria-hidden className={cn("absolute bottom-1/2 left-2 h-9 w-px -translate-x-1/2", ok ? "bg-pass" : isBroken ? "bg-critical" : "bg-ink/20")} /> : null}
+                <span
                   className={cn(
-                    "flex items-center gap-3 rounded-card border px-3 py-2 transition-colors duration-150 motion-reduce:transition-none",
-                    isBroken ? "border-critical text-critical" : ok ? "border-pass/50" : "border-line",
+                    "relative flex size-4 shrink-0 items-center justify-center rounded-full border bg-surface transition-colors duration-150 motion-reduce:transition-none",
+                    isBroken ? "border-critical text-critical" : ok ? "border-pass text-pass" : "border-ink/30",
                   )}
                 >
-                  <span className="w-12 font-mono text-mono tabular-nums">#{b.seq}</span>
-                  <HashChip hash={b.hash} label={`Record ${b.seq} hash`} />
-                  <span className="ml-auto flex items-center">
-                    {isBroken ? (
-                      <X aria-label="Broken" className="size-4" strokeWidth={2} />
-                    ) : ok ? (
-                      <Check aria-label="Verified" className="size-4 text-pass" strokeWidth={2} />
-                    ) : null}
-                  </span>
-                </div>
+                  {isBroken ? <X aria-label="Broken" className="size-3" strokeWidth={2.5} /> : ok ? <Check aria-label="Verified" className="size-3" strokeWidth={2.5} /> : null}
+                </span>
+                <span className={cn("w-12 font-mono text-mono tabular-nums", isBroken ? "text-critical" : "text-ink-muted")}>#{b.seq}</span>
+                <HashChip hash={b.hash} label={`Record ${b.seq} hash`} />
               </li>
             );
           })}
@@ -131,6 +125,6 @@ export function ChainView({ orgSlug, blocks, canVerify }: { orgSlug: string; blo
         </Alert>
       ) : null}
       {run.phase === "error" ? <Alert tone="critical">{run.message}</Alert> : null}
-    </Card>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Badge, Card, type BadgeTone } from "@assay/ui";
+import { Badge, type BadgeTone } from "@assay/ui";
 import type { ReactNode } from "react";
 
 export type StepState = "todo" | "scanning" | "done" | "attention" | "unavailable";
@@ -17,11 +17,11 @@ type Props = { n: number; title: string; reads: string; state: StepState; childr
 export function SetupStep({ n, title, reads, state, children }: Props) {
   return (
     <li>
-      <Card className="flex flex-col gap-4 px-6 py-5" data-testid={`setup-${n}`}>
+      <div className="flex flex-col gap-4 border-b border-line py-7" data-testid={`setup-${n}`}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="text-h2 font-semibold">
-              <span className="text-ink-muted tabular-nums">{n}.</span> {title}
+              {title}
             </h2>
             <p className="max-w-xl text-body text-ink-muted">{reads}</p>
           </div>
@@ -30,7 +30,7 @@ export function SetupStep({ n, title, reads, state, children }: Props) {
           </Badge>
         </div>
         {children}
-      </Card>
+      </div>
     </li>
   );
 }
