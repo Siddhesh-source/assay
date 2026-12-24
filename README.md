@@ -10,7 +10,8 @@ and drafts the fix when something is wrong. A person approves; Assay re-tests.
 </picture>
 
 [Get started](docs/getting-started.md) · [All screens](screenshots/) ·
-[How it's built](docs/tdd.md) · [Our own results](docs/self-assessment.md)
+[How it's built](docs/tdd.md) · [Our own results](docs/self-assessment.md) ·
+[v1 benchmarks](docs/benchmarks/v1.md) · [What's next](docs/scope-v2.md)
 
 > Every company, person and result in the pictures is made up. Assay helps you prepare
 > for an audit. It doesn't issue SOC 2 reports: only a licensed CPA firm can.
