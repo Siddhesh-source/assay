@@ -9,6 +9,7 @@ vi.mock("../server/email", () => ({ getEmailTransport: () => ({ send }) }));
 vi.mock("../server/env", () => ({ env: () => ({ BETTER_AUTH_URL: "https://assay.example" }) }));
 vi.mock("../server/session", () => ({
   readSession: vi.fn(),
+  requireRecentAuth: () => undefined,
   resolveOrgContext: async () => ({ status: "ok", ctx: { user: { id: "u1", name: "Neha", email: "n@example.com" }, org: { id: "o1", name: "Acme", slug: "acme" }, role: "owner" } }),
 }));
 const { EmailError } = await import("@assay/auth");

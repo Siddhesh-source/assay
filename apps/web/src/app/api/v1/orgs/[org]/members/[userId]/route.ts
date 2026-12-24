@@ -10,7 +10,7 @@ function targetUserId(params: Record<string, string>): string {
 }
 
 export const PATCH = defineRoute(
-  { input: z.object({ role: roleInput, accessExpiresAt: isoDateInput }), roles: ["owner", "admin"] },
+  { input: z.object({ role: roleInput, accessExpiresAt: isoDateInput }), roles: ["owner", "admin"], recentAuth: true },
   async ({ input, params, ctx }) => {
     await changeRole({
       actor: { userId: ctx.user.id, role: ctx.role },
@@ -24,7 +24,7 @@ export const PATCH = defineRoute(
 );
 
 export const DELETE = defineRoute(
-  { input: z.object({}), roles: ["owner", "admin"] },
+  { input: z.object({}), roles: ["owner", "admin"], recentAuth: true },
   async ({ params, ctx }) => {
     await removeMember({
       actor: { userId: ctx.user.id, role: ctx.role },

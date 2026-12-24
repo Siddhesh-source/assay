@@ -2,9 +2,10 @@ import { AppError, isRole, recordAuditorRequest, type ErrorCode, type Role } fro
 import { newId } from "@assay/db";
 import type { z } from "zod";
 import { DEFAULT_MAX_BODY_BYTES, readText } from "./read-body";
-import { readSession, resolveOrgContext, type OrgContext, type SignedIn } from "../server/session";
+import { readSession, requireRecentAuth, resolveOrgContext, type OrgContext, type SignedIn } from "../server/session";
 
 export const ROUTE_ACCESS = Symbol.for("assay.routeAccess");
+export const ROUTE_RECENT_AUTH = Symbol.for("assay.routeRecentAuth");
 /** Clients send this on every mutating request (TDD: same-site cookie plus custom header). */
 export const CSRF_HEADER = "x-assay-request";
 
@@ -20,6 +21,7 @@ type Params = Record<string, string>;
 type NextContext = { params?: Promise<Record<string, string | string[] | undefined>> | undefined };
 export type RouteHandler = ((request: Request, context: NextContext) => Promise<Response>) & {
   readonly [ROUTE_ACCESS]: RouteAccess;
+  readonly [ROUTE_RECENT_AUTH]: boolean;
 };
 
 type Args<I, C> = { input: I; params: Params; request: Request; ctx: C };
@@ -30,9 +32,11 @@ type Limits = {
   /** Largest request body accepted, in bytes. Raise it only on the route that needs it. */
   maxBytes?: number;
 };
+/** For routes that change who can get in: also needs a sign-in within the last 10 minutes. */
+type Sensitive = { recentAuth?: boolean };
 
 export function defineRoute<S extends z.ZodType>(
-  def: { input: S; roles: OrgRoles } & Limits,
+  def: { input: S; roles: OrgRoles } & Limits & Sensitive,
   handler: (args: Args<z.output<S>, OrgContext>) => Promise<unknown>,
 ): RouteHandler;
 export function defineRoute<S extends z.ZodType>(
@@ -44,7 +48,7 @@ export function defineRoute<S extends z.ZodType>(
   handler: (args: Args<z.output<S>, null>) => Promise<unknown>,
 ): RouteHandler;
 export function defineRoute(
-  def: { input: z.ZodType; roles: RouteAccess } & Limits,
+  def: { input: z.ZodType; roles: RouteAccess } & Limits & Sensitive,
   handler: (args: Args<unknown, never>) => Promise<unknown>,
 ): RouteHandler {
   const access = def.roles;
@@ -77,6 +81,7 @@ export function defineRoute(
           await recordAuditorRequest(lookup.ctx.org.id, lookup.ctx.user.id, { method: request.method, path: url.pathname, query: Object.fromEntries(url.searchParams) });
         }
         if (!access.includes(lookup.ctx.role)) throw new AppError("forbidden", "Your role can't do this.");
+        if (def.recentAuth) requireRecentAuth(lookup.ctx);
         ctx = lookup.ctx;
       }
 
@@ -98,7 +103,7 @@ export function defineRoute(
     }
   };
 
-  return Object.assign(route, { [ROUTE_ACCESS]: access }) as RouteHandler;
+  return Object.assign(route, { [ROUTE_ACCESS]: access, [ROUTE_RECENT_AUTH]: def.recentAuth ?? false }) as RouteHandler;
 }
 
 export function errorBody(code: ErrorCode, message: string, requestId: string) {

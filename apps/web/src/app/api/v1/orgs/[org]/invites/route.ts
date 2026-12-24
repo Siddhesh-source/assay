@@ -21,6 +21,7 @@ export const POST = defineRoute(
   {
     input: z.object({ email: z.string().max(320), role: roleInput, accessExpiresAt: isoDateInput }),
     roles: ["owner", "admin"],
+    recentAuth: true,
   },
   async ({ input, ctx }) => {
     const { invite } = await createInvite({

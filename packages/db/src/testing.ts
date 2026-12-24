@@ -95,3 +95,16 @@ async function startContainer() {
   });
   return { url: container.getConnectionUri(), stop: async () => void (await container.stop()) };
 }
+
+/** Backdates someone's sessions, as if `seconds` had passed since they signed in or since they expired. */
+export async function ageSessions(connectionString: string, email: string, what: "signed in" | "expired", seconds: number): Promise<number> {
+  const client = new pg.Client({ connectionString });
+  await client.connect();
+  try {
+    const column = what === "expired" ? "expires_at" : "created_at";
+    const { rowCount } = await client.query(`update sessions set ${column} = now() - make_interval(secs => $2) where user_id = (select id from users where email = $1)`, [email, seconds]);
+    return rowCount ?? 0;
+  } finally {
+    await client.end();
+  }
+}

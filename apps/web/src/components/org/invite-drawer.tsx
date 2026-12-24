@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "../../lib/client/api";
 import { endOfDayIso } from "../../lib/format";
+import { ActionError } from "./action-error";
 import { defaultAccessUntil, RoleFields } from "./role-fields";
 
 type Props = { orgSlug: string; viewerRole: Role };
@@ -85,7 +86,7 @@ export function InviteDrawer({ orgSlug, viewerRole }: Props) {
       >
         <form id="invite-form" onSubmit={submit} noValidate className="flex flex-col gap-5">
           {sentTo ? <Alert tone="success">Invite sent to {sentTo}. Invite someone else, or close this panel.</Alert> : null}
-          {error ? <Alert tone="critical">{error.message}</Alert> : null}
+          {error ? <ActionError error={error} /> : null}
           <Field id="invite-email" label="Email" error={emailError}>
             <Input type="email" autoComplete="off" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={sending} />
           </Field>
