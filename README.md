@@ -146,7 +146,7 @@ with `openai/gpt-oss-120b`, December 2026:
 | Explain a finding | 60 findings | 60 valid, no invented values | All |
 | Draft a fix | 40 repositories, 8 hostile | 40 right, none unsafe | 85%, none unsafe |
 | Write a policy | 10 companies | 10 with every fact cited | All |
-| Answer a questionnaire | 120 questions | 98.8% right, no unsupported "yes" | 90%, none |
+| Answer a questionnaire | 120 questions | 98.7% right, no unsupported "yes" | 90%, none |
 | Ignore planted instructions | 25 attacks | 25 ignored | All |
 
 These sets were also used to improve the agents, so expect new cases to score lower.
