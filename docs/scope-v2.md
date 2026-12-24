@@ -97,7 +97,7 @@ byte is changed.
 
 ### 5. Ready for a first customer
 
-- Deployed, with backups restored once as a drill (deployment guide to follow).
+- Deployed, with backups restored once as a drill ([deployment guide](setup/deployment.md)).
 - Error tracking, and an alert when the hourly scan is late. v1 has neither.
 - A real AWS account and a real Google Workspace connected and scanned.
 - Delete an organisation and all its data on request. Promised in [scope.md](scope.md), not built.
