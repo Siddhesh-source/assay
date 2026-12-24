@@ -1,4 +1,4 @@
-import { Badge, Card, CountUp } from "@assay/ui";
+import { Badge, CountUp } from "@assay/ui";
 import type { ConnectorScan, ScanLine } from "@assay/views";
 import { CircleAlert, CircleCheck, CircleDashed, CircleMinus, type LucideIcon } from "lucide-react";
 
@@ -21,30 +21,30 @@ export function ScanPanel({ scan, connected }: { scan: ConnectorScan[]; connecte
   return (
     <section aria-labelledby="scan-heading" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="scan-heading" className="font-display text-display">
+        <h2 id="scan-heading" className="font-display text-h1 font-semibold">
           Your first scan
         </h2>
         <p role="status" className="text-body text-ink-muted">
           {ran === 0 ? "Reading your settings. Results land here as they arrive; you can leave this page." : ran < total ? "Results are arriving." : "Every check has a result."}
         </p>
       </div>
-      <dl className="grid grid-cols-3 gap-6">
+      <dl className="grid grid-cols-3 divide-x divide-line border-y border-line">
         <Count label={`of ${total} checks run`} value={ran} />
         <Count label="passing" value={sum((c) => c.passing)} />
         <Count label="need work" value={sum((c) => c.failing)} />
       </dl>
       {shown.map((c) => (
-        <Card key={c.kind} data-testid={`scan-${c.kind}`}>
-          <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+        <div key={c.kind} data-testid={`scan-${c.kind}`}>
+          <div className="flex items-center justify-between gap-4 border-b border-line py-3">
             <h3 className="text-body font-semibold">{NAME[c.kind]}</h3>
             <Badge tone={c.ran === 0 ? "accent" : "neutral"}>{c.ran === 0 ? "Reading" : `${c.ran} of ${c.lines.length} checked`}</Badge>
           </div>
-          <ul className="flex flex-col divide-y divide-line">
+          <ul className="flex flex-col divide-y divide-line border-b border-line">
             {c.lines.map((line) => (
               <Line key={line.id} line={line} />
             ))}
           </ul>
-        </Card>
+        </div>
       ))}
     </section>
   );
@@ -52,12 +52,12 @@ export function ScanPanel({ scan, connected }: { scan: ConnectorScan[]; connecte
 
 function Count({ label, value }: { label: string; value: number }) {
   return (
-    <Card className="flex flex-col-reverse gap-1 px-5 py-4">
+    <div className="flex flex-col-reverse gap-0.5 px-5 py-4 first:pl-0">
       <dt className="text-dense text-ink-muted">{label}</dt>
       <dd className="font-display text-display">
         <CountUp value={value} />
       </dd>
-    </Card>
+    </div>
   );
 }
 
@@ -66,7 +66,7 @@ function Line({ line }: { line: ScanLine }) {
   const waiting = line.status === "not_run";
   return (
     // Keyed by status, so a line fades in again when its result arrives.
-    <li key={line.status} className={`flex items-center gap-3 px-5 py-2 text-body ${waiting ? "text-ink-muted" : "animate-fade-in"}`}>
+    <li key={line.status} className={`flex items-center gap-3 py-2.5 text-body ${waiting ? "text-ink-muted" : "animate-fade-in"}`}>
       <Icon aria-hidden strokeWidth={1.5} className={`size-4 shrink-0 ${className}`} />
       <span className="min-w-0 flex-1">{line.text}</span>
       <span className="shrink-0 text-dense text-ink-muted">{said}</span>

@@ -53,3 +53,10 @@ export function formatRelative(value: Date | string, now: Date = new Date()): st
   const days = Math.round(hours / 24);
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
+
+/** An ARN as "service resource" ("rds db:legacy"); anything else as it is. Show the full value in a title. */
+export function resourceLabel(ref: string): string {
+  const [arn, , service, , account, ...rest] = ref.split(":");
+  if (arn !== "arn" || !service) return ref;
+  return `${service} ${rest.join(":") || account || ""}`.trim();
+}

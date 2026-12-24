@@ -46,7 +46,7 @@ export function SetupView({ orgSlug, aws, github, google, scan }: Props) {
         </p>
       </header>
 
-      <ol aria-label="Systems to connect" className="flex flex-col gap-4">
+      <ol aria-label="Systems to connect" className="border-t border-line">
         <SetupStep n={1} title="AWS" reads="Sign-in protection, encryption, public storage, logging and backups, through a read-only role you create." state={states.aws}>
           {connectedAws.length > 0 ? (
             <Accounts names={connectedAws.map((a) => a.accountId)} />
@@ -68,7 +68,7 @@ export function SetupView({ orgSlug, aws, github, google, scan }: Props) {
 
       {connected.length > 0 ? <ScanPanel scan={scan} connected={[...connected]} /> : null}
 
-      <nav aria-label="What's next" className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
+      <nav aria-label="What's next" className="flex flex-wrap items-center gap-3">
         <Button asChild variant={connected.some(ran) ? "primary" : "secondary"}>
           <Link href={`/${orgSlug}/overview`}>{connected.length > 0 ? "See your readiness" : "Skip for now"}</Link>
         </Button>
@@ -95,7 +95,7 @@ function Redirect<N>({ system, href, label, missing }: { system: RedirectSystem<
   return (
     <div>
       {/* A plain link: the route redirects to another site. */}
-      <Button asChild variant="primary">
+      <Button asChild>
         <a href={href}>{label}</a>
       </Button>
     </div>

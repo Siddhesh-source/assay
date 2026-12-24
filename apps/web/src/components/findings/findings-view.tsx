@@ -1,12 +1,12 @@
 "use client";
 
-import { Badge, Button, Card, Drawer, Field, Kbd, Select, SeverityDot, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
+import { Badge, Button, Drawer, EmptyState, Field, Kbd, PageHeader, Select, SeverityDot, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
 import type { FindingDetail, FindingRow, FixDetail } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect, useOptimistic, useState } from "react";
 import { ApiError, api } from "../../lib/client/api";
-import { formatDate } from "../../lib/format";
+import { formatDate, resourceLabel } from "../../lib/format";
 import { findingsHref, SEVERITY_OPTIONS, STATUS_OPTIONS, type FindingsParams } from "../../lib/findings-params";
 import { FindingDrawer, type FixState } from "./finding-drawer";
 
@@ -132,15 +132,12 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-h1 font-semibold">Findings</h1>
-          <p className="text-dense text-ink-muted">
-            <Kbd>j</Kbd> <Kbd>k</Kbd> to move, <Kbd>Enter</Kbd> to open, <Kbd>f</Kbd> to draft a fix.
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <Field id="filter-status" label="Status" className="w-44">
+      <PageHeader
+        title="Findings"
+        description="What failed, worst first. Open one to see why it matters and how to fix it."
+        actions={
+        <>
+          <Field id="filter-status" label="Status" inline>
             <Select id="filter-status" value={params.status} onChange={(e) => navigate({ status: e.target.value as FindingsParams["status"], f: null }, "replace")}>
               {STATUS_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -149,7 +146,7 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
               ))}
             </Select>
           </Field>
-          <Field id="filter-severity" label="Severity" className="w-44">
+          <Field id="filter-severity" label="Severity" inline>
             <Select
               id="filter-severity"
               value={params.severity.join(",")}
@@ -162,27 +159,29 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
               ))}
             </Select>
           </Field>
-        </div>
-      </header>
+        </>
+        }
+      />
 
       {findings.length === 0 ? (
-        <Card className="flex flex-col items-start gap-3 px-6 py-8">
-          <p className="text-body font-medium">{filtered ? "No findings match these filters." : "Nothing needs attention."}</p>
-          <p className="text-body text-ink-muted">{filtered ? "Try a wider status or severity." : "Every check Assay runs is passing, or its findings are resolved."}</p>
-          {filtered ? (
-            <Button asChild variant="secondary" size="sm">
-              <Link href={findingsHref(orgSlug, { status: "active", severity: [], f: null })}>Clear filters</Link>
-            </Button>
-          ) : null}
-        </Card>
+        <EmptyState
+          title={filtered ? "No findings match these filters." : "Nothing needs attention."}
+          action={
+            filtered ? (
+              <Button asChild variant="secondary" size="sm">
+                <Link href={findingsHref(orgSlug, { status: "active", severity: [], f: null })}>Clear filters</Link>
+              </Button>
+            ) : null
+          }
+        >
+          {filtered ? "Try a wider status or severity." : "Every check Assay runs is passing, or its findings are resolved."}
+        </EmptyState>
       ) : (
-        <Card>
+        <TableFrame>
           <Table aria-label="Findings">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-10">
-                  <span className="sr-only">Severity</span>
-                </TableHead>
+                <TableHead className="w-28">Severity</TableHead>
                 <TableHead>Finding</TableHead>
                 <TableHead>Resource</TableHead>
                 <TableHead>First seen</TableHead>
@@ -193,7 +192,12 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
               {findings.map((f, i) => (
                 <TableRow key={f.id} data-finding-index={i} data-testid={`finding-${f.id}`} selected={i === index} onClick={() => setSelected(i)}>
                   <TableCell>
-                    <SeverityDot severity={f.severity} />
+                    <span className="flex items-center gap-2 text-ink-muted">
+                      <SeverityDot severity={f.severity} />
+                      <span aria-hidden className="capitalize">
+                        {f.severity}
+                      </span>
+                    </span>
                   </TableCell>
                   <TableCell className="max-w-96">
                     <Link
@@ -205,13 +209,15 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
                         setSelected(i);
                         open(f.id);
                       }}
-                      className="block truncate font-medium hover:underline"
+                      className="block truncate text-body font-medium hover:underline"
                     >
                       {f.headline}
                     </Link>
                     {f.explained ? null : <span className="text-dense text-ink-muted">Explaining… · {f.testId}</span>}
                   </TableCell>
-                  <TableCell className="max-w-72 truncate font-mono text-mono text-ink-muted">{f.resourceRef}</TableCell>
+                  <TableCell title={f.resourceRef} className="max-w-72 truncate font-mono text-mono text-ink-muted">
+                    {resourceLabel(f.resourceRef)}
+                  </TableCell>
                   <TableCell className="whitespace-nowrap text-ink-muted tabular-nums">{formatDate(f.firstSeenAt)}</TableCell>
                   <TableCell>
                     <Badge tone={STATUS_BADGE[f.status].tone}>{STATUS_BADGE[f.status].label}</Badge>
@@ -221,8 +227,14 @@ export function FindingsView({ orgSlug, findings, more, params, detail, canFix }
             </TableBody>
           </Table>
           {more ? <p className="border-t border-line px-3 py-2 text-dense text-ink-muted">Showing the {findings.length} most severe. Narrow the filters to see the rest.</p> : null}
-        </Card>
+        </TableFrame>
       )}
+
+      {findings.length > 0 ? (
+        <p className="text-dense text-ink-muted max-md:hidden">
+          <Kbd>j</Kbd> <Kbd>k</Kbd> to move, <Kbd>Enter</Kbd> to open, <Kbd>f</Kbd> to draft a fix
+        </p>
+      ) : null}
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}

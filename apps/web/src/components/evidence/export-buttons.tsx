@@ -3,6 +3,7 @@
 import { Alert, Button } from "@assay/ui";
 import { Download } from "lucide-react";
 import { useState } from "react";
+import { formatDate } from "../../lib/format";
 
 /** The range an export covers: the explorer's dates, or the 30 days up to today (UTC). */
 export function exportRange(from: string | null, to: string | null, today: Date = new Date()): { from: string; to: string } {
@@ -49,10 +50,10 @@ export function ExportButtons({ orgSlug, from, to }: { orgSlug: string; from: st
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex items-center gap-2">
-        <span className="text-dense text-ink-muted tabular-nums">
-          {range.from} to {range.to}
+    <div className="flex w-full flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-auto text-dense text-ink-muted">
+          Exports cover {formatDate(range.from)} to {formatDate(range.to)}.
         </span>
         {(["csv", "pdf"] as const).map((format) => (
           <Button key={format} size="sm" variant="secondary" onClick={() => download(format)} disabled={busy !== null}>

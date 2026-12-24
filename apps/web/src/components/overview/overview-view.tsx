@@ -1,12 +1,12 @@
-import { Button, Card, Ring, SeverityDot, Sparkline } from "@assay/ui";
+import { Button, PageHeader, Section, SegmentMeter, SeverityDot, Sparkline } from "@assay/ui";
 import type { FindingRow, Readiness } from "@assay/views";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatRelative } from "../../lib/format";
+import { formatRelative, resourceLabel } from "../../lib/format";
 
 type Props = { orgSlug: string; readiness: Readiness; now: Date; canConnect: boolean; /** The "Run a scan now" control, for roles that may use it. */ scan?: ReactNode };
 
-/** The evidence ring's full circle: a Type II observation window is commonly 90 days. */
+/** The evidence bar's full length: a Type II observation window is commonly 90 days. */
 export const EVIDENCE_WINDOW_DAYS = 90;
 
 export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: Props) {
@@ -25,47 +25,39 @@ export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: P
 
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-display">Readiness</h1>
-          <p className="text-body text-ink-muted">Last checked {formatRelative(r.lastRunAt, now)}.</p>
-        </div>
-        {scan}
-      </header>
+      <PageHeader title="Readiness" description={`Last checked ${formatRelative(r.lastRunAt, now)}.`} actions={scan} />
 
-      {r.pinned ? <PinnedFinding orgSlug={orgSlug} finding={r.pinned} /> : <Card className="px-6 py-5 text-body text-ink-muted">Nothing needs attention right now.</Card>}
+      {r.pinned ? <PinnedFinding orgSlug={orgSlug} finding={r.pinned} /> : <p className="border-y border-line py-5 text-body text-ink-muted">Nothing needs attention right now.</p>}
 
-      <section aria-label="Readiness" className="grid grid-cols-3 gap-6">
-        <Stat label="Security controls passing" ring={{ value: r.controls.passing, max: Math.max(r.controls.total, 1), text: `${r.controls.passing}/${r.controls.total}` }}>
-          {r.controls.total === 0 ? "No checks with a result yet." : `${r.controls.passing} of ${r.controls.total} checks pass on their latest run.`}
-        </Stat>
-        <Stat label="Open critical or high findings" ring={{ value: r.urgentOpen, max: Math.max(r.openFindings, 1), text: String(r.urgentOpen) }}>
+      <section aria-label="Readiness" className="grid gap-x-10 gap-y-8 md:grid-cols-[2fr_1fr_1fr]">
+        <Measure label="Security controls passing" value={r.controls.passing} max={r.controls.total} unit={`of ${r.controls.total}`}>
+          {r.controls.total === 0 ? "No checks with a result yet." : "Checks that pass on their latest run."}
+        </Measure>
+        <Measure label="Open critical or high findings" value={r.urgentOpen} max={r.openFindings} tone="ink">
           {r.openFindings === 0 ? "No open findings." : `${r.urgentOpen} of ${r.openFindings} open findings.`}
-        </Stat>
-        <Stat label="Days of continuous evidence" ring={{ value: Math.min(r.evidenceDays, EVIDENCE_WINDOW_DAYS), max: EVIDENCE_WINDOW_DAYS, text: String(r.evidenceDays) }}>
+        </Measure>
+        <Measure label="Days of continuous evidence" value={r.evidenceDays} max={EVIDENCE_WINDOW_DAYS}>
           {`Of a ${EVIDENCE_WINDOW_DAYS}-day observation window.`}
-        </Stat>
+        </Measure>
       </section>
 
-      <section aria-labelledby="families-heading" className="flex flex-col gap-3">
-        <h2 id="families-heading" className="text-h2 font-semibold">
-          Control families
-        </h2>
-        <Card>
-          <ul>
-            {r.families.map((f) => (
-              <li key={f.id} className="flex items-center gap-6 border-b border-line px-6 py-4 last:border-b-0">
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-body font-medium">{f.name}</span>
-                  <span className="text-dense text-ink-muted">{f.id}</span>
-                </div>
-                <span className="w-32 text-right text-dense tabular-nums text-ink-muted">{f.total === 0 ? "No checks yet" : `${f.passing} of ${f.total} passing`}</span>
+      <Section id="families-heading" title="Control families">
+        <ul className="border-t border-line">
+          {r.families.map((f) => (
+            <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-2 border-b border-line py-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_7rem_auto]">
+              <div className="flex items-baseline gap-2">
+                <span className="text-body font-medium">{f.name}</span>
+                <span className="text-dense text-ink-muted">{f.id}</span>
+              </div>
+              {f.total > 0 ? <SegmentMeter label={`${f.name} checks passing`} value={f.passing} max={f.total} className="max-w-72 max-md:col-span-2 max-md:row-start-2 max-md:max-w-none" /> : <span aria-hidden className="max-md:hidden" />}
+              <span className="text-dense tabular-nums text-ink-muted md:text-right">{f.total === 0 ? "No checks yet" : `${f.passing} of ${f.total} passing`}</span>
+              <span className="max-md:hidden">
                 <Sparkline values={f.trend} label={`${f.name} passing, last 14 days`} />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </section>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Section>
     </div>
   );
 }
@@ -74,35 +66,35 @@ export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: P
 function PinnedFinding({ orgSlug, finding }: { orgSlug: string; finding: FindingRow }) {
   const urgent = finding.severity === "critical" || finding.severity === "high";
   return (
-    <Card data-testid="pinned-finding" className={urgent ? "border-l-2 border-l-critical px-6 py-5" : "px-6 py-5"}>
-      <div className="flex items-start justify-between gap-6">
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-dense font-medium text-ink-muted">Most urgent</span>
-          <p className="flex items-center gap-2 text-h2 font-semibold">
-            <SeverityDot severity={finding.severity} />
-            {finding.headline}
-          </p>
-          <p className="truncate font-mono text-mono text-ink-muted">{finding.resourceRef}</p>
-        </div>
-        <Button asChild size="sm" variant="secondary">
-          <Link href={`/${orgSlug}/findings?f=${finding.id}`}>Open finding</Link>
-        </Button>
+    <section aria-label="Most urgent" data-testid="pinned-finding" className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card px-6 py-5 ${urgent ? "bg-critical/8" : "bg-bg"}`}>
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="flex items-baseline gap-2.5 text-h2 font-semibold">
+          <SeverityDot severity={finding.severity} />
+          {finding.headline}
+        </h2>
+        <p title={finding.resourceRef} className="truncate pl-4.5 text-dense text-ink-muted">
+          Fix this first. Found on <span className="font-mono text-mono">{resourceLabel(finding.resourceRef)}</span>
+        </p>
       </div>
-    </Card>
+      <Button asChild variant="primary">
+        <Link href={`/${orgSlug}/findings?f=${finding.id}`}>Open finding</Link>
+      </Button>
+    </section>
   );
 }
 
-function Stat({ label, ring, children }: { label: string; ring: { value: number; max: number; text: string }; children: string }) {
+function Measure({ label, value, max, unit, tone, children }: { label: string; value: number; max: number; unit?: string; tone?: "accent" | "ink"; children: string }) {
   return (
-    <Card className="flex items-center gap-4 px-6 py-5">
-      <Ring value={ring.value} max={ring.max} label={label} tone="ink" size={64}>
-        {ring.text}
-      </Ring>
-      <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
+      <SegmentMeter label={label} value={value} max={max} tone={tone}>
         <span className="text-body font-medium">{label}</span>
-        <span className="text-dense text-ink-muted">{children}</span>
-      </div>
-    </Card>
+        <span className="flex items-baseline gap-1.5">
+          <span className="font-display text-display tabular-nums">{value}</span>
+          {unit ? <span className="text-body text-ink-muted">{unit}</span> : null}
+        </span>
+      </SegmentMeter>
+      <p className="text-dense text-ink-muted">{children}</p>
+    </div>
   );
 }
 
