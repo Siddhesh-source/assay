@@ -31,8 +31,8 @@ export default async function PortalControls({ params }: Props) {
         <Table aria-label="Controls and their tests">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-24">Criterion</TableHead>
-              <TableHead className="w-40">Status</TableHead>
+              <TableHead className="w-24 max-md:w-16">Criterion</TableHead>
+              <TableHead className="w-40 max-md:hidden">Status</TableHead>
               <TableHead>Tests</TableHead>
             </TableRow>
           </TableHeader>
@@ -40,16 +40,19 @@ export default async function PortalControls({ params }: Props) {
             {matrix.map((c) => (
               <TableRow key={c.criterion} data-testid={`control-${c.criterion}`}>
                 <TableCell className="pt-3 align-top font-mono text-mono">{c.criterion}</TableCell>
-                <TableCell className="pt-3 align-top">
+                <TableCell className="pt-3 align-top max-md:hidden">
                   <Badge tone={CONTROL[c.status].tone}>{CONTROL[c.status].label}</Badge>
                 </TableCell>
                 <TableCell>
+                  <span className="block pt-1 pb-2 md:hidden">
+                    <Badge tone={CONTROL[c.status].tone}>{CONTROL[c.status].label}</Badge>
+                  </span>
                   <ul className="flex flex-col gap-2 py-1">
                     {c.tests.map((t) => (
-                      <li key={t.id} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] gap-x-2 text-dense">
+                      <li key={t.id} className="grid gap-x-2 text-dense md:grid-cols-[4rem_minmax(0,1fr)_auto]">
                         <span className="font-mono text-mono">{t.id}</span>
                         <span>{t.title}</span>
-                        <span className="text-ink-muted">
+                        <span className="text-ink-muted tabular-nums">
                           {TEST[t.status]}
                           {t.lastRunAt ? `, ${formatDate(t.lastRunAt)}` : ""}
                         </span>

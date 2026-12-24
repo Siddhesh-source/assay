@@ -6,7 +6,7 @@ export function ReportRequests({ requests }: { requests: ReportRequest[] }) {
   return (
     <Section id="requests-heading" title="Report requests">
       {requests.length === 0 ? (
-        <p className="text-body text-ink-muted">No requests yet. They appear here when a buyer uses the form on your page.</p>
+        <p className="rounded-card border border-line bg-surface px-5 py-6 text-body text-ink-muted shadow-panel">No requests yet. They appear here when a buyer uses the form on your page.</p>
       ) : (
         <TableFrame>
           <Table aria-label="Report requests">

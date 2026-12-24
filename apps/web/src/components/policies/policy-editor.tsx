@@ -1,7 +1,7 @@
 "use client";
 
 import { confirmMarkers, type PolicySection } from "@assay/ai/policies";
-import { Alert, Badge, Button, EmptyState, PageHeader, Skeleton, Textarea } from "@assay/ui";
+import { Alert, Badge, Button, cn, EmptyState, PageHeader, Skeleton, Textarea } from "@assay/ui";
 import type { PolicyDetail } from "@assay/views";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -124,8 +124,8 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
       ) : null}
       {error ? <Alert tone="critical">{error}</Alert> : null}
 
-      <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="flex max-w-180 flex-col gap-8">
+      <div className="grid items-start grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className={sections.length === 0 && current?.status !== "drafting" ? "" : "flex flex-col gap-8 rounded-card border border-line bg-surface px-5 py-7 shadow-panel sm:px-10 sm:py-9"}>
           {current?.status === "drafting" ? (
             <div className="flex flex-col gap-3" aria-busy="true">
               <p role="status" className="text-body font-medium">
@@ -139,7 +139,7 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
             <EmptyState title="Not drafted yet.">{canEdit ? "Draft it with AI from your real settings, or write it by hand." : "An owner or admin drafts and approves this policy."}</EmptyState>
           ) : (
             sections.map((s, i) => (
-              <section key={s.heading} className="flex flex-col gap-2" data-testid={`section-${i}`}>
+              <section key={s.heading} className={cn("flex flex-col gap-2.5", !editing && "max-w-170")} data-testid={`section-${i}`}>
                 <h2 className="text-h2 font-semibold">{s.heading}</h2>
                 {editing ? (
                   <div className="grid gap-4 xl:grid-cols-2">
@@ -150,7 +150,7 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
                       maxLength={8000}
                       onChange={(e) => setEditing((prev) => prev?.map((x, j) => (j === i ? { ...x, body_md: e.target.value } : x)) ?? null)}
                     />
-                    <div aria-label={`${s.heading} preview`} role="region" className="rounded-card border border-line p-3">
+                    <div aria-label={`${s.heading} preview`} role="region" className="rounded-control border border-line bg-bg p-4">
                       {s.body_md.trim() ? <PolicyMarkdown text={s.body_md} citations={citations} evidenceBase={`/${orgSlug}/evidence`} /> : <p className="text-dense text-ink-muted">Nothing written yet.</p>}
                     </div>
                   </div>
@@ -166,16 +166,16 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
               <Button variant="ghost" onClick={() => setEditing(null)} disabled={busy !== null}>
                 Cancel
               </Button>
-              <Button onClick={save} disabled={busy !== null || blank}>
+              <Button variant="primary" onClick={save} disabled={busy !== null || blank}>
                 {busy === "save" ? "Saving…" : `Save as version ${latest + 1}`}
               </Button>
             </div>
           ) : null}
         </div>
 
-        <aside className="flex flex-col gap-6 xl:sticky xl:top-8" aria-label="Policy details">
-          <div className="flex flex-col gap-2 border-t border-line pt-4">
-            <h2 className="text-dense font-semibold">Open questions</h2>
+        <aside className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface shadow-panel xl:sticky xl:top-9" aria-label="Policy details">
+          <div className="flex flex-col gap-2.5 p-5">
+            <h2 className="text-body font-semibold">Open questions</h2>
             {open.length ? (
               <ul className="flex list-disc flex-col gap-1 pl-5 text-dense" data-testid="open-questions">
                 {open.map((q, i) => (
@@ -186,8 +186,8 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
               <p className="text-dense text-ink-muted">{sections.length ? "None. Every fact is cited or confirmed." : "None yet."}</p>
             )}
           </div>
-          <div className="flex flex-col gap-2 border-t border-line pt-4">
-            <h2 className="text-dense font-semibold">Evidence this version may cite</h2>
+          <div className="flex flex-col gap-2.5 p-5">
+            <h2 className="text-body font-semibold">Evidence this version may cite</h2>
             {citations.length ? (
               <ol className="flex flex-col gap-2 text-dense">
                 {citations.map((c) => (
@@ -209,8 +209,8 @@ export function PolicyEditor({ orgSlug, detail, canEdit, canApprove }: Props) {
             )}
           </div>
           {versions.length ? (
-            <div className="flex flex-col gap-2 border-t border-line pt-4">
-              <h2 className="text-dense font-semibold">Versions</h2>
+            <div className="flex flex-col gap-2.5 p-5">
+              <h2 className="text-body font-semibold">Versions</h2>
               <ol className="flex flex-col gap-1 text-dense">
                 {versions.map((v) => (
                   <li key={v.version} className="flex items-baseline justify-between gap-2">

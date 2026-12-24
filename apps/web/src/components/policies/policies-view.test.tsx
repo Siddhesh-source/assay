@@ -45,7 +45,7 @@ describe("PoliciesView", () => {
       />,
     );
     const b = within(screen.getByTestId("policy-b"));
-    expect(b.getByText("Needs review")).toBeTruthy();
+    expect(b.getAllByText("Needs review")).toBeTruthy();
     expect(b.getByText("Version 3, version 2 approved")).toBeTruthy();
     expect(b.getByRole("link", { name: "b policy" }).getAttribute("href")).toBe("/acme/policies/b");
     expect(within(screen.getByTestId("policy-a")).queryByRole("button")).toBeNull();

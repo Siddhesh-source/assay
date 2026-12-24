@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, cn, HashChip, useReducedMotion } from "@assay/ui";
+import { Alert, Button, Card, cn, HashChip, useReducedMotion } from "@assay/ui";
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { VerifyEvent } from "../../lib/server/verify-stream";
@@ -79,7 +79,7 @@ export function ChainView({ orgSlug, blocks, canVerify }: { orgSlug: string; blo
         : null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-h2 font-semibold">Chain</h2>
         {canVerify ? (
@@ -125,6 +125,6 @@ export function ChainView({ orgSlug, blocks, canVerify }: { orgSlug: string; blo
         </Alert>
       ) : null}
       {run.phase === "error" ? <Alert tone="critical">{run.message}</Alert> : null}
-    </div>
+    </Card>
   );
 }

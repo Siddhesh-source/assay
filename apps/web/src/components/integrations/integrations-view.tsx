@@ -56,8 +56,8 @@ export function IntegrationsView({ orgSlug, canConnect, integrations, children }
                 <TableRow>
                   <TableHead>Account</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Last verified</TableHead>
-                  <TableHead>Problem</TableHead>
+                  <TableHead className="max-md:hidden">Last verified</TableHead>
+                  <TableHead className="max-md:hidden">Problem</TableHead>
                   {canConnect ? <TableHead className="w-0"><span className="sr-only">Actions</span></TableHead> : null}
                 </TableRow>
               </TableHeader>
@@ -68,12 +68,12 @@ export function IntegrationsView({ orgSlug, canConnect, integrations, children }
                     <TableCell>
                       <Badge tone={STATUS[i.status].tone}>{STATUS[i.status].label}</Badge>
                     </TableCell>
-                    <TableCell className="text-ink-muted">{formatDate(i.verifiedAt)}</TableCell>
-                    <TableCell className="max-w-120 text-ink-muted">{i.status === "active" ? "—" : (i.lastError?.reason ?? "—")}</TableCell>
+                    <TableCell className="text-ink-muted max-md:hidden">{formatDate(i.verifiedAt)}</TableCell>
+                    <TableCell className="max-w-120 text-ink-muted max-md:hidden">{i.status === "active" ? "—" : (i.lastError?.reason ?? "—")}</TableCell>
                     {canConnect ? (
                       <TableCell className="text-right">
                         {i.status !== "active" ? (
-                          <Button variant="ghost" size="sm" onClick={() => setOpen({ resume: i })} aria-label={`Finish connecting ${i.accountId}`}>
+                          <Button variant="ghost" size="sm" onClick={() => setOpen({ resume: i })} aria-label={`Finish setup for ${i.accountId}`}>
                             Finish setup
                           </Button>
                         ) : null}

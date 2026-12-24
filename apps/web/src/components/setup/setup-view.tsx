@@ -38,15 +38,15 @@ export function SetupView({ orgSlug, aws, github, google, scan }: Props) {
   const connectedAws = aws.filter((a) => a.status === "active");
 
   return (
-    <div className="mx-auto flex w-full max-w-180 flex-col gap-10">
+    <div className="mx-auto flex w-full max-w-200 flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-display">Connect your systems</h1>
-        <p className="max-w-xl text-body text-ink-muted">
+        <p className="max-w-150 text-read text-ink-muted">
           Assay reads settings, never your customers&apos; data, and checks them against SOC 2. Connect these in any order; the first scan starts by itself.
         </p>
       </header>
 
-      <ol aria-label="Systems to connect" className="border-t border-line">
+      <ol aria-label="Systems to connect" className="flex flex-col gap-4">
         <SetupStep n={1} system="aws" title="AWS" reads="Sign-in protection, encryption, public storage, logging and backups, through a read-only role you create." state={states.aws}>
           {connectedAws.length > 0 ? (
             <Accounts names={connectedAws.map((a) => a.accountId)} />

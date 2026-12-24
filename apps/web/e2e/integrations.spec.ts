@@ -78,7 +78,7 @@ test("owner connects AWS: a missing stack shows why, a deployed one verifies; en
   await engPage.goto(`/${slug}/settings/integrations`);
   await expect(engPage.getByTestId("aws-123456789012")).toContainText("Connected");
   await expect(engPage.getByRole("button", { name: "Connect AWS account" })).toHaveCount(0);
-  await expect(engPage.getByRole("button", { name: /^Finish connecting/ })).toHaveCount(0);
+  await expect(engPage.getByRole("button", { name: /^Finish setup for/ })).toHaveCount(0);
   await expect(engPage.getByText("No GitHub organisation yet. An owner or admin can install the GitHub App.")).toBeVisible();
   expect((await engPage.request.get(`/api/v1/orgs/${slug}/integrations/github/install`, { maxRedirects: 0 })).status()).toBe(403);
   await expect(engPage.getByText("No Google Workspace yet. An owner or admin can connect it.")).toBeVisible();

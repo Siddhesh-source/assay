@@ -18,10 +18,10 @@ type Props = { n: number; system: System; title: string; reads: string; state: S
 export function SetupStep({ n, system, title, reads, state, children }: Props) {
   return (
     <li>
-      <div className="flex flex-col gap-4 border-b border-line py-7" data-testid={`setup-${n}`}>
-        <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-5 rounded-card border border-line bg-surface p-5 shadow-panel sm:p-7" data-testid={`setup-${n}`}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <SystemMark system={system} className="size-10" />
-          <div className="flex flex-1 flex-col gap-1">
+          <div className="flex min-w-48 flex-1 flex-col gap-1">
             <h2 className="text-h2 font-semibold">
               {title}
             </h2>
