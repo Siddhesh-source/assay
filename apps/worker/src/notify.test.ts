@@ -110,6 +110,9 @@ describe("alerts", () => {
     expect(await notifyDrift(s.deps, { orgId, findingIds: [open, foreign] })).toEqual({ sent: true });
     expect(s.texts[0]).toContain(`<https://assay.example/${slug}/findings?f=${open}|AWS-08`);
     expect(s.texts[0]).not.toContain("db-secret");
+    expect(s.texts[0]).toContain("RDS backups are off or kept for less than 7 days");
+    await notifyDrift(s.deps, { orgId, findingIds: [await addFinding(orgId, "resolved")] });
+    expect(s.texts.pop()).toContain("RDS automated backups on, retention at least 7 days");
     expect(await notifyDrift(s.deps, { orgId: other.orgId, findingIds: [foreign] })).toEqual({ sent: false, reason: "no Slack channel" });
     expect(s.texts).toHaveLength(1);
   });

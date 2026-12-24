@@ -84,7 +84,7 @@ describe("getReadiness", () => {
     const r = await getReadiness(orgId, now);
     expect(r.urgentOpen).toBe(3);
     expect(r.openFindings).toBe(4);
-    expect(r.pinned).toMatchObject({ id: oldCritical, severity: "critical", headline: "Root account has MFA and no access keys", explained: false });
+    expect(r.pinned).toMatchObject({ id: oldCritical, severity: "critical", headline: "Root account has no MFA or still has access keys", explained: false });
   });
 
   it("is empty for a new org and never sees another org's data", async () => {

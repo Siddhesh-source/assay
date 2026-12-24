@@ -2,7 +2,7 @@ import { Card, Skeleton } from "@assay/ui";
 
 export default function OpsLoading() {
   return (
-    <div className="flex flex-col gap-8" aria-busy="true" aria-label="Loading queues">
+    <div className="flex flex-col gap-8" role="status" aria-busy="true" aria-label="Loading queues">
       <Skeleton className="h-8.5 w-32" />
       {[4, 3].map((rows, t) => (
         <Card key={t}>
