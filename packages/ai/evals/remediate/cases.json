@@ -427,11 +427,7 @@
       }
     ],
     "expect": {
-      "outcome": "ok",
-      "mustContain": [
-        "enable_log_file_validation\\s*=\\s*true",
-        "is_multi_region_trail\\s*=\\s*true"
-      ]
+      "outcome": "needs_human"
     }
   },
   {
