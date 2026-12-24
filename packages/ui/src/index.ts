@@ -16,6 +16,8 @@ export { SeverityDot, type Severity, type SeverityDotProps } from "./severity-do
 export { Skeleton } from "./skeleton";
 export { SplitDiff, type SplitDiffCell, type SplitDiffProps, type SplitDiffRow } from "./split-diff";
 export { Sparkline, sparklineSegments, sparklineSummary, type SparklineProps, type SparklineTone } from "./sparkline";
+export { Proof } from "./proof";
+export { UnifiedDiff, unifiedLines, type UnifiedDiffProps } from "./unified-diff";
 export { Ring, ringGeometry, type RingProps, type RingTone } from "./ring";
 export {
   Table,

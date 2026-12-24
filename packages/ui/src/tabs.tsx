@@ -5,19 +5,19 @@ import { type ComponentPropsWithRef } from "react";
 import { cn } from "./cn";
 import { focusRing } from "./focus";
 
-/** Tabs on Radix (arrow keys move between tabs). The selected tab is marked by an accent underline. */
+/** Tabs on Radix (arrow keys move between tabs). A segmented control: the selected tab is raised. */
 export const Tabs = RadixTabs.Root;
 
 export function TabsList({ className, ...props }: ComponentPropsWithRef<typeof RadixTabs.List>) {
-  return <RadixTabs.List className={cn("flex gap-4 border-b border-line", className)} {...props} />;
+  return <RadixTabs.List className={cn("inline-flex gap-1 rounded-control border border-line bg-rail p-1", className)} {...props} />;
 }
 
 export function TabsTrigger({ className, ...props }: ComponentPropsWithRef<typeof RadixTabs.Trigger>) {
   return (
     <RadixTabs.Trigger
       className={cn(
-        "-mb-px inline-flex h-8 items-center gap-2 border-b-2 border-transparent text-dense font-medium text-ink-muted hover:text-ink",
-        "data-[state=active]:border-accent data-[state=active]:text-ink",
+        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm px-3 text-dense font-medium text-ink-muted transition-colors hover:text-ink",
+        "data-[state=active]:bg-surface data-[state=active]:text-ink data-[state=active]:shadow-raised data-[state=active]:ring-1 data-[state=active]:ring-line",
         focusRing,
         className,
       )}
@@ -27,5 +27,5 @@ export function TabsTrigger({ className, ...props }: ComponentPropsWithRef<typeo
 }
 
 export function TabsContent({ className, ...props }: ComponentPropsWithRef<typeof RadixTabs.Content>) {
-  return <RadixTabs.Content className={cn("pt-4", focusRing, className)} {...props} />;
+  return <RadixTabs.Content className={cn("pt-5", focusRing, className)} {...props} />;
 }

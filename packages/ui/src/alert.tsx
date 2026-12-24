@@ -17,7 +17,7 @@ export function Alert({ tone = "info", className, children, ...props }: AlertPro
       role={tone === "critical" ? "alert" : "status"}
       data-tone={tone}
       className={cn(
-        "flex items-start gap-2 rounded-control border bg-surface px-3 py-2 text-dense text-ink",
+        "flex items-start gap-2 rounded-control border bg-surface px-3.5 py-2.5 text-dense text-ink",
         tone === "critical" ? "border-critical/40" : "border-line",
         className,
       )}

@@ -11,7 +11,7 @@ export default async function CreateOrgPage() {
       <div className="flex w-full max-w-120 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p className="text-dense text-ink-muted">Signed in as {user.email}</p>
-          <h1 className="font-display text-h1 font-semibold">Create your organisation</h1>
+          <h1 className="font-display text-h1">Create your organisation</h1>
           <p className="text-body text-ink-muted">
             This is where your controls, evidence and team live. You&apos;ll be its owner.
           </p>
