@@ -47,7 +47,7 @@ export function SetupView({ orgSlug, aws, github, google, scan }: Props) {
       </header>
 
       <ol aria-label="Systems to connect" className="border-t border-line">
-        <SetupStep n={1} title="AWS" reads="Sign-in protection, encryption, public storage, logging and backups, through a read-only role you create." state={states.aws}>
+        <SetupStep n={1} system="aws" title="AWS" reads="Sign-in protection, encryption, public storage, logging and backups, through a read-only role you create." state={states.aws}>
           {connectedAws.length > 0 ? (
             <Accounts names={connectedAws.map((a) => a.accountId)} />
           ) : (
@@ -55,12 +55,12 @@ export function SetupView({ orgSlug, aws, github, google, scan }: Props) {
           )}
         </SetupStep>
 
-        <SetupStep n={2} title="GitHub" reads="Branch protection, reviews, 2FA and security alerts. Assay only opens a pull request after someone here approves a fix." state={states.github}>
+        <SetupStep n={2} system="github" title="GitHub" reads="Branch protection, reviews, 2FA and security alerts. Assay only opens a pull request after someone here approves a fix." state={states.github}>
           <GitHubNoticeBanner notice={github.notice} />
           <Redirect system={github} href={`/api/v1/orgs/${orgSlug}/integrations/github/install?from=setup`} label="Install the GitHub App" missing="GitHub isn't set up on this Assay server yet." />
         </SetupStep>
 
-        <SetupStep n={3} title="Google Workspace" reads="2-step verification, admins and people who have left. A Workspace super admin connects it, read-only." state={states.google}>
+        <SetupStep n={3} system="google" title="Google Workspace" reads="2-step verification, admins and people who have left. A Workspace super admin connects it, read-only." state={states.google}>
           <GoogleNoticeBanner notice={google.notice} />
           <Redirect system={google} href={`/api/v1/orgs/${orgSlug}/integrations/google/start?from=setup`} label="Connect Google Workspace" missing="Google Workspace isn't set up on this Assay server yet." />
         </SetupStep>

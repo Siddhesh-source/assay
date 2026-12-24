@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, SettingsSection, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
+import { SystemMark } from "../system-mark";
 import { IacFoldersEditor } from "./iac-folders-editor";
 
 export type GitHubInstall = { id: string; account: string; status: "pending" | "active" | "error" | "revoked"; iacFolders: Record<string, string[]> };
@@ -33,7 +34,7 @@ export function GitHubSection({ orgSlug, canConnect, configured, installs, notic
   ) : null;
 
   return (
-    <SettingsSection id="github-heading" title="GitHub" description="Branch protection, reviews, 2FA and security alerts." actions={install}>
+    <SettingsSection id="github-heading" mark={<SystemMark system="github" className="size-10" />} title="GitHub" description="Branch protection, reviews, 2FA and security alerts." actions={install}>
       <GitHubNoticeBanner notice={notice} />
       {installs.length === 0 ? (
         <p className="text-body text-ink-muted">

@@ -6,7 +6,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { authClient } from "../../lib/client/auth-client";
-import { currentHref, NAV_ICONS, type NavItem } from "./nav";
+import { CommandMenu } from "./command-menu";
+import { currentHref, NAV_ICONS, type Command, type NavItem } from "./nav";
 
 type Props = {
   orgName: string;
@@ -15,6 +16,8 @@ type Props = {
   /** Pinned to the bottom, away from daily work. */
   footerNav?: NavItem[];
   homeHref: string;
+  /** What ⌘K can open; no menu without any. */
+  commands?: Command[];
   /** What this is when it isn't the app itself, such as "Auditor portal". */
   tag?: string;
   /** Off where every page view is audited, so a prefetch is never recorded as a visit. */
@@ -51,7 +54,7 @@ export function AppShell(props: Props) {
         </Drawer>
       </div>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto px-3 py-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto px-3 py-4 lg:flex">
         <Link href={homeHref} prefetch={prefetch} title={orgName} className={cn("flex items-center gap-2.5 rounded-control px-2 py-1", focusRing)}>
           <LogoMark className="size-7" />
           <span className="flex min-w-0 flex-col">
@@ -59,10 +62,11 @@ export function AppShell(props: Props) {
             <span className="text-dense text-ink-muted">{props.tag ?? "Assay"}</span>
           </span>
         </Link>
+        {props.commands ? <CommandMenu commands={props.commands} /> : null}
         <Navigation {...props} />
       </aside>
 
-      <main id="main" tabIndex={-1} className="min-w-0 border-line bg-surface outline-none max-lg:min-h-dvh max-lg:border-t lg:border-l">
+      <main id="main" tabIndex={-1} className="min-w-0 border-line bg-surface outline-none max-lg:min-h-dvh max-lg:border-t lg:my-2 lg:mr-2 lg:min-h-[calc(100dvh-1rem)] lg:rounded-card lg:border lg:shadow-panel">
         <div className="mx-auto w-full max-w-288 px-4 py-8 sm:px-6 lg:px-10">{children}</div>
       </main>
     </div>
@@ -84,7 +88,7 @@ function Navigation({ nav, footerNav = [], userEmail, prefetch, onNavigate }: Pr
               aria-current={here === item.href ? "page" : undefined}
               className={cn(
                 "flex h-9 items-center gap-2.5 rounded-control px-2 text-body text-ink-muted transition-colors duration-(--motion-instant-duration) ease-instant hover:bg-ink/5 hover:text-ink",
-                "aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-ink max-lg:h-11 max-lg:aria-[current=page]:bg-bg",
+                "aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-ink aria-[current=page]:shadow-raised max-lg:h-11 max-lg:aria-[current=page]:bg-bg",
                 focusRing,
               )}
             >

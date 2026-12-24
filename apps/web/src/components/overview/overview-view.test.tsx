@@ -44,7 +44,7 @@ describe("OverviewView", () => {
     expect(loud).toHaveLength(0);
   });
 
-  it("shows the three rings and each family's trend", () => {
+  it("shows the three readings and each family's trend", () => {
     view({});
     expect(screen.getByRole("meter", { name: "Security controls passing" }).getAttribute("aria-valuenow")).toBe("7");
     expect(screen.getByRole("meter", { name: "Open critical or high findings" }).textContent).toContain("2");

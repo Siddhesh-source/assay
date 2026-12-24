@@ -2,6 +2,7 @@
 
 import { Badge, Button, PageHeader, SettingsSection, Table, TableBody, TableCell, TableFrame, TableHead, TableHeader, TableRow, type BadgeTone } from "@assay/ui";
 import { useState, type ReactNode } from "react";
+import { SystemMark } from "../system-mark";
 import { formatDate } from "../../lib/format";
 import { AwsConnect } from "./aws-connect";
 import type { IntegrationRow } from "./types";
@@ -31,7 +32,7 @@ export function IntegrationsView({ orgSlug, canConnect, integrations, children }
       ) : null}
 
       <SettingsSection
-        id="aws-heading"
+        id="aws-heading" mark={<SystemMark system="aws" className="size-10" />}
         title="AWS accounts"
         description="Sign-in, encryption, public storage, logging and backups, through a role you create."
         actions={

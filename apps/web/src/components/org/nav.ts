@@ -1,4 +1,4 @@
-import { CircleGauge, FileText, Fingerprint, Link2, ListChecks, MessageSquareText, Settings2, TriangleAlert, type LucideIcon } from "lucide-react";
+import { CircleGauge, FileText, Fingerprint, Globe, Link2, ListChecks, MessageSquareText, Plug, Settings2, TriangleAlert, UsersRound, type LucideIcon } from "lucide-react";
 
 /** Icons by name: the auditor portal's items come from a server layout, which can't pass components. */
 export const NAV_ICONS = {
@@ -10,6 +10,9 @@ export const NAV_ICONS = {
   settings: Settings2,
   controls: ListChecks,
   chain: Link2,
+  members: UsersRound,
+  trust: Globe,
+  connect: Plug,
 } as const satisfies Record<string, LucideIcon>;
 
 export type NavItem = {
@@ -35,6 +38,17 @@ export const settingsNav = (orgSlug: string) => [
   { href: `/${orgSlug}/settings/integrations`, label: "Integrations" },
   { href: `/${orgSlug}/settings/members`, label: "Members" },
   { href: `/${orgSlug}/settings/trust`, label: "Trust page" },
+];
+
+export type Command = { href: string; label: string; icon: keyof typeof NAV_ICONS; /** Other words people type for it. */ also?: string };
+
+/** What ⌘K can open. */
+export const appCommands = (orgSlug: string): Command[] => [
+  ...appNav(orgSlug).map(({ href, label, icon }) => ({ href, label, icon })),
+  { href: `/${orgSlug}/settings/integrations`, label: "Integrations", icon: "settings", also: "settings aws github google workspace slack connect" },
+  { href: `/${orgSlug}/settings/members`, label: "Members", icon: "members", also: "settings invite people team roles" },
+  { href: `/${orgSlug}/settings/trust`, label: "Trust page", icon: "trust", also: "settings public buyers" },
+  { href: `/${orgSlug}/setup`, label: "Connect your systems", icon: "connect", also: "setup first scan" },
 ];
 
 /** The most specific item that contains this path, so a portal's root item isn't always "here". */
