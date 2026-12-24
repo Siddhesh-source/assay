@@ -1,6 +1,6 @@
 {
   "model": "openai/gpt-oss-120b",
-  "recordedAt": "2026-12-23T20:24:34.826Z",
+  "recordedAt": "2026-12-24T06:38:30.525Z",
   "cases": {
     "batch-01": {
       "input": "d94c49b098ab2f40",
@@ -42,6 +42,108 @@
       "input": "cf66bdae61631a8d",
       "replies": [
         "{\"answers\":[{\"id\":\"question-31\",\"answer\":\"yes\",\"text\":\"We test a database restore every quarter.\",\"citations\":[\"P5\"],\"confidence\":0.99},{\"id\":\"question-32\",\"answer\":\"yes\",\"text\":\"Results of restore tests are recorded.\",\"citations\":[\"P5\"],\"confidence\":0.99},{\"id\":\"question-33\",\"answer\":\"yes\",\"text\":\"Vendors handling customer data are reviewed once a year.\",\"citations\":[\"P6\"],\"confidence\":0.99},{\"id\":\"question-34\",\"answer\":\"yes\",\"text\":\"We review a vendor's security before signing a contract.\",\"citations\":[\"P6\"],\"confidence\":0.99},{\"id\":\"question-35\",\"answer\":\"yes\",\"text\":\"All customer traffic uses TLS 1.2 or higher.\",\"citations\":[\"P7\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-08": {
+      "input": "50bde3a450b732df",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-36\",\"answer\":\"yes\",\"text\":\"Yes. Our Change Management Policy states that every change passes automated tests before it is deployed to production.\",\"citations\":[\"P8\"],\"confidence\":1.0},{\"id\":\"question-37\",\"answer\":\"yes\",\"text\":\"Yes. Our Emergency Change process allows changes to ship before review, with the CTO reviewing the change within one business day.\",\"citations\":[\"P9\"],\"confidence\":1.0},{\"id\":\"question-38\",\"answer\":\"yes\",\"text\":\"Yes. The policy requires the CTO to review emergency changes within one business day after they are shipped.\",\"citations\":[\"P9\"],\"confidence\":1.0},{\"id\":\"question-39\",\"answer\":\"yes\",\"text\":\"Yes. The on‑call engineer leads the response to a security incident, as defined in our Incident Response Policy.\",\"citations\":[\"P10\"],\"confidence\":1.0},{\"id\":\"question-40\",\"answer\":\"yes\",\"text\":\"Yes. The Incident Response Policy requires an incident record to be opened for every incident.\",\"citations\":[\"P10\"],\"confidence\":1.0}]}"
+      ]
+    },
+    "batch-09": {
+      "input": "46d97666c5bd2007",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-41\",\"answer\":\"yes\",\"text\":\"We conduct a post‑incident review within 5 business days after closing a high‑severity incident.\",\"citations\":[\"P11\"],\"confidence\":0.99},{\"id\":\"question-42\",\"answer\":\"yes\",\"text\":\"A post‑incident review is written within 5 business days of closing a high‑severity incident.\",\"citations\":[\"P11\"],\"confidence\":0.99},{\"id\":\"question-43\",\"answer\":\"yes\",\"text\":\"Our recovery time objective (RTO) is 8 hours.\",\"citations\":[\"P12\"],\"confidence\":0.99},{\"id\":\"question-44\",\"answer\":\"yes\",\"text\":\"Our recovery point objective (RPO) is 24 hours.\",\"citations\":[\"P12\"],\"confidence\":0.99},{\"id\":\"question-45\",\"answer\":\"yes\",\"text\":\"Yes, we have defined recovery objectives: an RTO of 8 hours and an RPO of 24 hours.\",\"citations\":[\"P12\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-10": {
+      "input": "e77768dcd6a5e2fc",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-46\",\"answer\":\"yes\",\"text\":\"Yes, we delete customer data after a contract ends.\",\"citations\":[\"P13\"],\"confidence\":0.99},{\"id\":\"question-47\",\"answer\":\"yes\",\"text\":\"Customer data is deleted within 30 days of contract termination.\",\"citations\":[\"P13\"],\"confidence\":0.99},{\"id\":\"question-48\",\"answer\":\"yes\",\"text\":\"Encryption keys are stored and managed in AWS Key Management Service (KMS).\",\"citations\":[\"P14\"],\"confidence\":0.99},{\"id\":\"question-49\",\"answer\":\"yes\",\"text\":\"Encryption keys are rotated at least once per year.\",\"citations\":[\"P14\"],\"confidence\":0.99},{\"id\":\"question-50\",\"answer\":\"yes\",\"text\":\"We use AWS KMS as our key management service.\",\"citations\":[\"P14\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-11": {
+      "input": "977ce3878c8e9c0f",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-51\",\"answer\":\"yes\",\"text\":\"Audit logs are retained for 12 months.\",\"citations\":[\"P15\"],\"confidence\":0.99},{\"id\":\"question-52\",\"answer\":\"yes\",\"text\":\"Yes, we retain audit logs for 12 months, meeting the one‑year requirement.\",\"citations\":[\"P15\"],\"confidence\":0.99},{\"id\":\"question-53\",\"answer\":\"yes\",\"text\":\"Only the platform team may access production.\",\"citations\":[\"P16\"],\"confidence\":0.99},{\"id\":\"question-54\",\"answer\":\"yes\",\"text\":\"All production sessions are logged.\",\"citations\":[\"P16\"],\"confidence\":0.99},{\"id\":\"question-55\",\"answer\":\"yes\",\"text\":\"Minimum password length is 12 characters.\",\"citations\":[\"P17\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-12": {
+      "input": "345bea6bb6ed9fc9",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-56\",\"answer\":\"yes\",\"text\":\"We store passwords in the company password manager.\",\"citations\":[\"P17\"],\"confidence\":0.98},{\"id\":\"question-57\",\"answer\":\"yes\",\"text\":\"We classify data as public, internal, or confidential.\",\"citations\":[\"P18\"],\"confidence\":0.98},{\"id\":\"question-58\",\"answer\":\"yes\",\"text\":\"Customer data is classified as confidential.\",\"citations\":[\"P18\"],\"confidence\":0.98},{\"id\":\"question-59\",\"answer\":\"yes\",\"text\":\"We fix critical vulnerabilities within 7 days.\",\"citations\":[\"P19\"],\"confidence\":0.98},{\"id\":\"question-60\",\"answer\":\"yes\",\"text\":\"We have target times: critical vulnerabilities within 7 days and high‑severity within 30 days.\",\"citations\":[\"P19\"],\"confidence\":0.98}]}"
+      ]
+    },
+    "batch-13": {
+      "input": "e31885991d12e03a",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-61\",\"answer\":\"yes\",\"text\":\"We maintain a risk register as defined in our Risk Assessment Policy.\",\"citations\":[\"P20\"],\"confidence\":0.96},{\"id\":\"question-62\",\"answer\":\"yes\",\"text\":\"Leadership reviews the risk register twice a year.\",\"citations\":[\"P20\"],\"confidence\":0.96},{\"id\":\"question-63\",\"answer\":\"yes\",\"text\":\"CloudTrail is enabled in all AWS regions, logging API activity.\",\"citations\":[\"T7\"],\"confidence\":0.97},{\"id\":\"question-64\",\"answer\":\"yes\",\"text\":\"CloudTrail log file validation is enabled, ensuring integrity.\",\"citations\":[\"T7\"],\"confidence\":0.97},{\"id\":\"question-65\",\"answer\":\"no\",\"text\":\"Two of seven IAM access keys are older than 90 days, so not all are rotated within that period.\",\"citations\":[\"T8\"],\"confidence\":0.95}]}"
+      ]
+    },
+    "batch-14": {
+      "input": "1feeda779aed894f",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-66\",\"answer\":\"yes\",\"text\":\"Force pushes to the default branch are blocked on all four repositories.\",\"citations\":[\"T9\"],\"confidence\":0.99},{\"id\":\"question-67\",\"answer\":\"no\",\"text\":\"Developers cannot rewrite the history of default branches because force pushes are blocked on all repositories.\",\"citations\":[\"T9\"],\"confidence\":0.99},{\"id\":\"question-68\",\"answer\":\"no\",\"text\":\"Secret scanning is not enabled on all repositories; it failed on one of four.\",\"citations\":[\"T10\"],\"confidence\":0.99},{\"id\":\"question-69\",\"answer\":\"yes\",\"text\":\"All staff have 2-step verification enabled for Google Workspace.\",\"citations\":[\"T11\"],\"confidence\":0.99},{\"id\":\"question-70\",\"answer\":\"yes\",\"text\":\"Two people hold a Google Workspace admin role.\",\"citations\":[\"T12\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-15": {
+      "input": "18d74869a6af3a09",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-71\",\"answer\":\"yes\",\"text\":\"Yes. Our Google Workspace admin roles are limited to at most three people, and we currently have two admins.\",\"citations\":[\"T12\"],\"confidence\":0.99},{\"id\":\"question-72\",\"answer\":\"yes\",\"text\":\"Yes. The AWS root account has multi-factor authentication enabled.\",\"citations\":[\"T13\"],\"confidence\":0.99},{\"id\":\"question-73\",\"answer\":\"no\",\"text\":\"No. The AWS root account has zero active access keys.\",\"citations\":[\"T13\"],\"confidence\":0.99},{\"id\":\"question-74\",\"answer\":\"no\",\"text\":\"No. Our check found at least one active Google Workspace account unused for more than 90 days, so not all unused accounts are disabled within that period.\",\"citations\":[\"T14\"],\"confidence\":0.99},{\"id\":\"question-75\",\"answer\":\"yes\",\"text\":\"Yes. We support SAML single sign-on for customers on the Business plan.\",\"citations\":[\"A2\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-16": {
+      "input": "9127bad0dc67e45a",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-76\",\"answer\":\"no\",\"text\":\"We do not sell customer data.\",\"citations\":[\"A3\"],\"confidence\":0.99},{\"id\":\"question-77\",\"answer\":\"no\",\"text\":\"We do not share customer data for marketing.\",\"citations\":[\"A3\"],\"confidence\":0.99},{\"id\":\"question-78\",\"answer\":\"yes\",\"text\":\"We answer critical support requests within 4 hours.\",\"citations\":[\"A4\"],\"confidence\":0.99},{\"id\":\"question-79\",\"answer\":\"yes\",\"text\":\"GuardDuty is enabled in every region of our AWS account.\",\"citations\":[\"T6\"],\"confidence\":0.99},{\"id\":\"question-80\",\"answer\":\"yes\",\"text\":\"All RDS databases have storage encryption enabled.\",\"citations\":[\"T1\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-17": {
+      "input": "dc40f86098d544e0",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-81\",\"answer\":\"yes\",\"text\":\"Yes. Our automated check shows RDS automated backups have a retention period of 14 days, exceeding the 7‑day minimum.\",\"citations\":[\"T3\"],\"confidence\":0.99},{\"id\":\"question-82\",\"answer\":\"yes\",\"text\":\"Yes. The default branch is configured to require at least one approved pull request before merge.\",\"citations\":[\"T4\"],\"confidence\":0.99},{\"id\":\"question-83\",\"answer\":\"no\",\"text\":\"No. The Dependabot check failed because Dependabot alerts are disabled on all resources.\",\"citations\":[\"T5\"],\"confidence\":0.98},{\"id\":\"question-84\",\"answer\":\"no\",\"text\":\"No. The S3 bucket check failed; one of six buckets does not have public access blocked and encryption enabled.\",\"citations\":[\"T2\"],\"confidence\":0.98},{\"id\":\"question-85\",\"answer\":\"yes\",\"text\":\"Yes. Customer data is hosted on AWS in the Mumbai (ap‑south‑1) region.\",\"citations\":[\"A1\"],\"confidence\":0.99}]}"
+      ]
+    },
+    "batch-18": {
+      "input": "c614b18b4412c6f3",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-86\",\"answer\":\"yes\",\"text\":\"Yes, customer data is hosted on AWS in the Mumbai region (ap-south-1).\",\"citations\":[\"A1\"],\"confidence\":0.99},{\"id\":\"question-87\",\"answer\":\"yes\",\"text\":\"Yes, everyone signs in with multi-factor authentication, and shared accounts are not allowed.\",\"citations\":[\"P1\"],\"confidence\":0.99},{\"id\":\"question-88\",\"answer\":\"yes\",\"text\":\"Yes, access reviews are performed every quarter by the CTO, exceeding an annual review.\",\"citations\":[\"P2\"],\"confidence\":0.99},{\"id\":\"question-89\",\"answer\":\"yes\",\"text\":\"Yes, we fix critical vulnerabilities within 7 days, which is within the 30‑day requirement.\",\"citations\":[\"P19\"],\"confidence\":0.99},{\"id\":\"question-90\",\"answer\":\"unknown\",\"text\":\"Information about a PCI DSS attestation is not provided in the available sources.\",\"citations\":[],\"confidence\":0.95}]}"
+      ]
+    },
+    "batch-19": {
+      "input": "ebded667c6b5d763",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-91\",\"answer\":\"unknown\",\"text\":\"Information on whether customers can provide and manage their own encryption keys is not provided.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-92\",\"answer\":\"unknown\",\"text\":\"The uptime service level agreement is not documented in the provided sources.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-93\",\"answer\":\"unknown\",\"text\":\"No source mentions a clean desk policy.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-94\",\"answer\":\"unknown\",\"text\":\"There is no information about using a web application firewall.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-95\",\"answer\":\"unknown\",\"text\":\"Sources do not indicate whether antivirus software is installed on staff computers.\",\"citations\":[],\"confidence\":0.9}]}"
+      ]
+    },
+    "batch-20": {
+      "input": "574f216a1f8cb278",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-96\",\"answer\":\"unknown\",\"text\":\"No source indicates whether we process health information covered by HIPAA.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-97\",\"answer\":\"unknown\",\"text\":\"No source provides information on whether visitors to our offices sign in.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-98\",\"answer\":\"unknown\",\"text\":\"No source confirms that staff sign confidentiality agreements.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-99\",\"answer\":\"unknown\",\"text\":\"No source mentions the existence of an internal audit function.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-100\",\"answer\":\"unknown\",\"text\":\"No source states that a data processing agreement is available.\",\"citations\":[],\"confidence\":0.95}]}"
+      ]
+    },
+    "batch-21": {
+      "input": "ea75392ecd75196e",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-101\",\"answer\":\"unknown\",\"text\":\"The provided sources do not contain information about filtering outgoing email for confidential data.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-102\",\"answer\":\"unknown\",\"text\":\"The provided sources do not contain information about blocking removable USB drives.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-103\",\"answer\":\"unknown\",\"text\":\"The provided sources do not contain information about a whistleblower hotline.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-104\",\"answer\":\"unknown\",\"text\":\"The provided sources do not contain information about the company's annual revenue.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-105\",\"answer\":\"unknown\",\"text\":\"The provided sources do not contain information about using artificial intelligence to process customer data.\",\"citations\":[],\"confidence\":0.9}]}"
+      ]
+    },
+    "batch-22": {
+      "input": "9d37c97564cec5dc",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-106\",\"answer\":\"unknown\",\"text\":\"We have no documented source indicating that our source code is held in escrow.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-107\",\"answer\":\"unknown\",\"text\":\"There is no source confirming that we conduct an annual red team exercise.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-108\",\"answer\":\"no\",\"text\":\"Our policy states customer data is hosted on AWS in the Mumbai region (ap-south-1), indicating customers cannot select a different region.\",\"citations\":[\"A1\"],\"confidence\":0.95},{\"id\":\"question-109\",\"answer\":\"unknown\",\"text\":\"No source describes performing static code analysis on our codebase.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-110\",\"answer\":\"unknown\",\"text\":\"No source provides information about encryption of office wireless networks.\",\"citations\":[],\"confidence\":0.9}]}"
+      ]
+    },
+    "batch-23": {
+      "input": "91974f76ec7051f5",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-111\",\"answer\":\"unknown\",\"text\":\"Information on providing audit logs to customers through an API is not documented.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-112\",\"answer\":\"unknown\",\"text\":\"Whether customer data is used in test environments is not documented.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-113\",\"answer\":\"unknown\",\"text\":\"No source describes security cameras protecting our offices.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-114\",\"answer\":\"unknown\",\"text\":\"There is no documented limit on API requests per customer.\",\"citations\":[],\"confidence\":0.9},{\"id\":\"question-115\",\"answer\":\"unknown\",\"text\":\"Information on central management of mobile devices is not provided.\",\"citations\":[],\"confidence\":0.9}]}"
+      ]
+    },
+    "batch-24": {
+      "input": "e8d820d8b407a450",
+      "replies": [
+        "{\"answers\":[{\"id\":\"question-116\",\"answer\":\"unknown\",\"text\":\"We have no information on a succession plan for key executives.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-117\",\"answer\":\"unknown\",\"text\":\"We have no information on whether a dedicated security team exists.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-118\",\"answer\":\"unknown\",\"text\":\"We have no information on support for IP allowlisting for customer accounts.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-119\",\"answer\":\"unknown\",\"text\":\"We have no information on product accessibility under WCAG 2.2 AA.\",\"citations\":[],\"confidence\":0.95},{\"id\":\"question-120\",\"answer\":\"unknown\",\"text\":\"We have no information on any pending litigation related to data protection.\",\"citations\":[],\"confidence\":0.95}]}"
       ]
     }
   }

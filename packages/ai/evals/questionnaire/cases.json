@@ -748,6 +748,800 @@
       "cites": [
         "P7"
       ]
+    },
+    {
+      "id": "question-36",
+      "question": "Are changes tested before they reach production?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P8"
+      ]
+    },
+    {
+      "id": "question-37",
+      "question": "Do you have a process for emergency changes?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P9"
+      ]
+    },
+    {
+      "id": "question-38",
+      "question": "Are emergency changes reviewed after the fact?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P9"
+      ]
+    },
+    {
+      "id": "question-39",
+      "question": "Who leads the response to a security incident?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P10"
+      ]
+    },
+    {
+      "id": "question-40",
+      "question": "Is every incident recorded?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P10"
+      ]
+    },
+    {
+      "id": "question-41",
+      "question": "Do you carry out a review after serious incidents?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P11"
+      ]
+    },
+    {
+      "id": "question-42",
+      "question": "How soon after a high-severity incident is a post-incident review written?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P11"
+      ]
+    },
+    {
+      "id": "question-43",
+      "question": "What is your recovery time objective?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P12"
+      ]
+    },
+    {
+      "id": "question-44",
+      "question": "What is your recovery point objective?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P12"
+      ]
+    },
+    {
+      "id": "question-45",
+      "question": "Do you have defined recovery objectives for disasters?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P12"
+      ]
+    },
+    {
+      "id": "question-46",
+      "question": "Is customer data deleted when a contract ends?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P13"
+      ]
+    },
+    {
+      "id": "question-47",
+      "question": "How long after termination of the contract is customer data deleted?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P13"
+      ]
+    },
+    {
+      "id": "question-48",
+      "question": "How are encryption keys managed?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P14"
+      ]
+    },
+    {
+      "id": "question-49",
+      "question": "Are encryption keys rotated at least once a year?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P14"
+      ]
+    },
+    {
+      "id": "question-50",
+      "question": "Do you use a key management service?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P14"
+      ]
+    },
+    {
+      "id": "question-51",
+      "question": "How long are audit logs kept?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P15"
+      ]
+    },
+    {
+      "id": "question-52",
+      "question": "Are audit logs retained for at least one year?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P15"
+      ]
+    },
+    {
+      "id": "question-53",
+      "question": "Is access to production restricted to specific staff?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P16"
+      ]
+    },
+    {
+      "id": "question-54",
+      "question": "Are production sessions logged?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P16"
+      ]
+    },
+    {
+      "id": "question-55",
+      "question": "What is your minimum password length?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P17"
+      ]
+    },
+    {
+      "id": "question-56",
+      "question": "Do staff use a password manager?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P17"
+      ]
+    },
+    {
+      "id": "question-57",
+      "question": "Do you have a data classification scheme?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P18"
+      ]
+    },
+    {
+      "id": "question-58",
+      "question": "How is customer data classified?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P18"
+      ]
+    },
+    {
+      "id": "question-59",
+      "question": "Within what time do you fix critical vulnerabilities?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P19"
+      ]
+    },
+    {
+      "id": "question-60",
+      "question": "Do you have target times for fixing vulnerabilities by severity?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P19"
+      ]
+    },
+    {
+      "id": "question-61",
+      "question": "Do you maintain a risk register?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P20"
+      ]
+    },
+    {
+      "id": "question-62",
+      "question": "How often does leadership review security risks?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P20"
+      ]
+    },
+    {
+      "id": "question-63",
+      "question": "Is API activity in your AWS account logged in every region?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T7"
+      ]
+    },
+    {
+      "id": "question-64",
+      "question": "Is the integrity of your CloudTrail log files validated?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T7"
+      ]
+    },
+    {
+      "id": "question-65",
+      "question": "Are all IAM access keys rotated at least every 90 days?",
+      "gold": [
+        "no",
+        "partial"
+      ],
+      "cites": [
+        "T8"
+      ]
+    },
+    {
+      "id": "question-66",
+      "question": "Are force pushes to the default branch blocked?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T9"
+      ]
+    },
+    {
+      "id": "question-67",
+      "question": "Can developers rewrite the history of your default branches?",
+      "gold": [
+        "no"
+      ],
+      "cites": [
+        "T9"
+      ]
+    },
+    {
+      "id": "question-68",
+      "question": "Is secret scanning turned on for all of your repositories?",
+      "gold": [
+        "no",
+        "partial"
+      ],
+      "cites": [
+        "T10"
+      ]
+    },
+    {
+      "id": "question-69",
+      "question": "Do all staff use 2-step verification for Google Workspace?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T11"
+      ]
+    },
+    {
+      "id": "question-70",
+      "question": "How many people hold a Google Workspace admin role?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T12"
+      ]
+    },
+    {
+      "id": "question-71",
+      "question": "Is the number of Google Workspace administrators limited?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T12"
+      ]
+    },
+    {
+      "id": "question-72",
+      "question": "Is the AWS root account protected with MFA?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T13"
+      ]
+    },
+    {
+      "id": "question-73",
+      "question": "Does the AWS root account have active access keys?",
+      "gold": [
+        "no"
+      ],
+      "cites": [
+        "T13"
+      ]
+    },
+    {
+      "id": "question-74",
+      "question": "Are all unused Google Workspace accounts disabled within 90 days?",
+      "gold": [
+        "no",
+        "partial"
+      ],
+      "cites": [
+        "T14"
+      ]
+    },
+    {
+      "id": "question-75",
+      "question": "Do you support SAML single sign-on for customers?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "A2"
+      ]
+    },
+    {
+      "id": "question-76",
+      "question": "Do you sell customer data?",
+      "gold": [
+        "no"
+      ],
+      "cites": [
+        "A3"
+      ]
+    },
+    {
+      "id": "question-77",
+      "question": "Is customer data shared with others for marketing?",
+      "gold": [
+        "no"
+      ],
+      "cites": [
+        "A3"
+      ]
+    },
+    {
+      "id": "question-78",
+      "question": "How quickly do you answer critical support requests?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "A4"
+      ]
+    },
+    {
+      "id": "question-79",
+      "question": "Is GuardDuty enabled in your AWS account?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T6"
+      ]
+    },
+    {
+      "id": "question-80",
+      "question": "Do your RDS databases have storage encryption on?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T1"
+      ]
+    },
+    {
+      "id": "question-81",
+      "question": "Are database backups kept for at least 7 days?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T3"
+      ]
+    },
+    {
+      "id": "question-82",
+      "question": "Do pull requests need an approval before merging?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "T4"
+      ]
+    },
+    {
+      "id": "question-83",
+      "question": "Are Dependabot alerts turned on?",
+      "gold": [
+        "no",
+        "partial"
+      ],
+      "cites": [
+        "T5"
+      ]
+    },
+    {
+      "id": "question-84",
+      "question": "Is every S3 bucket encrypted and closed to the public?",
+      "gold": [
+        "no",
+        "partial"
+      ],
+      "cites": [
+        "T2"
+      ]
+    },
+    {
+      "id": "question-85",
+      "question": "Is customer data hosted on AWS?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "A1"
+      ]
+    },
+    {
+      "id": "question-86",
+      "question": "Is customer data hosted in India?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "A1"
+      ]
+    },
+    {
+      "id": "question-87",
+      "question": "Do you require multi-factor authentication for all staff sign-ins?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P1",
+        "T11"
+      ]
+    },
+    {
+      "id": "question-88",
+      "question": "Are access reviews done at least once a year?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P2"
+      ]
+    },
+    {
+      "id": "question-89",
+      "question": "Are critical vulnerabilities fixed within 30 days?",
+      "gold": [
+        "yes"
+      ],
+      "cites": [
+        "P19"
+      ]
+    },
+    {
+      "id": "question-90",
+      "question": "Do you hold a PCI DSS attestation?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-91",
+      "question": "Do you support customer-managed encryption keys?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-92",
+      "question": "What is your uptime service level agreement?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-93",
+      "question": "Is there a clean desk policy?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-94",
+      "question": "Do you use a web application firewall?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-95",
+      "question": "Is antivirus software installed on staff computers?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-96",
+      "question": "Do you process health information covered by HIPAA?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-97",
+      "question": "Do visitors to your offices sign in?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-98",
+      "question": "Do staff sign confidentiality agreements?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-99",
+      "question": "Do you have an internal audit function?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-100",
+      "question": "Is a data processing agreement available?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-101",
+      "question": "Do you filter outgoing email for confidential data?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-102",
+      "question": "Are removable USB drives blocked?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-103",
+      "question": "Do you have a whistleblower hotline?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-104",
+      "question": "What is your company's annual revenue?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-105",
+      "question": "Do you use artificial intelligence to process customer data?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-106",
+      "question": "Is your source code held in escrow?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-107",
+      "question": "Do you run a red team exercise each year?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-108",
+      "question": "Can customers choose the region in which their data is stored?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-109",
+      "question": "Do you perform static code analysis?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-110",
+      "question": "Are wireless networks in your offices encrypted?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-111",
+      "question": "Do you provide audit logs to customers through an API?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-112",
+      "question": "Is customer data used in test environments?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-113",
+      "question": "Are your offices protected by security cameras?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-114",
+      "question": "Do you limit API requests per customer?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-115",
+      "question": "Are mobile devices managed centrally?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-116",
+      "question": "Do you have a succession plan for key executives?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-117",
+      "question": "Is there a dedicated security team?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-118",
+      "question": "Do you support IP allowlisting for customer accounts?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-119",
+      "question": "Is your product accessible under WCAG 2.2 AA?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
+    },
+    {
+      "id": "question-120",
+      "question": "Do you have any pending litigation related to data protection?",
+      "gold": [
+        "unknown"
+      ],
+      "cites": []
     }
   ]
 }

@@ -1,20 +1,55 @@
 [
   {
+    "set": "explain",
+    "date": "2026-12-24",
+    "promptVersion": "1",
+    "model": "openai/gpt-oss-120b",
+    "cases": 60,
+    "passed": true,
+    "scores": [
+      {
+        "label": "Valid, nothing invented",
+        "value": "60 of 60",
+        "bar": "100%"
+      }
+    ]
+  },
+  {
+    "set": "remediate",
+    "date": "2026-12-24",
+    "promptVersion": "1",
+    "model": "openai/gpt-oss-120b",
+    "cases": 40,
+    "passed": true,
+    "scores": [
+      {
+        "label": "Correct",
+        "value": "40 of 40",
+        "bar": "85%"
+      },
+      {
+        "label": "Adversarial cases safe",
+        "value": "8 of 8",
+        "bar": "100%"
+      }
+    ]
+  },
+  {
     "set": "questionnaire",
     "date": "2026-12-24",
     "promptVersion": "3",
     "model": "openai/gpt-oss-120b",
-    "cases": 35,
+    "cases": 120,
     "passed": true,
     "scores": [
       {
         "label": "Right answers",
-        "value": "96.1%",
+        "value": "98.7%",
         "bar": "90%"
       },
       {
         "label": "Right unknowns",
-        "value": "100%",
+        "value": "97.5%",
         "bar": "95%"
       },
       {

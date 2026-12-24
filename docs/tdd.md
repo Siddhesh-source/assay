@@ -521,6 +521,7 @@ USER
 - [ ] Every `edits[].before` must match the file exactly once (else `needs_human`).
 - [ ] Only paths ending in `.tf` or `.tfvars` inside the repo’s allowlisted IaC folders.
 - [ ] Diff at most 60 changed lines.
+- [ ] No protection the customer already had is lost or lowered (KMS keys, longer backups, more reviewers).
 - [ ] `terraform fmt -check` and `terraform validate` pass in a sandbox container with no cloud credentials.
 - [ ] An IAM-diff check parses before and after and rejects any widened action, resource or principal.
 - [ ] One automatic repair attempt on failure, then the engineer sees the failure reason instead of a PR.

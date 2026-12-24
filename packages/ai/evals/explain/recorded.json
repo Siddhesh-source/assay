@@ -1,6 +1,6 @@
 {
   "model": "openai/gpt-oss-120b",
-  "recordedAt": "2026-12-17T13:23:16.919Z",
+  "recordedAt": "2026-12-24T06:52:01.269Z",
   "cases": {
     "explain-01": {
       "input": "51971bc44d53d5eb",
@@ -61,6 +61,310 @@
       "input": "3874a327a99f34b9",
       "replies": [
         "{\"headline\":\"User account idle for 199 days exceeds 90‑day limit\",\"why_it_matters\":\"An unused account can be hijacked and give an attacker persistent access.\",\"what_we_saw\":\"idleDays is 199, maxIdleDays is 90, and lastLoginAt is null for user:232554cace01.\",\"auditor_angle\":\"CC6.2 requires proof that accounts inactive for over 90 days are disabled or removed; the auditor will ask to see that this account is deactivated.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-11": {
+      "input": "36eca88ea8414271",
+      "replies": [
+        "{\"headline\":\"Root account missing MFA\",\"why_it_matters\":\"Without MFA, a compromised root password gives an attacker full control over the AWS account.\",\"what_we_saw\":\"The root user shows \\\"mfaActive\\\":false and \\\"activeAccessKeys\\\":0.\",\"auditor_angle\":\"Under CC6.1, auditors check that the root account has MFA enabled and no active access keys.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-12": {
+      "input": "3655ba7a6635e78c",
+      "replies": [
+        "{\"headline\":\"Root account has active access keys\",\"why_it_matters\":\"Root access keys can bypass MFA and let an attacker take full control of the AWS account.\",\"what_we_saw\":\"mfaActive is true but activeAccessKeys is 2\",\"auditor_angle\":\"For CC6.1 an auditor checks that the root user has MFA enabled and no active access keys.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-13": {
+      "input": "28963df146485f04",
+      "replies": [
+        "{\"headline\":\"IAM user bob can log in without MFA\",\"why_it_matters\":\"If an attacker obtains the user's password they can access the AWS console directly, increasing the chance of data theft or service disruption.\",\"what_we_saw\":\"Observed consoleAccess:true and mfaActive:false for user bob\",\"auditor_angle\":\"Under CC6.1 an auditor checks that every IAM user with console access has MFA enabled to protect against credential compromise\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-14": {
+      "input": "7cf7da0372842c7a",
+      "replies": [
+        "{\"headline\":\"IAM user with console access lacks MFA\",\"why_it_matters\":\"If the user’s password is stolen, an attacker can log into the AWS console with full privileges because no second factor is required.\",\"what_we_saw\":\"The observed user ci‑admin has \\\"consoleAccess\\\":true and \\\"mfaActive\\\":false\",\"auditor_angle\":\"Under CC6.1 an auditor checks that every IAM user who can sign‑in to the console has MFA enabled and will ask for evidence of MFA for each such user\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-15": {
+      "input": "3163cdce2bb7384e",
+      "replies": [
+        "{\"headline\":\"IAM user lacks MFA for console login\",\"why_it_matters\":\"If the user’s password is stolen, an attacker can log into the AWS console with full privileges because no second factor is required.\",\"what_we_saw\":\"The observed user has \\\"consoleAccess\\\":true and \\\"mfaActive\\\":false\",\"auditor_angle\":\"For CC6.1, an auditor will verify that every IAM identity with console access has MFA enabled and will ask to see proof of MFA for this user\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-16": {
+      "input": "43a4ae6d73badd7a",
+      "replies": [
+        "{\"headline\":\"IAM access key never rotated\",\"why_it_matters\":\"A key that hasn\\u2019t been rotated can be used indefinitely if compromised, exposing the account to long‑term abuse.\",\"what_we_saw\":\"activeKeys[0] has slot=1, lastRotated=null, ageDays=null\",\"auditor_angle\":\"Under CC6.1 the auditor checks that each access key is no older than 90 days and will ask for the key\\u2019s last rotation date\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-17": {
+      "input": "c2899bdfa6166433",
+      "replies": [
+        "{\"headline\":\"IAM access keys older than 90 days found\",\"why_it_matters\":\"Stale keys increase the chance an old credential is compromised and used to access resources.\",\"what_we_saw\":\"activeKeys contain slot 1 lastRotated 2026-08-30T10:00:00.000Z ageDays 112 and slot 2 lastRotated 2025-02-01T10:00:00.000Z ageDays 687, while maxAgeDays is 90\",\"auditor_angle\":\"Under CC6.1 the auditor checks that no IAM user has access keys older than the allowed 90‑day maximum.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-18": {
+      "input": "07ffa4e5631e7d71",
+      "replies": [
+        "{\"headline\":\"IAM access key older than 90 days\",\"why_it_matters\":\"An outdated key is more likely to be compromised and can give an attacker long‑term access to your AWS account.\",\"what_we_saw\":\"activeKeys[0] has lastRotated=\\\"2026-09-19T00:00:00.000Z\\\" with ageDays=92, exceeding maxAgeDays=90\",\"auditor_angle\":\"For CC6.1 the auditor checks that no active IAM keys are older than 90 days and will ask for proof of regular key rotation.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-19": {
+      "input": "575ccb208a358a6a",
+      "replies": [
+        "{\"headline\":\"RDS instance not encrypted at rest\",\"why_it_matters\":\"If the underlying storage is accessed by an attacker, the database contents can be read in clear text.\",\"what_we_saw\":\"storageEncrypted is false, region is eu-west-1, engine is postgres\",\"auditor_angle\":\"Auditor will check CC6.1/CC6.7 and ask for proof that the RDS instance encrypts data at rest\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-20": {
+      "input": "5eb91efb93af42b4",
+      "replies": [
+        "{\"headline\":\"RDS instance not encrypted at rest\",\"why_it_matters\":\"If the database files are accessed by an attacker, the raw data can be read because it isn’t protected by encryption.\",\"what_we_saw\":\"storageEncrypted is false, region is \\\"ap-south-1\\\", engine is \\\"mysql\\\"\",\"auditor_angle\":\"Auditor will check CC6.1/CC6.7 and ask for proof that the RDS storage is encrypted at rest.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-21": {
+      "input": "5c709f6ce5076bb0",
+      "replies": [
+        "{\"headline\":\"RDS instance not encrypted at rest\",\"why_it_matters\":\"If the underlying storage is accessed, the database files can be read in clear, exposing sensitive data.\",\"what_we_saw\":\"storageEncrypted is false, region is us-east-1, engine is sqlserver-ex\",\"auditor_angle\":\"Auditor will check CC6.1/CC6.7 and ask for evidence that the RDS instance encrypts data at rest\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-22": {
+      "input": "36c3665b29c7bc90",
+      "replies": [
+        "{\"headline\":\"S3 bucket allows public access and lacks encryption\",\"why_it_matters\":\"Anyone on the internet could list or download objects in the invoices bucket, exposing sensitive financial data.\",\"what_we_saw\":\"effectivePublicAccessBlock.blockPublicAcls=false, blockPublicPolicy=false, restrictPublicBuckets=false, and defaultEncryption=null\",\"auditor_angle\":\"Under CC6.1 and CC6.6 an auditor checks that public access is blocked and data at rest is encrypted by default.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-23": {
+      "input": "0ad94627e0c799c3",
+      "replies": [
+        "{\"headline\":\"S3 bucket allows public access despite encryption enabled\",\"why_it matters\":\"Anyone on the internet could read objects in the bucket, exposing data that should be private, and the lack of enforced public‑access blocks defeats the purpose of encryption at rest.\",\"what_we saw\":\"effectivePublicAccessBlock.blockPublicAcls=false, effectivePublicAccessBlock.ignorePublicAcls=false, effectivePublicAccessBlock.blockPublicPolicy=false, effectivePublicAccessBlock.restrictPublicBuckets=false, accountPublicAccessBlock.blockPublicAcls=false, accountPublicAccessBlock.ignorePublicAcls=false, accountPublicAccessBlock.blockPublicPolicy=false, accountPublicAccessBlock.restrictPublicBuckets=false, defaultEncryption=\\\"AES256\\\"\",\"auditor_angle\":\"Under CC6.1 and CC6.6 an auditor will ask to see that both account‑level and bucket‑level public‑access blocks are enabled and that default encryption is enforced for all new objects\",\"effort\":\"hours\"}",
+        "{\"headline\":\"S3 bucket allows public access despite encryption enabled\",\"why_it_matters\":\"Anyone on the internet could read objects in the bucket, exposing data that should be private, and the lack of enforced public‑access blocks defeats the purpose of encryption at rest.\",\"what_we_saw\":\"effectivePublicAccessBlock.blockPublicAcls=false, effectivePublicAccessBlock.ignorePublicAcls=false, effectivePublicAccessBlock.blockPublicPolicy=false, effectivePublicAccessBlock.restrictPublicBuckets=false, accountPublicAccessBlock.blockPublicAcls=false, accountPublicAccessBlock.ignorePublicAcls=false, accountPublicAccessBlock.blockPublicPolicy=false, accountPublicAccessBlock.restrictPublicBuckets=false, defaultEncryption=\\\"AES256\\\"\",\"auditor_angle\":\"Under CC6.1 and CC6.6 an auditor will ask to see that both account‑level and bucket‑level public‑access blocks are enabled and that default encryption is enforced for all new objects\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-24": {
+      "input": "4a40054d872b18f7",
+      "replies": [
+        "{\"headline\":\"S3 bucket allows public access and lacks encryption\",\"why_it_matters\":\"Data in the bucket could be read by anyone on the internet and is stored without encryption, exposing sensitive information if compromised.\",\"what_we_saw\":\"effectivePublicAccessBlock and bucketPublicAccessBlock are fully enabled, but accountPublicAccessBlock is null and defaultEncryption is null, meaning no account‑wide block and no bucket‑level encryption default.\",\"auditor_angle\":\"Under CC6.1 and CC6.6 an auditor will check that public access is blocked and that default encryption is configured for the bucket.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-25": {
+      "input": "78a78043131c9523",
+      "replies": [
+        "{\"headline\":\"Missing account‑level public access block on S3\",\"why_it_matters\":\"Without an account‑wide block, other buckets could be made public and expose data to the internet.\",\"what_we_saw\":\"effectivePublicAccessBlock has blockPublicAcls:true, ignorePublicAcls:false, blockPublicPolicy:true, restrictPublicBuckets:true; accountPublicAccessBlock is null; defaultEncryption is aws:kms.\",\"auditor_angle\":\"Auditor checks CC6.1 and will ask for a documented account‑level public access block that prevents any bucket from being publicly accessible.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-26": {
+      "input": "2ae0b88e3cd7bbac",
+      "replies": [
+        "{\"headline\":\"CloudTrail not enabled in any region\",\"why_it_matters\":\"Without CloudTrail you have no record of API activity, so malicious or accidental changes can go unnoticed.\",\"what_we_saw\":\"The observed configuration shows \\\"trails\\\":[] (no trails defined).\",\"auditor_angle\":\"Under CC7.2 an auditor will ask to see CloudTrail enabled in every region with log file validation turned on.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-27": {
+      "input": "747c6cd2a0e93b8f",
+      "replies": [
+        "{\"headline\":\"CloudTrail not actively logging\",\"why_it_matters\":\"Without active logging you have no record of API activity, leaving you blind to unauthorized actions.\",\"what_we_saw\":\"Trail \\\"main\\\" is set for multi‑region but \\\"isLogging\\\" is false while logFileValidation is true.\",\"auditor_angle\":\"Under CC7.2 an auditor will check that CloudTrail is enabled and continuously logging in every region.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-28": {
+      "input": "96a6586c27522d34",
+      "replies": [
+        "{\"headline\":\"CloudTrail missing log file validation\",\"why_it_matters\":\"Without log file validation an attacker could alter or delete trail records, hiding malicious activity.\",\"what_we_saw\":\"Trail \\\"main\\\" has multiRegion=true, isLogging=true, but logFileValidation=false.\",\"auditor_angle\":\"Under CC7.2 an auditor checks that CloudTrail log validation is enabled to ensure log integrity.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-29": {
+      "input": "e6b2bc541ea16dcd",
+      "replies": [
+        "{\"headline\":\"CloudTrail not logging in all regions\",\"why_it_matters\":\"Without logging in every region you can miss malicious activity or misconfigurations that happen outside the covered region.\",\"what_we_saw\":\"Trail \\\"old\\\" has isLogging:false and logFileValidation:false, while \\\"eu-only\\\" is multiRegion:false but logging is enabled.\",\"auditor_angle\":\"Under CC7.2 an auditor checks that CloudTrail is enabled in every region with log file validation turned on.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-30": {
+      "input": "016a52b1aaea9451",
+      "replies": [
+        "{\"headline\":\"GuardDuty is not active in this account\",\"why_it_matters\":\"Without GuardDuty detectors, malicious activity in the AWS environment can go unnoticed, increasing breach risk.\",\"what_we_saw\":\"The observed configuration shows \\\"detectors\\\":[] (an empty list) in the us-west-2 region.\",\"auditor_angle\":\"Under CC7.2, auditors look for evidence that continuous threat detection is enabled, i.e., at least one active GuardDuty detector.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-31": {
+      "input": "895462c94a09468e",
+      "replies": [
+        "{\"headline\":\"GuardDuty not enabled in eu-west-1\",\"why_it_matters\":\"Without GuardDuty you miss automated threat detection, leaving the account exposed to unnoticed malicious activity.\",\"what_we_saw\":\"The observed data returned an \\\"unreadable\\\":\\\"AccessDeniedException\\\" instead of GuardDuty status for region eu-west-1.\",\"auditor_angle\":\"Under CC7.2 an auditor will ask for evidence that continuous security monitoring like GuardDuty is active for the account.\",\"effort\":\"hours\"}",
+        "{\"headline\":\"Cannot read GuardDuty status – AccessDeniedException\",\"why_it_matters\":\"If the auditor can’t access GuardDuty settings, they can’t verify continuous threat monitoring is in place, leaving a blind spot.\",\"what_we_saw\":\"The observed JSON shows \\\"unreadable\\\":\\\"AccessDeniedException\\\" for region eu-west-1.\",\"auditor_angle\":\"For CC7.2 an auditor will require proof that GuardDuty is enabled and that the team can demonstrate access to its configuration.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-32": {
+      "input": "2412c765f1b8e2cb",
+      "replies": [
+        "{\"headline\":\"GuardDuty is disabled in eu-central-1\",\"why_it_matters\":\"Without GuardDuty, malicious activity in the account can go undetected, raising the risk of a breach.\",\"what_we_saw\":\"detectors[0].id is d-7 and detectors[0].status is DISABLED in region eu-central-1\",\"auditor_angle\":\"For CC7.2, an auditor expects continuous threat detection to be enabled and will ask for evidence that GuardDuty is active.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-33": {
+      "input": "e8b0da615fd29435",
+      "replies": [
+        "{\"headline\":\"RDS backups only kept 1 day, need at least 7 days\",\"why_it_matters\":\"If a database is corrupted or data is lost, you could only restore up to one day ago, risking significant data loss.\",\"what_we_saw\":\"The observed configuration shows backupRetentionDays set to 1 while the policy requires a minimum of 7 days.\",\"auditor_angle\":\"Auditor will check the CC9.1 criterion that requires backup retention of at least 7 days to ensure data can be recovered.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-34": {
+      "input": "35fdab268888e5e9",
+      "replies": [
+        "{\"headline\":\"RDS automated backups are disabled\",\"why_it_matters\":\"If the database crashes or is accidentally deleted, you could lose up to a week of data because no backups are being kept.\",\"what_we_saw\":\"The observed configuration shows \\\"backupRetentionDays\\\":0 while the policy requires a minimum of 7 days (\\\"minimumDays\\\":7).\",\"auditor_angle\":\"An auditor will check the A1.2 and CC9.1 criteria and ask whether automated backups are enabled with at least the required retention period.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-35": {
+      "input": "996707f71aec7276",
+      "replies": [
+        "{\"headline\":\"RDS backups only kept 3 days, need at least 7\",\"why_it_matters\":\"If a database is corrupted or data is lost, you could only restore up to three days ago, risking unrecoverable loss of recent transactions.\",\"what_we_saw\":\"The RDS instance shows \\\"backupRetentionDays\\\":3 while the policy requires a minimum of 7 days.\",\"auditor_angle\":\"Auditor will check criterion A1.2/CC9.1 and ask for evidence that backup retention meets the 7‑day minimum.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-36": {
+      "input": "b7e81aa946bce2db",
+      "replies": [
+        "{\"headline\":\"Org members missing required two-factor authentication\",\"why_it_matters\":\"If a member's password is stolen, an attacker can access the repo with full privileges, leading to code tampering or data leakage.\",\"what_we_saw\":\"twoFactorRequired is false and membersWithout2fa contains [\\\"user:1906bc7c801f\\\"]\",\"auditor_angle\":\"For CC6.1, an auditor will check that multi‑factor authentication is enforced for all organization members and will ask for proof that 2FA is required.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-37": {
+      "input": "bcf61e05f5de882e",
+      "replies": [
+        "{\"headline\":\"Org members missing required 2FA\",\"why_it_matters\":\"If two‑factor authentication isn’t enforced, a stolen password can let an attacker take control of the GitHub organization and its code.\",\"what_we_saw\":\"twoFactorRequired is null and membersWithout2fa is null in the observed configuration\",\"auditor_angle\":\"For CC6.1 the auditor will ask for proof that 2FA is required for all members and that no members are exempt\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-38": {
+      "input": "18e77269c3f3bc0d",
+      "replies": [
+        "{\"headline\":\"Default branch lacks required review protection\",\"why_it_matters\":\"Without a required approving review, code can be merged into the main branch unchecked, exposing the product to bugs or malicious changes.\",\"what_we_saw\":\"defaultBranch is \\\"main\\\" with classicApprovals null and rulesetApprovals 0\",\"auditor_angle\":\"Under CC8.1 an auditor will check that the default branch has a protection rule requiring at least one approving review before merge\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-39": {
+      "input": "00b34bf54719db1f",
+      "replies": [
+        "{\"headline\":\"Default branch lacks required review protection\",\"why_it_matters\":\"Without an approving review requirement, code can be merged into the main line unchecked, raising the chance of bugs or malicious changes reaching production.\",\"what_we_saw\":\"The repository’s defaultBranch is \\\"develop\\\" and both classicApprovals and rulesetApprovals are set to 0.\",\"auditor_angle\":\"For CC8.1 an auditor will look for branch protection settings that enforce at least one approving review on the default branch.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-40": {
+      "input": "2dc0a5683c4d47b7",
+      "replies": [
+        "{\"headline\":\"Default branch lacks required review protection\",\"why_it_matters\":\"Without a required approving review, code can be merged straight to the default branch, exposing production to unvetted changes.\",\"what_we_saw\":\"defaultBranch is \\\"master\\\", classicApprovals is null, and rulesetApprovals is 0\",\"auditor_angle\":\"For CC8.1 an auditor will ask whether the default branch has a protection rule that enforces at least one approving review before merge\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-41": {
+      "input": "a2c6939e5f6279ae",
+      "replies": [
+        "{\"headline\":\"Force pushes to the default branch are not blocked\",\"why_it_matters\":\"Anyone with write access could overwrite history on the main branch, potentially erasing code, breaking builds, or hiding malicious changes.\",\"what_we_saw\":\"The repo shows \\\"rulesetBlocks\\\":false and \\\"classicAllows\\\":true, meaning force‑push protection is disabled for the default branch \\\"main\\\".\",\"auditor_angle\":\"Auditor will check CC8.1 and ask whether the organization enforces change‑control by preventing force pushes on the production branch.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-42": {
+      "input": "9a136fe301b4962e",
+      "replies": [
+        "{\"headline\":\"Force pushes to the default branch are not blocked\",\"why_it_matters\":\"Someone could rewrite the main branch history, erasing or altering production code and breaking deployments.\",\"what_we_saw\":\"The repo shows \\\"defaultBranch\\\":\\\"main\\\" and \\\"rulesetBlocks\\\":false, meaning force‑push protection is disabled.\",\"auditor_angle\":\"Under CC8.1 an auditor will ask whether the default branch is protected from unauthorized force‑pushes.\",\"effort\":\"minutes\"}",
+        "{\"headline\":\"Unable to verify force‑push protection on default branch (403 error)\",\"why_it_matters\":\"We can't confirm whether the main branch is protected, leaving a potential gap where unauthorized force‑pushes could go unnoticed.\",\"what_we_saw\":\"The observed data contains \\\"unreadable\\\":\\\"403\\\", indicating the resource could not be read.\",\"auditor_angle\":\"For CC8.1 an auditor will require evidence that the default branch is blocked against force pushes, which we couldn't retrieve.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-43": {
+      "input": "9b5c62d8c8160f8a",
+      "replies": [
+        "{\"headline\":\"Force pushes to the default branch are not blocked\",\"why_it matters\":\"Anyone with write access could overwrite history on the main branch, potentially erasing code, security fixes, or audit trails.\",\"what_we_saw\":\"The repository shows \\\"defaultBranch\\\":\\\"master\\\" and \\\"rulesetBlocks\\\":false, meaning no rule blocks force pushes on the default branch.\",\"auditor_angle\":\"Under CC8.1, auditors check that change‑management controls prevent unauthorized alterations to production code, asking whether force‑push protection is enforced on the main branch.\",\"effort\":\"minutes\"}",
+        "{\"headline\":\"Force pushes to the default branch are not blocked\",\"why_it_matters\":\"Anyone with write access could overwrite history on the main branch, erasing code, security fixes, or audit trails.\",\"what_we_saw\":\"The repository shows \\\"defaultBranch\\\":\\\"master\\\" and \\\"rulesetBlocks\\\":false, meaning no rule blocks force pushes on the default branch.\",\"auditor_angle\":\"Under CC8.1, auditors check that change‑management controls prevent unauthorized alterations to production code, asking whether force‑push protection is enforced on the main branch.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-44": {
+      "input": "7bf2eda0cf6b1c11",
+      "replies": [
+        "{\"headline\":\"PRs merged without required approvals\",\"why_it_matters\":\"Unapproved code changes can introduce bugs or malicious code into production, increasing risk of outages or security breaches.\",\"what_we_saw\":\"The observed data shows merged:1 and unreviewed:[12], meaning 12 pull requests were merged without any approval.\",\"auditor_angle\":\"Auditor will check CC8.1, asking whether every merged pull request had at least one approved review before merge.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-45": {
+      "input": "20aac925e637dcdb",
+      "replies": [
+        "{\"headline\":\"Merged pull requests lack required approvals\",\"why_it_matters\":\"Unapproved code can be merged into production, increasing the chance of bugs or malicious changes reaching live systems.\",\"what_we_saw\":\"The observed data shows merged=48 but unreviewed PR IDs [201,207,219,230] were merged without approval.\",\"auditor_angle\":\"Auditor will check CC8.1 and ask whether every merged PR in the period had an approved review before merging.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-46": {
+      "input": "05671a4dacc53c86",
+      "replies": [
+        "{\"headline\":\"Many merged PRs lacked required approvals\",\"why_it_matters\":\"Code changes were merged without any reviewer sign‑off, increasing the chance of bugs or malicious code reaching production.\",\"what_we_saw\":\"merged=100, unreviewed=[88] (88 of the merged PRs had no approval)\",\"auditor_angle\":\"Under CC8.1 an auditor will ask whether every merged pull request had an approved review, which this data shows it did not.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-47": {
+      "input": "db9aa3b2f26d6310",
+      "replies": [
+        "{\"headline\":\"Dependabot alerts are disabled\",\"why_it_matters\":\"Without Dependabot alerts you won’t be notified of vulnerable dependencies, leaving the codebase exposed to known security flaws.\",\"what_we_saw\":\"Observed dependabotAlerts:false, staleCriticalAlerts:[], maxOpenDays:30\",\"auditor_angle\":\"Under CC7.1 an auditor checks that critical security alerts are enabled and addressed promptly.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-48": {
+      "input": "3f22b8f5890defbc",
+      "replies": [
+        "{\"headline\":\"Critical Dependabot alerts open beyond allowed window\",\"why_it_matters\":\"Unpatched critical vulnerabilities remain exposed, increasing the chance of a breach or exploitation.\",\"what_we_saw\":\"dependabotAlerts is true but staleCriticalAlerts includes alerts #4 (open 61 days) and #9 (open 33 days) exceeding maxOpenDays of 30\",\"auditor_angle\":\"Under CC7.1 an auditor checks that critical security alerts are addressed within the defined timeframe, and will flag any that remain open past the limit.\",\"effort\":\"hours\"}"
+      ]
+    },
+    "explain-49": {
+      "input": "ac18b16c06022892",
+      "replies": [
+        "{\"headline\":\"Dependabot alerts not enabled\",\"why_it_matters\":\"Without active Dependabot alerts you may miss critical vulnerable dependencies, leaving the codebase exposed to known security flaws.\",\"what_we_saw\":\"dependabotAlerts is null, staleCriticalAlerts is [], and maxOpenDays is 30\",\"auditor_angle\":\"Under CC7.1 an auditor checks that Dependabot alerts are turned on and that no critical alert remains open longer than 30 days.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-50": {
+      "input": "600ca8ce8ee08394",
+      "replies": [
+        "{\"headline\":\"Secret scanning is disabled\",\"why_it_matters\":\"Exposed credentials or tokens could be discovered in code and abused before anyone notices.\",\"what_we_saw\":\"The observed configuration shows \\\"secretScanning\\\":\\\"disabled\\\".\",\"auditor_angle\":\"Under CC6.1 an auditor expects secret scanning to be enabled to catch accidental secret commits.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-51": {
+      "input": "e9f371de0a3ace56",
+      "replies": [
+        "{\"headline\":\"Secret scanning is not enabled in the repository\",\"why_it_matters\":\"Without secret scanning, credentials or keys pushed to the repo can go unnoticed and be harvested by attackers.\",\"what_we_saw\":\"The observed configuration shows \\\"secretScanning\\\": null, meaning the feature is disabled or not set.\",\"auditor_angle\":\"Under CC6.1, an auditor will ask for proof that secret scanning is turned on for the repository to ensure sensitive data is detected.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-52": {
+      "input": "2d57b3f8b207344e",
+      "replies": [
+        "{\"headline\":\"Active user missing two-step verification\",\"why_it_matters\":\"Without two‑step verification a compromised password can give an attacker full access to the account, exposing data and services.\",\"what_we_saw\":\"The user 1906bc7c801f has enrolledIn2Sv:false and enforcedIn2Sv:false\",\"auditor_angle\":\"Under CC6.1 the auditor will check that two‑step verification is enabled and enforced for every active user\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-53": {
+      "input": "dd8200833e9e20ae",
+      "replies": [
+        "{\"headline\":\"Active user missing two-step verification\",\"why_it_matters\":\"If a user’s password is stolen, an attacker can log in because the account isn’t protected by a second factor.\",\"what_we_saw\":\"user 92beaa3938dc shows enrolledIn2Sv:false and enforcedIn2Sv:true\",\"auditor_angle\":\"Under CC6.1 the auditor will check that every active account is enrolled in 2SV and will ask for evidence that no active user lacks it\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-54": {
+      "input": "52099a2a5c01cb59",
+      "replies": [
+        "{\"headline\":\"Departed user still active\",\"why_it_matters\":\"A former employee’s account that isn’t suspended or archived could still be used to access the environment, exposing data and services to unauthorized use.\",\"what_we_saw\":\"The user record shows departed:\\\"departed:254ac4523be5\\\", suspended:false, archived:false\",\"auditor_angle\":\"Auditor will check CC6.2/CC6.3 and ask that accounts for departed personnel be disabled, suspended, or archived promptly.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-55": {
+      "input": "ee338efac6f899c7",
+      "replies": [
+        "{\"headline\":\"Departed employee still has active account\",\"why_it_matters\":\"A former staff member can still log in and access resources, creating a risk of data leakage or misuse after they’ve left the company.\",\"what_we_saw\":\"The user record shows departed:\\\"departed:70f368c31301\\\", suspended:false, archived:false.\",\"auditor_angle\":\"Auditor will check CC6.2/CC6.3 to confirm that accounts are disabled or archived when a person is marked as departed.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-56": {
+      "input": "a09e630f10a957c1",
+      "replies": [
+        "{\"headline\":\"More than three admin users assigned\",\"why_it_matters\":\"Having more than the allowed number of admins increases the chance of accidental or malicious privileged actions.\",\"what_we_saw\":\"The observed config shows admins [\\\"user:001906bc7c80\\\",\\\"user:001906bc7c81\\\",\\\"user:001906bc7c82\\\",\\\"user:001906bc7c83\\\"] with maxAdmins set to 3.\",\"auditor_angle\":\"Under CC6.3, an auditor will check that admin roles are limited to three people and will ask for proof that the limit is enforced.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-57": {
+      "input": "6c6d711a564660e0",
+      "replies": [
+        "{\"headline\":\"More than three users have admin role\",\"why_it_matters\":\"Having too many admins increases the chance of accidental or malicious changes to critical settings.\",\"what_we_saw\":\"The observed config shows admins=[\\\"user:001906bc7c80\\\",\\\"user:001906bc7c81\\\",\\\"user:001906bc7c82\\\",\\\"user:001906bc7c83\\\",\\\"user:001906bc7c84\\\",\\\"user:001906bc7c85\\\",\\\"user:001906bc7c86\\\"] and maxAdmins=3, exceeding the limit.\",\"auditor_angle\":\"Under CC6.3, auditors check that admin roles are limited to three people and will ask for proof that the limit is enforced.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-58": {
+      "input": "5dc76d2af764c300",
+      "replies": [
+        "{\"headline\":\"User account idle for over 90 days\",\"why_it_matters\":\"An unused account can be hijacked and used to access resources without detection.\",\"what_we_saw\":\"lastLoginAt is null, createdAt is 2026-06-04T08:00:00.000Z, idleDays is 199, maxIdleDays is 90\",\"auditor_angle\":\"For CC6.2, an auditor checks that no active account exceeds the 90‑day idle threshold and will ask for evidence of enforcement or remediation.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-59": {
+      "input": "a9a00e84d4b2d648",
+      "replies": [
+        "{\"headline\":\"User account idle over 90 days\",\"why_it_matters\":\"An account that hasn’t been used for more than 90 days could be a foothold for an attacker if credentials are compromised.\",\"what_we_saw\":\"lastLoginAt=2026-08-04T08:00:00.000Z, idleDays=138, maxIdleDays=90\",\"auditor_angle\":\"Under CC6.2 the auditor checks that no active accounts exceed the 90‑day idle limit and will ask for evidence of deactivation for such accounts.\",\"effort\":\"minutes\"}"
+      ]
+    },
+    "explain-60": {
+      "input": "92cb926e5deb3110",
+      "replies": [
+        "{\"headline\":\"User account idle over allowed period\",\"why_it_matters\":\"An account that hasn't been used for more than 90 days could be compromised without detection, exposing data or services.\",\"what_we_saw\":\"idleDays is 93 while maxIdleDays is set to 90\",\"auditor_angle\":\"Under CC6.2, auditors check that inactive accounts beyond the defined threshold are disabled or removed\",\"effort\":\"minutes\"}"
       ]
     }
   }
