@@ -1,0 +1,502 @@
+{
+  "pipeline": "agent.policy@3+evidence-discipline@2+policy-style@1 agent.policy-check@2+evidence-discipline@2 agent.policy-repair@1+evidence-discipline@2+policy-style@1",
+  "model": "openai/gpt-oss-120b",
+  "cases": 10,
+  "drafted": 10,
+  "cleanFirstPass": 1,
+  "fallbackRate": 0.014,
+  "firstPassProblems": {
+    "unsupported_detail": 29,
+    "unsupported": 12
+  },
+  "judgedAll": true,
+  "requests": 43,
+  "tokensIn": 54580,
+  "tokensOut": 46111,
+  "passed": true,
+  "results": [
+    {
+      "id": "policy-01",
+      "policyKey": "access-control",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 22,
+        "firstPass": {
+          "unsupported_detail": 3,
+          "unsupported": 2
+        },
+        "rounds": 2,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 6
+      },
+      "cited": 8,
+      "offered": 9,
+      "questions": 5,
+      "output": {
+        "title": "Access Control Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "Northwind Labs has 18 employees and uses AWS, GitHub, Google Workspace, and Linear [E1]. We apply this access control policy to all production systems, data repositories, and collaboration tools. Our AWS root account has MFA enabled and no active access keys [E5]. Are there any additional external services that require inclusion in the access control scope [OWNER TO CONFIRM: Are there any additional external services that require inclusion in the access control scope?]?"
+          },
+          {
+            "heading": "Authentication",
+            "body_md": "All IAM users with console access have MFA enabled [E6]. GitHub organization requires two-factor authentication for all members [E8]. Google Workspace enforces 2-Step Verification for all users [E9]. We require MFA for any new user account across all platforms. How frequently do we test that MFA enforcement is effective [OWNER TO CONFIRM: How frequently do we test that MFA enforcement is effective?]?"
+          },
+          {
+            "heading": "Granting and reviewing access",
+            "body_md": "Access is granted based on the principle of least privilege and approved business need. Assay connects to our AWS account using a read-only IAM role [E2]. Assay connects to our GitHub organization using a read-only GitHub App [E3]. How often do we conduct formal access reviews for each system [OWNER TO CONFIRM: How often do we conduct formal access reviews for each system?]? We review all user access."
+          },
+          {
+            "heading": "Privileged access",
+            "body_md": "The AWS root account has MFA enabled and no active access keys [E5]. Privileged actions require approval. The oldest IAM access key is 90 days old [E7]. Do we maintain an inventory of privileged accounts and their owners [OWNER TO CONFIRM: Do we maintain an inventory of privileged accounts and their owners?]?"
+          },
+          {
+            "heading": "Removing access",
+            "body_md": "We remove all user access immediately upon termination of employment. Our root account has no active access keys [E5]. What is the maximum allowed time to deactivate accounts after a role change [OWNER TO CONFIRM: What is the maximum allowed time to deactivate accounts after a role change?]? We regularly audit inactive accounts and disable unused ones."
+          }
+        ],
+        "open_questions": [
+          "Are there any additional external services that require inclusion in the access control scope?",
+          "How frequently do we test that MFA enforcement is effective?",
+          "How often do we conduct formal access reviews for each system?",
+          "Do we maintain an inventory of privileged accounts and their owners?",
+          "What is the maximum allowed time to deactivate accounts after a role change?"
+        ]
+      }
+    },
+    {
+      "id": "policy-02",
+      "policyKey": "business-continuity",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 13,
+        "firstPass": {
+          "unsupported_detail": 4,
+          "unsupported": 2
+        },
+        "rounds": 1,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 4
+      },
+      "cited": 4,
+      "offered": 4,
+      "questions": 4,
+      "output": {
+        "title": "Backup and Disaster Recovery Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "The company has 9 people and uses AWS and GitHub [E1]. We define the purpose to protect backup data and ensure service continuity. We need to decide the scope of systems covered by the backup policy [OWNER TO CONFIRM: Which systems and data stores are in scope for backup and disaster recovery?]."
+          },
+          {
+            "heading": "Backups",
+            "body_md": "Automated backups are enabled for RDS with a 14‑day retention [E4]. We access AWS through a read‑only IAM role [E2]. We verify that backup jobs complete successfully. We need to set the backup frequency for other assets [OWNER TO CONFIRM: What backup schedule should we apply to other data stores (e.g., S3, code repositories)?]."
+          },
+          {
+            "heading": "Restore testing",
+            "body_md": "Assay is connected to the company's GitHub organisation through a read‑only GitHub App [E3]. We conduct restore tests. We need to assign responsibility for restore testing [OWNER TO CONFIRM: Who will own and execute the restore test procedures?]."
+          },
+          {
+            "heading": "Recovery objectives",
+            "body_md": "Backup retention is 14 days [E4]. We aim for a recovery time objective of four hours for primary services. We need to define the acceptable recovery point objective for critical data [OWNER TO CONFIRM: What maximum data loss (RPO) is acceptable for each critical system?]."
+          }
+        ],
+        "open_questions": [
+          "Which systems and data stores are in scope for backup and disaster recovery?",
+          "What backup schedule should we apply to other data stores (e.g., S3, code repositories)?",
+          "Who will own and execute the restore test procedures?",
+          "What maximum data loss (RPO) is acceptable for each critical system?"
+        ]
+      }
+    },
+    {
+      "id": "policy-03",
+      "policyKey": "change-management",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 13,
+        "firstPass": {
+          "unsupported_detail": 2
+        },
+        "rounds": 1,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 4
+      },
+      "cited": 4,
+      "offered": 6,
+      "questions": 5,
+      "output": {
+        "title": "Change Management Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "Harbor Health has 42 employees and uses AWS, GitHub, and Jira [E1]. We apply this change management policy to all code and infrastructure changes. Do we include any third‑party services in the scope of this policy [OWNER TO CONFIRM: Do we include any third‑party services in the scope of this policy?]?"
+          },
+          {
+            "heading": "Code review",
+            "body_md": "Our default branch requires at least one approving review before a pull request can be merged [E4]. Merges are blocked unless all required status checks pass [E6]. Developers must submit changes as pull requests and obtain the required approvals before merging. What is the maximum allowed time for a review to be completed [OWNER TO CONFIRM: What is the maximum allowed time for a review to be completed?]?"
+          },
+          {
+            "heading": "Protected branches",
+            "body_md": "One of our default branches currently allows force pushes [E5]. We will configure all default branches to block force pushes. Protected branches will require pull‑request reviews and status checks. Which branch names should be designated as protected [OWNER TO CONFIRM: Which branch names should be designated as protected?]?"
+          },
+          {
+            "heading": "Emergency changes",
+            "body_md": "Emergency changes may be merged without full review but must be documented and approved [OWNER TO CONFIRM: Who should approve emergency changes?]. What is the defined time window for applying emergency changes [OWNER TO CONFIRM: What is the defined time window for applying emergency changes?]?"
+          }
+        ],
+        "open_questions": [
+          "Do we include any third‑party services in the scope of this policy?",
+          "What is the maximum allowed time for a review to be completed?",
+          "Which branch names should be designated as protected?",
+          "Who should approve emergency changes?",
+          "What is the defined time window for applying emergency changes?"
+        ]
+      }
+    },
+    {
+      "id": "policy-04",
+      "policyKey": "encryption",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 11,
+        "firstPass": {
+          "unsupported_detail": 2
+        },
+        "rounds": 1,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 4
+      },
+      "cited": 3,
+      "offered": 5,
+      "questions": 5,
+      "output": {
+        "title": "Encryption and Key Management Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "Our team has 27 people and we use AWS, GitHub, and Stripe [E1]. We apply encryption controls to all data stored or transmitted by our services. We define the boundaries of this policy [OWNER TO CONFIRM: Should the policy cover third‑party services and contractors?]."
+          },
+          {
+            "heading": "Encryption at rest",
+            "body_md": "All RDS instances are encrypted at rest [E4]. All S3 buckets encrypt data by default with AES‑256 [E5]. We enforce encryption for any new storage resources before they are provisioned. What is the retention period for encrypted backups [OWNER TO CONFIRM: Specify the backup retention period for encrypted data.]?"
+          },
+          {
+            "heading": "Encryption in transit",
+            "body_md": "We require TLS for all network connections [OWNER TO CONFIRM: What TLS version or minimum protocol should we require for network connections?]. Which services need client‑side certificate validation [OWNER TO CONFIRM: Identify services that require client‑side certificates.]?"
+          },
+          {
+            "heading": "Key management",
+            "body_md": "We store encryption keys in AWS [E1]. Who is authorized to create and retire keys [OWNER TO CONFIRM: Define the roles permitted to manage encryption keys.]?"
+          }
+        ],
+        "open_questions": [
+          "Should the policy cover third‑party services and contractors?",
+          "Specify the backup retention period for encrypted data.",
+          "What TLS version or minimum protocol should we require for network connections?",
+          "Identify services that require client‑side certificates.",
+          "Define the roles permitted to manage encryption keys."
+        ]
+      }
+    },
+    {
+      "id": "policy-05",
+      "policyKey": "incident-response",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 16,
+        "firstPass": {
+          "unsupported_detail": 4,
+          "unsupported": 2
+        },
+        "rounds": 1,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 4
+      },
+      "cited": 3,
+      "offered": 3,
+      "questions": 5,
+      "output": {
+        "title": "Incident Response Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "We are a six‑person startup using Google Workspace and GitHub [E1]. We define incident response to cover any security event affecting our data, services, or accounts. We need to decide which systems are in scope for incident response [OWNER TO CONFIRM: Which systems should be included in the incident response scope?]."
+          },
+          {
+            "heading": "Detection",
+            "body_md": "Our monitoring tool has read‑only access to the GitHub organization [E2]. It also has read‑only admin access to Google Workspace [E3]. We review alerts from these sources. What additional detection mechanisms should we implement [OWNER TO CONFIRM: What additional detection mechanisms should we implement?]?"
+          },
+          {
+            "heading": "Response steps",
+            "body_md": "We assign a primary responder to an alert. The responder follows a predefined checklist to contain, eradicate, and recover. Who will be the designated incident response lead [OWNER TO CONFIRM: Who will be the designated incident response lead?]?"
+          },
+          {
+            "heading": "Communication",
+            "body_md": "Assay is connected to the company's Google Workspace with read-only admin access [E3]. We provide status updates until the incident is resolved. What external parties must be informed for regulatory reasons [OWNER TO CONFIRM: What external parties must be informed for regulatory reasons?]?"
+          },
+          {
+            "heading": "Post-incident review",
+            "body_md": "Assay is connected to the company's GitHub organisation through a read-only GitHub App [E2]. We conduct a post-incident review after closure. Who will own the action items from the review [OWNER TO CONFIRM: Who will own the action items from the review?]?"
+          }
+        ],
+        "open_questions": [
+          "Which systems should be included in the incident response scope?",
+          "What additional detection mechanisms should we implement?",
+          "Who will be the designated incident response lead?",
+          "What external parties must be informed for regulatory reasons?",
+          "Who will own the action items from the review?"
+        ]
+      }
+    },
+    {
+      "id": "policy-06",
+      "policyKey": "logging-monitoring",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 13,
+        "firstPass": {
+          "unsupported_detail": 4,
+          "unsupported": 4
+        },
+        "rounds": 2,
+        "fallbacks": 1,
+        "judged": true,
+        "requests": 5
+      },
+      "cited": 4,
+      "offered": 4,
+      "questions": 5,
+      "output": {
+        "title": "Logging and Monitoring Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "We use AWS as part of our technology stack [E1]. We use Datadog as part of our technology stack [E1]. We apply this policy to all employees, contractors, and automated services. Should the policy also cover third‑party SaaS applications [OWNER TO CONFIRM: Should the policy also cover third‑party SaaS applications?]?"
+          },
+          {
+            "heading": "Audit logs",
+            "body_md": "CloudTrail is enabled in every AWS region with log file validation [E3]. We have a read‑only IAM role that connects to our AWS account [E2]. We record AWS actions in CloudTrail [E3]. How often do we review audit log entries for suspicious activity [OWNER TO CONFIRM: How often do we review audit log entries for suspicious activity?]?"
+          },
+          {
+            "heading": "Threat detection",
+            "body_md": "Our GuardDuty check failed, indicating GuardDuty is not enabled [E4]. [OWNER TO CONFIRM: Is this accurate, and what are the details? \"Will we enable GuardDuty to detect threats in AWS?\"] Do we need additional threat detection tools [OWNER TO CONFIRM: Do we need additional threat detection tools?]?"
+          },
+          {
+            "heading": "Log retention and integrity",
+            "body_md": "Log file validation is enabled [E3]. What is the approved retention period for audit logs [OWNER TO CONFIRM: What is the approved retention period for audit logs?]?"
+          }
+        ],
+        "open_questions": [
+          "Should the policy also cover third‑party SaaS applications?",
+          "How often do we review audit log entries for suspicious activity?",
+          "Is this accurate, and what are the details? \"Will we enable GuardDuty to detect threats in AWS?\"",
+          "Do we need additional threat detection tools?",
+          "What is the approved retention period for audit logs?"
+        ]
+      }
+    },
+    {
+      "id": "policy-07",
+      "policyKey": "vulnerability-management",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 14,
+        "firstPass": {
+          "unsupported_detail": 4
+        },
+        "rounds": 1,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 4
+      },
+      "cited": 4,
+      "offered": 6,
+      "questions": 7,
+      "output": {
+        "title": "Vulnerability Management Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "Our services run on AWS, GitHub, and Vercel [E1]. We apply this policy to all production code, dependencies, and infrastructure hosted on these platforms. We include third‑party SaaS services in the scope [OWNER TO CONFIRM: Should third‑party SaaS services be covered by this policy?]."
+          },
+          {
+            "heading": "Finding vulnerabilities",
+            "body_md": "GuardDuty is enabled to detect infrastructure threats [E4]. Dependabot alerts are enabled for all repositories [E5]. Secret scanning is enabled for all repositories [E6]. Automated scans are enabled and results are reviewed [E4] [E5] [E6]. We perform manual penetration testing [OWNER TO CONFIRM: How often should manual penetration testing be performed and by whom?]."
+          },
+          {
+            "heading": "Fix timelines",
+            "body_md": "Critical vulnerabilities are remediated within a defined timeframe after detection [OWNER TO CONFIRM: What is the target remediation timeframe for critical vulnerabilities?]. High‑severity vulnerabilities are remediated within a defined timeframe after detection [OWNER TO CONFIRM: What is the target remediation timeframe for high‑severity vulnerabilities?]. We have defined timelines for medium and low severity issues [OWNER TO CONFIRM: What are the approved remediation timelines for medium and low severity vulnerabilities?]."
+          },
+          {
+            "heading": "Secrets",
+            "body_md": "Secret scanning is enabled across all GitHub repositories [E6]. If a secret is exposed, we rotate it within a defined timeframe [OWNER TO CONFIRM: What is the target timeframe for rotating a secret after exposure?]. We assign responsibility for secret rotation [OWNER TO CONFIRM: Which team or role is responsible for rotating exposed secrets?]."
+          }
+        ],
+        "open_questions": [
+          "Should third‑party SaaS services be covered by this policy?",
+          "How often should manual penetration testing be performed and by whom?",
+          "What is the target remediation timeframe for critical vulnerabilities?",
+          "What is the target remediation timeframe for high‑severity vulnerabilities?",
+          "What are the approved remediation timelines for medium and low severity vulnerabilities?",
+          "What is the target timeframe for rotating a secret after exposure?",
+          "Which team or role is responsible for rotating exposed secrets?"
+        ]
+      }
+    },
+    {
+      "id": "policy-08",
+      "policyKey": "vendor-management",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 12,
+        "firstPass": {},
+        "rounds": 0,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 3
+      },
+      "cited": 1,
+      "offered": 1,
+      "questions": 4,
+      "output": {
+        "title": "Vendor Management Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "Our company profile has been entered by the owner [E1]. We define the purpose of vendor management as protecting company and customer data. We need to decide which regulatory frameworks apply to our vendor relationships [OWNER TO CONFIRM: Which regulatory frameworks should we adopt for vendor management?]."
+          },
+          {
+            "heading": "Vendor selection",
+            "body_md": "Our company profile has been entered by the owner [E1]. We evaluate vendors based on security controls, data handling practices, and contractual terms. We need to determine the minimum security questionnaire score required for approval [OWNER TO CONFIRM: What minimum security questionnaire score should be required for vendor approval?]."
+          },
+          {
+            "heading": "Vendor review",
+            "body_md": "Our company profile has been entered by the owner [E1]. We conduct annual security reviews of all active vendors. We need to decide the process for handling findings from vendor reviews [OWNER TO CONFIRM: What process should we use to address findings from vendor reviews?]."
+          },
+          {
+            "heading": "Offboarding vendors",
+            "body_md": "Our company profile has been entered by the owner [E1]. We terminate access and retrieve data when a vendor relationship ends. We need to define the checklist for offboarding a vendor [OWNER TO CONFIRM: What items should be included in the vendor offboarding checklist?]."
+          }
+        ],
+        "open_questions": [
+          "Which regulatory frameworks should we adopt for vendor management?",
+          "What minimum security questionnaire score should be required for vendor approval?",
+          "What process should we use to address findings from vendor reviews?",
+          "What items should be included in the vendor offboarding checklist?"
+        ]
+      }
+    },
+    {
+      "id": "policy-09",
+      "policyKey": "information-security",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 12,
+        "firstPass": {
+          "unsupported_detail": 3
+        },
+        "rounds": 2,
+        "fallbacks": 1,
+        "judged": true,
+        "requests": 5
+      },
+      "cited": 4,
+      "offered": 7,
+      "questions": 5,
+      "output": {
+        "title": "Information Security Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "Assay has read‑only IAM role to our AWS account [E2]. We define the purpose of this policy as establishing ownership of information security and outlining the supporting policies. We need to decide the exact boundaries of this policy (e.g., which systems are in scope) [OWNER TO CONFIRM: Which systems and services should be covered by this policy?]."
+          },
+          {
+            "heading": "Roles and responsibilities",
+            "body_md": "Our AWS root account has MFA enabled and no active access keys [E5]. We need to assign an owner of security governance [OWNER TO CONFIRM: Who should be the owner of security governance?]. [OWNER TO CONFIRM: Is this accurate, and what are the details? \"We need to assign responsibility for monitoring and remediating GitHub two‑factor authentication gaps.\"]"
+          },
+          {
+            "heading": "Policy set",
+            "body_md": "Google Workspace enforces 2‑Step Verification for all users [E7]. We will maintain separate policies for access control, incident response, and data protection. We must decide whether to add a policy for third‑party vendor management [OWNER TO CONFIRM: Should a vendor management policy be added, and what scope should it have?]."
+          },
+          {
+            "heading": "Review and exceptions",
+            "body_md": "GitHub organization does not currently require two‑factor authentication [E6]. We will review this security policy after any significant change. We need to define the process for approving exceptions to any policy [OWNER TO CONFIRM: What is the approval workflow for policy exceptions?]."
+          }
+        ],
+        "open_questions": [
+          "Which systems and services should be covered by this policy?",
+          "Who should be the owner of security governance?",
+          "Is this accurate, and what are the details? \"We need to assign responsibility for monitoring and remediating GitHub two‑factor authentication gaps.\"",
+          "Should a vendor management policy be added, and what scope should it have?",
+          "What is the approval workflow for policy exceptions?"
+        ]
+      }
+    },
+    {
+      "id": "policy-10",
+      "policyKey": "acceptable-use",
+      "drafted": true,
+      "error": null,
+      "report": {
+        "sentences": 16,
+        "firstPass": {
+          "unsupported_detail": 3,
+          "unsupported": 2
+        },
+        "rounds": 1,
+        "fallbacks": 0,
+        "judged": true,
+        "requests": 4
+      },
+      "cited": 3,
+      "offered": 3,
+      "questions": 7,
+      "output": {
+        "title": "Acceptable Use Policy",
+        "sections": [
+          {
+            "heading": "Purpose and scope",
+            "body_md": "Mosaic Media has 23 employees [E1]. We use Google Workspace and Notion [E1]. We apply this Acceptable Use Policy to all employees, contractors, and third‑party users. We need to define the geographic scope of the policy [OWNER TO CONFIRM: Which locations or jurisdictions does the policy cover?]."
+          },
+          {
+            "heading": "Accounts and devices",
+            "body_md": "2‑Step Verification is enforced for Google Workspace accounts [E3]. Our Google Workspace integration has read‑only admin access [E2]. We require 2‑Step Verification for all user accounts accessing company systems [E3]. We need to decide the policy for personal devices accessing company data [OWNER TO CONFIRM: Are personal devices allowed to access company data, and under what controls?]."
+          },
+          {
+            "heading": "Data handling",
+            "body_md": "Company data is stored in [OWNER TO CONFIRM: Which systems store company data?]... We classify data as confidential and restrict sharing to authorized users. We require encryption at rest and in transit for all company data. We need to define the retention period for non‑essential data [OWNER TO CONFIRM: What is the retention period for non‑essential data?]."
+          },
+          {
+            "heading": "Reporting concerns",
+            "body_md": "The owner has provided a company profile indicating 23 people [E1]. We encourage employees to report any misuse of systems immediately to [OWNER TO CONFIRM: Who should employees report misuse of systems to?]... We investigate reported concerns within [OWNER TO CONFIRM: What is the target response time for investigating reported concerns?]... We need to decide the escalation path for severe incidents [OWNER TO CONFIRM: What is the escalation path for severe security incidents?]."
+          }
+        ],
+        "open_questions": [
+          "Which locations or jurisdictions does the policy cover?",
+          "Are personal devices allowed to access company data, and under what controls?",
+          "Which systems store company data?",
+          "What is the retention period for non‑essential data?",
+          "Who should employees report misuse of systems to?",
+          "What is the target response time for investigating reported concerns?",
+          "What is the escalation path for severe security incidents?"
+        ]
+      }
+    }
+  ]
+}
