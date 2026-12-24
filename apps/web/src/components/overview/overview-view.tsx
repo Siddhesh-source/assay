@@ -1,14 +1,15 @@
 import { Button, Card, Ring, SeverityDot, Sparkline } from "@assay/ui";
 import type { FindingRow, Readiness } from "@assay/views";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatRelative } from "../../lib/format";
 
-type Props = { orgSlug: string; readiness: Readiness; now: Date; canConnect: boolean };
+type Props = { orgSlug: string; readiness: Readiness; now: Date; canConnect: boolean; /** The "Run a scan now" control, for roles that may use it. */ scan?: ReactNode };
 
 /** The evidence ring's full circle: a Type II observation window is commonly 90 days. */
 export const EVIDENCE_WINDOW_DAYS = 90;
 
-export function OverviewView({ orgSlug, readiness: r, now, canConnect }: Props) {
+export function OverviewView({ orgSlug, readiness: r, now, canConnect, scan }: Props) {
   if (r.integrations === 0) {
     return (
       <Empty
@@ -24,9 +25,12 @@ export function OverviewView({ orgSlug, readiness: r, now, canConnect }: Props) 
 
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-display">Readiness</h1>
-        <p className="text-body text-ink-muted">Last checked {formatRelative(r.lastRunAt, now)}.</p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display text-display">Readiness</h1>
+          <p className="text-body text-ink-muted">Last checked {formatRelative(r.lastRunAt, now)}.</p>
+        </div>
+        {scan}
       </header>
 
       {r.pinned ? <PinnedFinding orgSlug={orgSlug} finding={r.pinned} /> : <Card className="px-6 py-5 text-body text-ink-muted">Nothing needs attention right now.</Card>}

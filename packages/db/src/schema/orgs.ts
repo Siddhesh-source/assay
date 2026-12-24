@@ -89,6 +89,7 @@ export const AUDIT_ACTIONS = [
   "integration.registered",
   "integration.verified",
   "integration.verify_failed",
+  "integration.scan_requested",
   "integration.revoked",
   "integration.departed_updated",
   "integration.iac_folders_updated",

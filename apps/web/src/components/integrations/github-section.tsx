@@ -21,7 +21,7 @@ const ERRORS: Record<string, string> = {
 function NoticeBanner({ notice }: { notice: GitHubNotice }) {
   if (!notice) return null;
   if (notice.kind === "error") return <Alert tone="critical">{ERRORS[notice.code] ?? "GitHub didn't finish connecting. Try again from here."}</Alert>;
-  if (notice.kind === "connected") return <Alert tone="success">GitHub is connected. The first check runs within a few minutes.</Alert>;
+  if (notice.kind === "connected") return <Alert tone="success">GitHub is connected. The first scan has started.</Alert>;
   return <Alert tone="info">Install requested. A GitHub organisation owner needs to approve it, then it connects here.</Alert>;
 }
 

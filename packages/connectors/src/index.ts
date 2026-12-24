@@ -20,6 +20,7 @@ export { branchHead, MAX_SCAN_FILES, MAX_SCAN_REPOS, readFile, readModule, scanT
 export { openFixPullRequest, StaleFileError, type OpenedPullRequest, type PullRequestFile, type PullRequestPlan } from "./github/pull-request";
 export { GitHubRepo, GitHubSnapshot } from "./github/snapshot-schema";
 export { MERGED_PR_WINDOW_DAYS, snapshotGitHub } from "./github/snapshot";
+export { requestScan, SCAN_EVERY_MS } from "./scan";
 export { readState, signState, type ConnectState } from "./state";
 export { exchangeUserCode, userInstallations, type UserInstallation } from "./github/oauth";
 export { completeGitHubInstall, GitHubConfig, IacFolders, MAX_IAC_REPOS, registerGitHubInstallation, setIacFolders, revokeGitHubInstallation, verifyWebhookSignature, webhookAction, type MergedFix, type WebhookAction } from "./github/integration";

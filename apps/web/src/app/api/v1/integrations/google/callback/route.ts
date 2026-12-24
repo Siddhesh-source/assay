@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineRoute } from "../../../../../../lib/api/define-route";
 import { env } from "../../../../../../lib/server/env";
 import { getKeyService, GOOGLE_CONNECT_PURPOSE, googleWorkspaceClient } from "../../../../../../lib/server/google";
+import { startFirstScan } from "../../../../../../lib/server/first-scan";
 import { resolveOrgContext } from "../../../../../../lib/server/session";
 
 const Input = z.object({ state: z.string().max(2000), code: z.string().max(1000).optional(), error: z.string().max(100).optional(), scope: z.string().max(2000).optional() });
@@ -19,7 +20,8 @@ export const GET = defineRoute({ input: Input, roles: "signed-in" }, async ({ in
   const back = (query: string) => new Response(null, { status: 302, headers: { location: `/${state.slug}/settings/integrations?${query}` } });
   if (input.error || !input.code) return back("google=error&code=declined");
   try {
-    await completeGoogleConnect({ fetch, client, keys: getKeyService(), code: input.code, actor: { userId: ctx.user.id, role: lookup.ctx.role }, orgId: state.orgId });
+    const { integrationId } = await completeGoogleConnect({ fetch, client, keys: getKeyService(), code: input.code, actor: { userId: ctx.user.id, role: lookup.ctx.role }, orgId: state.orgId });
+    await startFirstScan({ orgId: state.orgId, integrationId, user: ctx.user, role: lookup.ctx.role });
     return back("google=connected");
   } catch (error) {
     if (error instanceof AppError) return back(`google=error&code=${error.code}`);
