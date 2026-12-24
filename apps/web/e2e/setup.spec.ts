@@ -72,7 +72,7 @@ test("a new org connects AWS and watches its first scan arrive", async ({ page }
   await shoot(page, "setup-results");
 
   await page.getByRole("link", { name: "See your readiness" }).click();
-  await expect(page.getByRole("heading", { name: "Readiness" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2 of 8 checks need work" })).toBeVisible();
   await page.getByRole("button", { name: "Run a scan now" }).click();
   await expect(page.getByText("Scanning. Results appear here as they arrive.")).toBeVisible();
 

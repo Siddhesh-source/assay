@@ -30,9 +30,9 @@ void main() {
   vec3 l = normalize(toLight);
   float lit = max(dot(n, l), 0.0);
   vec3 above = normalize(vec3(-0.35, 0.75, 0.8));
-  vec3 stone = vec3(0.052, 0.118, 0.145) * (0.62 + 0.42 * max(dot(n, above), 0.0));
-  stone += vec3(0.075, 0.135, 0.155) * lit * reach * 0.85;
-  stone += vec3(0.35, 0.5, 0.55) * pow(max(dot(n, normalize(l + vec3(0, 0, 1))), 0.0), 60.0) * reach * 0.07;
+  vec3 stone = vec3(0.060, 0.132, 0.124) * (0.62 + 0.42 * max(dot(n, above), 0.0));
+  stone += vec3(0.085, 0.140, 0.130) * lit * reach * 0.85;
+  stone += vec3(0.42, 0.52, 0.48) * pow(max(dot(n, normalize(l + vec3(0, 0, 1))), 0.0), 60.0) * reach * 0.07;
 
   vec4 rub = texture2D(mask, p / size);
   vec2 along = mat2(0.986, 0.167, -0.167, 0.986) * p;
@@ -45,7 +45,7 @@ void main() {
   float roll = 0.5 + 0.5 * sin(along.x * 0.006 + light.x * 0.004);
   vec3 gold = mix(vec3(0.44, 0.29, 0.085), vec3(0.9, 0.7, 0.32), clamp(0.18 + shine * (0.45 + 0.4 * reach) + roll * 0.16, 0.0, 1.0));
   gold += vec3(1.0, 0.9, 0.66) * glint * 0.55;
-  vec3 dull = mix(vec3(0.17, 0.225, 0.245), vec3(0.4, 0.48, 0.5), clamp(shine * 0.5 + roll * 0.12, 0.0, 1.0)) + glint * 0.07;
+  vec3 dull = mix(vec3(0.185, 0.225, 0.215), vec3(0.43, 0.48, 0.46), clamp(shine * 0.5 + roll * 0.12, 0.0, 1.0)) + glint * 0.07;
 
   vec2 at = p / size;
   float quiet = text > 2.5 ? smoothstep(0.6, 0.54, at.y) : text > 1.5 ? smoothstep(0.42, 0.34, at.y) : text > 0.5 ? smoothstep(0.48, 0.6, at.x) : 1.0;

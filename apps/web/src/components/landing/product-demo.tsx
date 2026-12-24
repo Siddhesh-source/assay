@@ -1,9 +1,8 @@
 "use client";
 
-import { Badge, Button, cn, focusRing, formatHash, LogoMark, SegmentMeter, SeverityDot, SplitDiff } from "@assay/ui";
+import { Badge, Button, cn, focusRing, formatHash, LogoMark, Proof, SegmentMeter, SeverityDot, SplitDiff, UnifiedDiff } from "@assay/ui";
 import { Check, CircleCheck, CircleGauge, Fingerprint, LoaderCircle, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ReadinessPlate } from "../overview/readiness-plate";
 import { SystemMark, systemOf, type System } from "../system-mark";
 import { SAMPLE_DIFF, SAMPLE_FAILING, SAMPLE_RECORDS, SAMPLE_RESOURCES } from "./sample";
 
@@ -37,7 +36,7 @@ export function ProductDemo({ systems, headlines, hashes }: Props) {
 
   return (
     <section aria-label="Try Assay with sample data" id="demo" className="scroll-mt-24 overflow-hidden rounded-card border border-stone-line bg-bg text-ink shadow-overlay md:grid md:grid-cols-[13rem_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4 p-3 max-md:border-b max-md:border-line">
+      <div className="flex flex-col gap-4 bg-rail p-3 max-md:border-b max-md:border-line">
         <p className="flex items-center gap-2.5 px-2 pt-1 text-body font-semibold">
           <LogoMark />
           Northwind
@@ -60,22 +59,34 @@ export function ProductDemo({ systems, headlines, hashes }: Props) {
         <p className="mt-auto px-2 pb-1 text-dense text-ink-muted max-md:hidden">Sample data. Every button here works.</p>
       </div>
 
-      <div className="min-w-0 bg-surface p-4 sm:p-6 md:my-2 md:mr-2 md:min-h-136 md:rounded-card md:border md:border-line">
+      <div className="min-w-0 border-line p-4 sm:p-6 md:min-h-136 md:border-l">
         {view === "overview" ? (
           <div className="flex flex-col gap-4">
-            <p className="font-display text-h1 font-semibold">Readiness</p>
-            <ReadinessPlate passing={total - failing.length} total={total} urgentOpen={failing.length - 1} openFindings={failing.length} evidenceDays={64} />
-            <div className={cn("flex flex-wrap items-center justify-between gap-4 rounded-card border p-5", fixed ? "border-line bg-bg" : "border-critical/25 bg-critical/7")}>
-              <div className="flex min-w-0 items-center gap-4">
-                <SystemMark system="aws" className="size-10" />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="text-h2 font-semibold">{fixed ? "Public access on the invoices bucket is fixed" : headlines[FOLLOWED]}</p>
-                  <p className="text-dense text-ink-muted">{fixed ? "Checked again after the merge. The proof is in Evidence." : `Fix this first. Found on ${SAMPLE_RESOURCES[FOLLOWED]}`}</p>
+            <p className="font-display text-h1">
+              {failing.length} of {total} checks need work
+            </p>
+            <div className="grid overflow-hidden rounded-card border border-line bg-surface shadow-panel lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+              <div className="flex flex-col items-start justify-between gap-6 p-5 sm:p-6">
+                <div className="flex flex-col items-start gap-3">
+                  {fixed ? <Badge tone="pass">Fixed</Badge> : <Badge tone="critical">High</Badge>}
+                  <p className="text-title text-balance">{fixed ? "Public access on the invoices bucket is fixed" : headlines[FOLLOWED]}</p>
+                  <p className="text-body text-ink-muted">{fixed ? "Checked again after the merge. The proof is in Evidence." : `Do this next. Found on ${SAMPLE_RESOURCES[FOLLOWED]}.`}</p>
                 </div>
+                <Button variant="primary" onClick={() => setView(fixed ? "evidence" : "findings")}>
+                  {fixed ? "See the proof" : "Open finding"}
+                </Button>
               </div>
-              <Button variant="primary" onClick={() => setView(fixed ? "evidence" : "findings")}>
-                {fixed ? "See the proof" : "Open finding"}
-              </Button>
+              <Proof className="flex min-w-0 flex-col gap-3 p-5 sm:p-6">
+                <p className="text-body font-semibold">{fixed ? "The change that was merged" : "The proposed change"}</p>
+                <UnifiedDiff label="Preview of the sample change" rows={SAMPLE_DIFF} />
+              </Proof>
+            </div>
+            <div role="meter" aria-label="Security controls passing" aria-valuemin={0} aria-valuemax={total} aria-valuenow={total - failing.length} aria-valuetext={`${total - failing.length} of ${total}`} className="flex items-baseline gap-3 pt-2">
+              <span className="font-display text-display tabular-nums">
+                {total - failing.length}
+                <span className="text-ink-muted">/{total}</span>
+              </span>
+              <span className="text-dense text-ink-muted">checks passing</span>
             </div>
             <ul className="border-t border-line">
               {systems.map(({ system, name, count }) => {
@@ -96,7 +107,7 @@ export function ProductDemo({ systems, headlines, hashes }: Props) {
         ) : view === "findings" ? (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
             <div className="flex flex-col gap-4">
-              <p className="font-display text-h1 font-semibold">Findings</p>
+              <p className="font-display text-h1">Findings</p>
               <ul className="border-t border-line">
                 {SAMPLE_FAILING.map((id) => (
                   <li key={id} className="border-b border-line">
@@ -119,7 +130,9 @@ export function ProductDemo({ systems, headlines, hashes }: Props) {
                     <p className="text-h2 font-semibold">Proposed fix</p>
                     <p className="text-body text-ink-muted">Turns on all four public access blocks for the bucket. Nothing else in the file changes.</p>
                   </div>
-                  <SplitDiff label="Sample change to infra/s3.tf" rows={SAMPLE_DIFF} />
+                  <Proof className="overflow-hidden rounded-card">
+                    <SplitDiff label="Sample change to infra/s3.tf" rows={SAMPLE_DIFF} className="border-stone-line" />
+                  </Proof>
                   {step < 0 ? (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <Badge tone="pass">Terraform checks passed</Badge>
@@ -149,7 +162,7 @@ export function ProductDemo({ systems, headlines, hashes }: Props) {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <p className="font-display text-h1 font-semibold">Evidence</p>
+            <p className="font-display text-h1">Evidence</p>
             <ul className="border-t border-line">
               {SAMPLE_RECORDS.map((r, i) => (
                 <li key={r.seq} className="grid grid-cols-[1.25rem_2.5rem_minmax(0,1fr)] items-center gap-3 border-b border-line py-3.5 text-body sm:grid-cols-[1.25rem_2.5rem_minmax(0,1fr)_auto]">

@@ -1,4 +1,4 @@
-import { closeTenantPool, findings, integrations, newId, orgs, remediations, testRuns, withTenant } from "@assay/db";
+import { closeTenantPool, documents, findings, integrations, newId, orgs, remediations, testRuns, withTenant } from "@assay/db";
 import { startTestDatabase, type TestDatabase } from "@assay/db/testing";
 import { appendEvidence, createMemoryStorage } from "@assay/ledger";
 import { eq } from "drizzle-orm";
@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getFinding, listFindings } from "./findings";
 import { evidenceStreak, getReadiness } from "./readiness";
 import { getScanProgress } from "./scan";
+import { getWaiting } from "./waiting";
 
 let testDb: TestDatabase;
 const storage = createMemoryStorage();
@@ -66,8 +67,15 @@ describe("getReadiness", () => {
     expect(r.lastRunAt).toBe(daysAgo(0).toISOString());
     const [cc6, cc7, cc8] = r.families;
     expect(cc6).toMatchObject({ id: "CC6", name: "Access", passing: 1, total: 2 });
-    expect(cc6?.trend).toEqual([...Array<null>(11).fill(null), 1, 1, 0.5]);
-    expect(cc7).toMatchObject({ id: "CC7", passing: 0, total: 0, trend: Array<null>(14).fill(null) });
+    expect(cc7).toMatchObject({ id: "CC7", passing: 0, total: 0 });
+    expect(r.trend.slice(-4)).toEqual([
+      { day: "2026-12-14", passing: 0, total: 0 },
+      { day: "2026-12-15", passing: 2, total: 2 },
+      { day: "2026-12-16", passing: 2, total: 2 },
+      { day: "2026-12-17", passing: 1, total: 2 },
+    ]);
+    // What needs work comes first; not-applicable checks and revoked systems don't appear.
+    expect(r.checks.map((c) => [c.id, c.status])).toEqual([["AWS-01", "fail"], ["AWS-02", "pass"]]);
     expect(cc8).toMatchObject({ id: "CC8", total: 0 }); // GH-02 is CC8.1, but its integration was revoked
     expect(r.evidenceDays).toBe(1); // evidence today, none yesterday
   });
@@ -88,6 +96,16 @@ describe("getReadiness", () => {
     expect(r.pinned).toMatchObject({ id: oldCritical, severity: "critical", headline: "Root account has no MFA or still has access keys", explained: false });
   });
 
+  it("pins a finding with a fix ready ahead of an older one just as severe", async () => {
+    const orgId = await org();
+    const runId = await run(orgId, await integration(orgId, "aws"), "AWS-01", "fail", daysAgo(0));
+    await finding(orgId, runId, { testId: "AWS-03", severity: "high", createdAt: daysAgo(5) });
+    const ready = await finding(orgId, runId, { testId: "AWS-05", severity: "high", status: "fix_proposed", createdAt: daysAgo(1) });
+    expect((await getReadiness(orgId, now)).pinned?.id).toBe(ready);
+    const critical = await finding(orgId, runId, { testId: "AWS-01", severity: "critical", createdAt: daysAgo(0) });
+    expect((await getReadiness(orgId, now)).pinned?.id).toBe(critical);
+  });
+
   it("is empty for a new org and never sees another org's data", async () => {
     const orgId = await org();
     expect(await getReadiness(orgId, now)).toEqual({
@@ -98,12 +116,28 @@ describe("getReadiness", () => {
       openFindings: 0,
       evidenceDays: 0,
       families: [
-        { id: "CC6", name: "Access", passing: 0, total: 0, trend: Array<null>(14).fill(null) },
-        { id: "CC7", name: "Monitoring", passing: 0, total: 0, trend: Array<null>(14).fill(null) },
-        { id: "CC8", name: "Change management", passing: 0, total: 0, trend: Array<null>(14).fill(null) },
+        { id: "CC6", name: "Access", passing: 0, total: 0 },
+        { id: "CC7", name: "Monitoring", passing: 0, total: 0 },
+        { id: "CC8", name: "Change management", passing: 0, total: 0 },
       ],
+      checks: [],
+      trend: expect.arrayContaining([{ day: "2026-12-17", passing: 0, total: 0 }]) as unknown,
       pinned: null,
     });
+  });
+});
+
+describe("getWaiting", () => {
+  it("counts findings and policies that need a person, by the policy's latest version, for one org only", async () => {
+    const orgId = await org();
+    const runId = await run(orgId, await integration(orgId, "aws"), "AWS-01", "fail", daysAgo(0));
+    await finding(orgId, runId, { testId: "AWS-01", severity: "high" });
+    await finding(orgId, runId, { testId: "AWS-05", severity: "low", status: "fix_proposed" });
+    await finding(orgId, runId, { testId: "AWS-06", severity: "low", status: "resolved" });
+    const policy = (policyKey: string, version: number, status: "draft" | "approved") => ({ id: newId(), orgId, kind: "policy" as const, policyKey, title: policyKey, version, status, body: "x" });
+    await withTenant(orgId, (tx) => tx.insert(documents).values([policy("access-control", 1, "approved"), policy("access-control", 2, "draft"), policy("incident-response", 1, "approved")]));
+    expect(await getWaiting(orgId)).toEqual({ findings: 2, policies: 1, answers: 0 });
+    expect(await getWaiting(await org())).toEqual({ findings: 0, policies: 0, answers: 0 });
   });
 });
 

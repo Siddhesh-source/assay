@@ -23,8 +23,8 @@ export function RunScan({ orgSlug, integrationIds }: { orgSlug: string; integrat
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <span role="status" className="text-dense text-ink-muted">
+    <div className="flex items-center">
+      <span role="status" className="text-dense text-ink-muted not-empty:mr-3">
         {state.kind === "said" ? state.text : ""}
       </span>
       <Button variant="secondary" size="sm" onClick={run} disabled={state.kind === "asking"}>
