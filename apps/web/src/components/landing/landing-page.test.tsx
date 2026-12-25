@@ -1,3 +1,4 @@
+import { evalResults } from "@assay/ai/eval-results";
 import { CATALOGUE, FAILING_HEADLINES } from "@assay/views";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -5,7 +6,7 @@ import { LandingPage } from "./landing-page";
 import { SAMPLE_FAILING, SAMPLE_RECORDS } from "./sample";
 
 const tests = [...CATALOGUE.values()];
-const page = () => render(<LandingPage tests={tests} headlines={FAILING_HEADLINES} hashes={SAMPLE_RECORDS.map(() => "ab".repeat(32))} />);
+const page = () => render(<LandingPage tests={tests} headlines={FAILING_HEADLINES} hashes={SAMPLE_RECORDS.map(() => "ab".repeat(32))} evals={evalResults} />);
 afterEach(() => vi.useRealTimers());
 
 describe("LandingPage", () => {
@@ -35,6 +36,22 @@ describe("LandingPage", () => {
     expect(demo.getByText("Fixed. The check passes.")).toBeTruthy();
     fireEvent.click(demo.getByRole("button", { name: "Overview" }));
     expect(demo.getByRole("meter", { name: "Security controls passing" }).getAttribute("aria-valuenow")).toBe("16");
+  });
+
+  it("shows who caught a made-up claim, and what became of it", () => {
+    page();
+    const steps = () => within(screen.getByRole("list", { name: "How it was checked" }));
+    expect(steps().getByText("Stopped. No evidence mentions eu-west-1.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "We rotate all of our access keys." }));
+    expect(steps().getByText(/^Contradicted\./)).toBeTruthy();
+    expect(screen.getByText("One of our 6 access keys is older than 90 days.")).toBeTruthy();
+  });
+
+  it("publishes the latest score of every eval set", () => {
+    page();
+    const table = within(screen.getByRole("table", { name: "How the agents score" }));
+    expect(table.getAllByRole("row")).toHaveLength(6);
+    for (const set of new Set(evalResults.map((e) => e.set))) expect(table.getAllByText(evalResults.find((e) => e.set === set)?.scores[0]?.value ?? "").length).toBeGreaterThan(0);
   });
 
   it("answers a buyer only where it has a source", () => {

@@ -16,6 +16,10 @@ test("a visitor can read the landing page, tamper with the sample chain and go t
   await demo.getByRole("button", { name: "Evidence" }).click();
   await expectAccessible(page, "landing demo, evidence");
 
+  await page.getByRole("button", { name: "We tell customers within 24 hours of an incident." }).click();
+  await expect(page.getByText("To confirm: how soon do you tell customers about an incident?")).toBeVisible();
+  await expectAccessible(page, "landing agents, a claim with no evidence");
+
   await page.getByLabel("Record 42").fill("Invoices bucket is private: pass");
   await expect(page.getByTestId("sample-41")).toHaveAttribute("data-state", "verified");
   await expect(page.getByTestId("sample-45")).toHaveAttribute("data-state", "broken");
