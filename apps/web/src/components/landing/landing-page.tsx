@@ -1,9 +1,11 @@
+import type { EvalResult } from "@assay/ai/eval-results";
 import { cn, focusRing, LogoMark, SplitDiff } from "@assay/ui";
 import type { TestMeta } from "@assay/views";
 import { CircleCheck, GitPullRequest, Plus } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SystemMark } from "../system-mark";
+import { AgentsSection } from "./agents-section";
 import { BuyerQuestions } from "./buyer-questions";
 import { ChainDemo } from "./chain-demo";
 import { CheckExplorer } from "./check-explorer";
@@ -17,6 +19,7 @@ const QUIET = cn("inline-flex h-12 items-center rounded-control border border-on
 
 const LINKS = [
   { href: "#how", label: "How it works" },
+  { href: "#agents", label: "AI agents" },
   { href: "#evidence", label: "Evidence" },
   { href: "#checks", label: "Checks" },
   { href: "#questions", label: "Questions" },
@@ -34,10 +37,12 @@ type Props = {
   headlines: Record<string, string>;
   /** The sample chain's hashes, computed on the server. */
   hashes: string[];
+  /** Every recorded agent eval, newest first. */
+  evals: EvalResult[];
 };
 
 /** What a visitor sees at "/". */
-export function LandingPage({ tests, headlines, hashes }: Props) {
+export function LandingPage({ tests, headlines, hashes, evals }: Props) {
   return (
     <div className="bg-surface text-ink">
       <header className="fixed inset-x-0 top-3 z-30 px-3">
@@ -69,7 +74,7 @@ export function LandingPage({ tests, headlines, hashes }: Props) {
               <h1 id="hero" className="max-w-[13ch] font-display text-hero">
                 Know what your auditor will find before they do.
               </h1>
-              <p className="max-w-120 text-lead text-on-stone-muted">Assay reads your cloud, code and account settings, tests them against SOC 2, and drafts the fix for what fails. You approve every change.</p>
+              <p className="max-w-120 text-lead text-on-stone-muted">Assay tests your cloud, code and accounts every hour. Its agents explain what fails, write the Terraform fix, draft your policies and answer your buyers. You approve every change.</p>
               <div className="flex flex-wrap items-center gap-3">
                 <Link href="/sign-in" className={START}>
                   Connect your first system
@@ -162,6 +167,8 @@ export function LandingPage({ tests, headlines, hashes }: Props) {
           </div>
         </section>
 
+        <AgentsSection evals={evals} />
+
         <section id="evidence" aria-labelledby="proof-heading" className="scroll-mt-20">
           <div className={cn(WRAP, "grid gap-x-20 gap-y-12 py-24 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:py-36")}>
             <div className="flex flex-col gap-6 lg:sticky lg:top-32 lg:self-start">
@@ -207,6 +214,7 @@ export function LandingPage({ tests, headlines, hashes }: Props) {
             <div className="border-t border-line">
               <Faq question="Can it change anything in our systems?">No. Access is read-only. The one thing it can write is a pull request that someone on your team approved, plus alerts to a Slack channel you pick. It never merges.</Faq>
               <Faq question="Does AI decide whether we pass?">No. Every pass or fail comes from plain, repeatable code. Models explain failures and draft fixes, policies and answers, and a person approves each one.</Faq>
+              <Faq question="What if the AI makes something up?">Its work is checked by code before you see it. Policy facts must quote their evidence, answers must name a source, and fixes must pass Terraform’s own checks. What can’t be backed up comes to you as a question.</Faq>
               <Faq question="Does it read our customers’ data?">No. It reads settings: whether a bucket blocks public access, not what’s in the bucket.</Faq>
               <Faq question="Will this get us certified?">Only an independent CPA firm can issue a SOC 2 report. Assay gets you ready for one, and gives the auditor evidence they can check.</Faq>
               <Faq question="What does our auditor see?">A read-only portal with your controls, evidence and approved policies, for the dates you choose. What they open is recorded.</Faq>
@@ -228,7 +236,7 @@ export function LandingPage({ tests, headlines, hashes }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-stone-line bg-stone px-5 py-4 text-body text-on-stone-muted">
             <span className="flex items-center gap-2.5">
               <LogoMark />
-              Assay, SOC 2 readiness
+              Assay, AI agents for SOC 2
             </span>
             <Link href="/sign-in" className="hover:text-on-stone">
               Sign in
