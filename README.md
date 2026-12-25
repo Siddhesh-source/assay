@@ -4,10 +4,10 @@
 identity systems, tests them every hour, keeps tamper-evident proof of every result,
 and drafts the fix when something is wrong. A person approves; Assay re-tests.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/dark/08-overview.png">
-  <img alt="The overview: the next thing to fix with its proposed change, every check by name, and what else is waiting" src="screenshots/light/08-overview.png">
-</picture>
+[![A demo of Assay: connect AWS, see the first scan, open a finding, approve its fix, watch the next scan confirm it, and verify the evidence](docs/demo/assay-demo.webp)](docs/demo/assay-demo.mp4)
+
+Filmed in the real product, with a made-up company and sample data.
+[Open the full-quality video](docs/demo/assay-demo.mp4) (82 seconds, no sound).
 
 [Get started](docs/getting-started.md) · [All screens](screenshots/) ·
 [How it's built](docs/tdd.md) · [Our own results](docs/self-assessment.md)
