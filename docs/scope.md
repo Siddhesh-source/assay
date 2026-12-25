@@ -2,6 +2,9 @@
 
 Dec 16, 2026 · @Jayesh
 
+> This is the original scope, kept as written. v1 is built: see its [benchmarks](benchmarks/v1.md)
+> and the [scope for v2](scope-v2.md).
+
 ## Executive summary
 
 We will build **Tripwire** (working name): an engineer-first SOC 2 readiness platform that continuously tests a startup’s real infrastructure, stores tamper-evident evidence an auditor can verify, and opens pull requests that fix the gaps it finds.
