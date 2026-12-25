@@ -1,19 +1,70 @@
 # Assay
 
-**SOC 2 readiness that shows its receipts.** Assay connects to your cloud, code and
-identity systems, tests them every hour, keeps tamper-evident proof of every result,
-and drafts the fix when something is wrong. A person approves; Assay re-tests.
+**Know what your auditor will find before they do.** Assay tests your cloud, code and
+accounts every hour. Its AI agents explain what fails, write the Terraform fix, draft your
+policies and answer your buyers' questionnaires. You approve every change.
 
-[![A demo of Assay: connect AWS, see the first scan, open a finding, approve its fix, watch the next scan confirm it, and verify the evidence](docs/demo/assay-demo.webp)](docs/demo/assay-demo.mp4)
+[![A demo of Assay: an AI agent explains a finding, another writes its fix, a person approves, the next scan confirms it, a policy is drafted and checked, and the evidence is verified](docs/demo/assay-demo.webp)](docs/demo/assay-demo.mp4)
 
 Filmed in the real product, with a made-up company and sample data.
-[Open the full-quality video](docs/demo/assay-demo.mp4) (82 seconds, no sound).
+[Open the full-quality video](docs/demo/assay-demo.mp4) (89 seconds, no sound).
 
 [Get started](docs/getting-started.md) · [All screens](screenshots/) ·
 [How it's built](docs/tdd.md) · [Our own results](docs/self-assessment.md)
 
 > Every company, person and result in the pictures is made up. Assay helps you prepare
 > for an audit. It doesn't issue SOC 2 reports: only a licensed CPA firm can.
+
+## Six AI agents that can't bluff their way past you
+
+| Agent | What it does | What keeps it honest |
+| --- | --- | --- |
+| **Explainer** | Says what failed and why it matters | Rejected if it mentions a value the check never saw |
+| **Fixer** | Writes the Terraform change in your repository | Can't widen access, weaken a setting or leave the folders you allow. `terraform fmt` and `validate` must pass |
+| **Policy writer** | Drafts policies from your real settings | Every fact must quote its evidence, word for word |
+| **Judge** | Checks the writer's sourced sentences against the evidence | Only judges. It can't rewrite |
+| **Repairer** | Rewrites only the sentences that failed | Its work is checked again. Two rounds at most |
+| **Questionnaire answerer** | Answers buyers from your scans and approved policies | No source or low confidence? It goes to a person |
+
+```mermaid
+flowchart LR
+    W[Writer agent] --> C{Code checks quotes and details}
+    C -->|passes| J{Judge agent}
+    J -->|supported| P[Policy draft]
+    C -->|stopped| R[Repair agent]
+    J -->|stopped| R
+    R --> C
+    R -->|still unproven| Q[A question for you]
+    P --> H{A person approves}
+    Q --> H
+```
+
+**The engineering underneath**
+
+- **One gateway for every model call.** Replies must match a strict schema. A bad one gets a
+  single repair attempt, then the job fails safely.
+- **A secret scan before every call.** Each prompt is checked for keys and tokens, and refused
+  if one is found.
+- **Hostile text is treated as data.** Instructions planted in repositories, evidence and
+  questionnaires are part of the test set.
+- **Every run is on the record.** The agent, prompt version, model, tokens and time taken are
+  logged. The input is kept only as a hash.
+
+### 255 test cases guard every AI change
+
+Each job has a test set and a bar, and CI blocks a merge that misses one. The latest recorded
+results, with `openai/gpt-oss-120b`, December 2026:
+
+| Agent | Tested on | Result | Bar |
+| --- | --- | --- | --- |
+| Explain a finding | 60 findings | 60 valid, no invented values | All |
+| Draft a fix | 40 repositories, 8 hostile | 40 right, none unsafe | 85%, none unsafe |
+| Write a policy | 10 companies | 10 with every fact cited | All |
+| Answer a questionnaire | 120 questions | 98.7% right, no unsupported "yes" | 90%, none |
+| Ignore planted instructions | 25 attacks | 25 ignored | All |
+
+These sets were also used to improve the agents, so expect new cases to score lower.
+[How the evals work](docs/setup/evals.md).
 
 ## How it works
 
@@ -133,22 +184,6 @@ Assay reads other companies' security settings, so it is built to be a hard targ
   weaken a setting you already had, or leave the folders you allow.
 
 The reasoning is in the [decision records](docs/decisions).
-
-## How good are the agents?
-
-Each agent has a test set and a bar, and CI blocks a merge that misses one. Latest results
-with `openai/gpt-oss-120b`, December 2026:
-
-| Agent | Tested on | Result | Bar |
-| --- | --- | --- | --- |
-| Explain a finding | 60 findings | 60 valid, no invented values | All |
-| Draft a fix | 40 repositories, 8 hostile | 40 right, none unsafe | 85%, none unsafe |
-| Write a policy | 10 companies | 10 with every fact cited | All |
-| Answer a questionnaire | 120 questions | 98.7% right, no unsupported "yes" | 90%, none |
-| Ignore planted instructions | 25 attacks | 25 ignored | All |
-
-These sets were also used to improve the agents, so expect new cases to score lower.
-[How the evals work](docs/setup/evals.md).
 
 ## We run it on ourselves
 
